@@ -46,8 +46,9 @@ negotiated rather than held:
   `type: module`, with no name, no engine, and no dependency.
 - **The two Copilot canvas extensions are one exception to `node:`-only.** Both import
   `@github/copilot-sdk/extension`, which their host supplies at load time, per
-  [the SDK entry](hosts.md#copilot-extension-sdk). Only the scenario tools, below, also import
-  something they do not ship.
+  [the SDK entry](hosts.md#copilot-extension-sdk). The scenario tools, below, also import
+  something they do not ship. So do the two function-hook modules, which run in Claude Code
+  rather than on Node, per [their entry](hosts.md#claude-code-function-hook-api).
 - **The scenario tools' Playwright file is the other exception.** `shot.ts` under
   `plugins/devbook/tools/scenarios/` uses `@playwright/test`, which the adopting repository's own
   e2e suite supplies. `playwright.mjs` resolves it from the running Playwright, so a suite that is
