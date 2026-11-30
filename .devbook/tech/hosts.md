@@ -4,7 +4,7 @@
 rating: adopted
 ```
 
-These are the platforms that read an asset, the one that runs it, and the one library a host
+These are the platforms that read an asset, the one that runs it, and the two libraries a host
 supplies at load time. No manifest declares any of them; the checked-in files are authored for each.
 
 ## Claude Code Plugin API
@@ -36,6 +36,29 @@ The plugin is deleted, and the sweep that replaced it runs in the session its tr
 [The debt record](../arc42/tdr/2-fleet-names-the-cli-directly.md) is now resolved. The CLI stays
 listed because a person runs it to start a session at all.
 
+## Claude Code Function-Hook API
+
+```meta
+rating: trial
+type: library
+date: 2026-11-29
+depends-on: [".devbook/tech/hosts.md#claude-code-plugin-api"]
+related: [".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/building-blocks/delivery-run-view.md", ".devbook/arc42/building-blocks/devbook-config-view.md"]
+```
+
+Two plugins are function-hook modules and nothing else: `delivery-run-view` and
+`devbook-config-view`. Each `hooks/hooks.json` names `./register.tsx` under `modules`, and each
+manifest points `types` at its own `types/index.d.ts`. The modules import `claude-code`, and
+their tests import `claude-code/testing`. Claude Code supplies both when it loads the module, so
+no `package.json` declares them and nothing here installs them.
+
+The host writes its engine types into `.claude-plugin/types/`, which each plugin's `.gitignore`
+keeps out of git. So the `tsconfig.json` beside them resolves only on a machine with the host
+installed, and `repo-checks.yml` runs neither the modules nor their `register.test.ts`.
+
+`trial`: the inventory found this entry missing on 2026-11-29, though both plugins have shipped
+since October. A person decides its rating.
+
 ## Copilot Plugin API
 
 ```meta
@@ -59,8 +82,8 @@ related: [".devbook/arc42/05-building-block-view.md#plugin-folder"]
 ```
 
 Both canvas extensions, `devbook-derived`'s `devbook-graph` and `delivery-surface-canvas`'s own,
-import `@github/copilot-sdk/extension` for `joinSession` and `createCanvas`. It is the only
-third-party import anywhere in this repository, and it is not installed. The Copilot CLI resolves
+import `@github/copilot-sdk/extension` for `joinSession` and `createCanvas`. Like the
+[function-hook API](#claude-code-function-hook-api), it is imported here and never installed. The Copilot CLI resolves
 it when it opens the extension, so no `package.json` declares it and nothing here breaks when it
 is absent.
 
