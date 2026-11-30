@@ -143,6 +143,10 @@ It lists every open change whose folder nobody has committed to in seven days. B
 warnings. The CLI is a fact about this machine, like a plugin it lacks. A stale proposal waits on
 a person, who settles it either way in the host that keeps the proposal's state.
 
+Where `devbook-derived` materialized its nightly refresh workflow, it reads whether the
+repository lets GitHub Actions create pull requests. When it does not, every refresh that moves
+an index fails at its last step, so this is a warning for a person, who turns the setting on.
+
 ### report
 
 ```meta
