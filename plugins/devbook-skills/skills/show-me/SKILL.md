@@ -45,9 +45,21 @@ RISK     Two-way door; nothing pushed
 | How control passes through functions | An indented call stack, one call per line |
 | An algorithm or a decision rule | Five to ten lines of pseudocode |
 | Options or items compared on the same points | A table |
+| Something a person sees: a page, a screen, a rendered file, terminal output | A screenshot of it, per *Screenshot evidence* |
 
 Content with no shape (one fact, one answer, one instruction) gets one plain sentence, or a
 fragment in a live reply.
+
+## Screenshot evidence
+
+- When a reply reports, hands back, or asks a decision about something visible, show a
+  screenshot of it unasked whenever this session can take one: a browser or a running app it
+  can reach, a page or file it can render. Use the repository's `capture` skill when it has one.
+- Show the image itself to the person, beside the card, and name in one line what it proves.
+  A path alone is not evidence the person can see.
+- One screenshot per state that matters: before and after for a change, one per failure.
+- When none can be taken, say so in one fragment with the reason. Never describe the screen
+  in its place, and never claim a look that was not taken.
 
 ## Rules
 

@@ -28,7 +28,8 @@ Then enable `devbook-skills` with `/plugin`. There is nothing to install into th
 | `retro` | Runs a retrospective over one session or one delivery run with the person present, and ranks what would make the next one get further: a pointer, a check, narrower context, a cheaper tool call, a deleted no-op, a model or effort setting. A mechanical violation gets a check, never a written rule. Presents the candidates and writes nothing | `delivery`'s Summary, which offers it after two or more revise rounds at Personal Validation; `delivery-schedule`'s `schedule-weekly-retro`, which reads a week through its lenses; and anyone who types `/retro` |
 | `wayfinder` | Plans an effort too big for one session as a `wayfinder:map` issue whose child issues are decision tickets — research, prototype, grilling, task — linked by native blocking, then resolves one frontier ticket per session until nothing is left to decide. Plans; never builds the destination | Nobody: a person types `/wayfinder`. `delivery-schedule`'s issue sweep leaves every `wayfinder:*` issue alone |
 
-`show-me` writes plain Markdown only: Mermaid, fenced code, and tables. That is what a
+`show-me` writes plain Markdown only: Mermaid, fenced code, and tables, plus a screenshot of
+anything visible whenever the session can take one. That is what a
 chapter, a pull request, and a chat reply can all render. It also holds the orientation card, a
 five-line opening for a handback, a decision, or a finished change.
 
