@@ -22,8 +22,9 @@ hand; it asks nothing. A bundle file's shape is *The Schedule File* in
    `../../resources/schedule-preamble.md`, and never the pickup gate: a bundle has none. Then the
    checkout list, per *The Machine Record* in `../../resources/machine-sync.md`, the user layer
    alone. Not a bundle, or no checkouts: report so and stop.
-2. **Run.** Invoke the `Workflow` tool with `bundle.workflow.js` beside this file, resolved to an
-   absolute path, and `args` `{ bundle: { name, title, jobs }, schedules, preamble, checkouts }`.
+2. **Run.** Copy `bundle.workflow.js` beside this file, unchanged, into the session's scratchpad
+   first — the `Workflow` tool refuses a `scriptPath` in the plugin cache — and invoke the tool
+   with that copy and `args` `{ bundle: { name, title, jobs }, schedules, preamble, checkouts }`.
    The schedule's prompt, or the person's turn, is the opt-in the tool requires. The script plans
    the repository × job matrix — selection, one repository per `origin`, each job's
    precondition — and runs each cell's assembled prompt under the cap, a repository another

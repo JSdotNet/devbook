@@ -66,6 +66,7 @@ binary. The slot and its unbound default are in `resources/engine-contract.md`.
    | Test | deterministic assertion failure | Fix the code, or the test when the test is wrong |
    | Flaky test | passes on re-run, timing or ordering dependent | Re-run once, then report and propose a stabilisation |
    | Lint / format | style rule violation | Run the project's formatter, then fix the remainder |
+   | Stale lock file | a locked-mode restore fails — NuGet `NU1004`, `npm ci` — often on a Dependabot bump that rewrote only the direct project's lock | Regenerate over what CI restores (`dotnet restore <solution or slnf> --force-evaluate`) and commit every lock file that changed; never drop locked mode |
    | Merge conflict / behind base | `mergeStateStatus` is `DIRTY` or `BEHIND` | Hand off to `update-pr-branch` |
    | Workflow definition | YAML, action version, or permission error | Fix the definition in place: correct the YAML, pin the action, grant the permission |
    | Secret / credential | missing secret, expired token, OIDC failure | Report to the user — do not attempt to supply credentials |

@@ -33,7 +33,9 @@ framework upgrade, one package on request — runs through `flow-code` instead.
 
 3. Move each version where it is managed — `<PackageVersion>` in `Directory.Packages.props`,
    `<PackageReference Version>` in a `.csproj` — and run `dotnet restore` after each batch.
-   `Aspire.*` packages move like any other.
+   `Aspire.*` packages move like any other. Where the repository commits `packages.lock.json`,
+   restore what CI restores with `--force-evaluate` and keep every lock file that changed, then
+   run CI's own locked-mode restore: a lock left behind fails it with `NU1004`.
 
 ### Phase 3 — Verify
 
