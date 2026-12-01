@@ -103,9 +103,11 @@ entry point. The rest are below.
   syncs them at machine level when a person asks for the bundles, from any folder that is not a
   worktree, and needs no stamp. It reads the checkouts and the enabled bundles from the user's
   devbook config directory, so no sync writes a path into a repository.
-- **Retires:** once a bundle's run has finished a job in a repository, machine level deletes
-  that repository's own routine for the job, after the person confirms the list. While a bundle is
-  enabled, a repository's own sync leaves a covered job alone. It neither creates nor updates
+- **Retires:** once a finished bundle run shows a job's cell in a repository as a draft or
+  done, machine level deletes that repository's own routine for the job, after the person
+  confirms the list. A failed, not-run, or skipped cell retires nothing, and neither does a run
+  that ran nothing. From that first completed cell on, a repository's own sync leaves the
+  covered job alone; before it, the sync keeps the job's routine as for any other. It neither creates nor updates
   that routine, and the job stays in the selection the bundle reads. The job's `cron` override
   goes from the stamp, because a bundle keeps its own cadence and never reads one, while a
   `maxResolve` override stays for the bundle to use.
@@ -321,7 +323,9 @@ Also called: cross-repository routine.
 
 One schedule that runs several catalog jobs across every repository on this machine, one
 subagent per repository and job. Its skill runs them through the host's workflow tool and never
-starts a session. Each subagent gets the prompt `update` assembles for that repository and job,
+starts a session. A job whose own skill calls the workflow tool, the issue sweep, cannot run as
+such a subagent, which is not given that tool; it runs in the bundle's own session instead, one
+repository at a time, once the subagents are done. Each subagent gets the prompt `update` assembles for that repository and job,
 built by the same rule when the bundle runs, so the bundle carries no procedure of its own.
 One skill, `schedule-bundle`, runs every bundle. Its workflow script names each job's
 precondition and whether the job writes, and one read-only plan agent gathers the facts about
@@ -359,7 +363,8 @@ queue around a busy job and the lines that ask for it, not a model's reading of 
 | No two jobs run in the same repository at once, reader or writer | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | No bundle starts a job in a repository where another bundle's job still runs; one still busy at the end is reported not run | bundle skill, the lock its prompt holds | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | Issue sweep in a bundle resolves the repository's own `maxResolve`, the stamp's override included | prompt assembly | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
-| An issue sweep that cannot call the workflow tool from a bundle stops before any write and fails as its own cell, named in the report, so its repository keeps its own routine | the prompt the bundle passes, bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
+| An issue sweep in a bundle never runs as a workflow subagent: the script hands each sweep back with its prompt, in checkout order, for the bundle's own session to run one at a time | bundle skill, `session` in `JOBS` | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
+| A run where cells were set to run and none landed a draft or finished reads *Nothing ran*, never a plain success; a precondition's skip is not a failure | bundle skill, `verdict` in its result | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | A repository's jobs start in the bundle's order, so Saturday's stack update starts before package update and security review | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | At the plan's usage limit, no new job starts and the rest are reported as not run | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | Every job that changes files lands as a draft pull request and opens no issue | bundle skill, the prompt it passes | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
@@ -368,7 +373,7 @@ queue around a busy job and the lines that ask for it, not a model's reading of 
 | A job's preconditions are checked before any subagent starts | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | No pickup check holds a bundle back | prompt assembly | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | The list of checkouts is never written into a repository | bundle skill, `update` | untested |
-| A per-repository routine is deleted only once a bundle's run has finished its job in its repository, and only after the person confirms | `update` at machine level | untested |
+| A per-repository routine is deleted only once a finished bundle run shows its job's cell there as a draft or done, and only after the person confirms | `update` at machine level | untested |
 
 The value objects it holds:
 
@@ -511,7 +516,8 @@ flowchart TD
     limit -->|yes| notrun["List the remaining jobs as not run"]
     limit -->|no| digest["Weekly update and change report, as the digest"]
     notrun --> report
-    digest --> report(["One report: a row per repository, a column per job"])
+    digest --> session["Session jobs: each issue sweep in the bundle's own session, one repository at a time"]
+    session --> report(["One report: a row per repository, a column per job; Nothing ran when no cell landed or finished"])
 ```
 
 A job's failure is one cell of the report, and the run carries on. Each job that changed files

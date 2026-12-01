@@ -6,7 +6,7 @@ export const meta = {
   phases: [
     { title: 'Plan', detail: 'one read-only agent reads each checkout; selection, deduplication, and preconditions are decided in code' },
     { title: 'Jobs', detail: 'one subagent per repository and job: four at once, two writers, one job per repository' },
-    { title: 'Digest', detail: 'the digest jobs, once every other job has settled' },
+    { title: 'Digest', detail: 'the digest jobs, once every other job has settled; a session job is handed back to the skill' },
   ],
 }
 
@@ -38,22 +38,23 @@ const MAX_WRITERS = 2
 const LOCK_FILE = 'schedule-bundle.lock'
 const LOCK_HOURS = 12
 
-// Whether a bundle subagent may call `Workflow` again is unproved. A `scripts` job that cannot
-// fails as its own cell under this reason, which keeps the repository's own routine and names
+// A subagent of this script is not given the `Workflow` tool, so a job whose skill starts its own
+// scripts through it cannot run here: every issue sweep cell failed so on its first runs. Such a
+// `session` job is planned here and handed back with its prompt, and the skill runs those cells
+// one repository at a time in the bundle's own session, where `Workflow` is a top-level call —
 // the same-session fallback in the plugin boundaries record.
-const NO_WORKFLOW_SUMMARY = 'no Workflow in a bundle subagent'
-const NO_WORKFLOW = 'could not call Workflow from a bundle subagent; the repository keeps its own routine, and the bundle needs its same-session fallback'
+const NO_WORKFLOW_SUMMARY = 'no Workflow in the bundle session'
 
 // What each job needs before a subagent starts, and whether it writes. A job missing here is
 // treated as a writer with no precondition — the slower reading, never the unsafe one.
 // `ownWrites` is the GitHub writes a weekday job's own routine makes and the bundle lets it
-// keep; a job without it lands drafts only and writes nothing to an issue. `scripts` marks a
-// job whose skill starts its own scripts through the `Workflow` tool.
+// keep; a job without it lands drafts only and writes nothing to an issue. `session` marks a
+// job whose skill starts its own scripts through the `Workflow` tool: it runs in the session.
 const JOBS = {
   'issue-sweep': {
     writes: true,
     needs: [],
-    scripts: true,
+    session: true,
     ownWrites:
       'the classification and marker labels the skill writes, its comments asking a reporter for what is missing or naming a likely duplicate, the closes its own procedure makes on high-confidence evidence with that evidence in the comment, and each resolution as a draft pull request, with the claim, outcome, and failure-marker comments and labels `draft-pr-contract.md` puts on the issue it resolves',
   },
@@ -115,7 +116,7 @@ function writeRule(job) {
   return `${drafts} Make the writes this job's own routine makes, and no others: ${own}.`
 }
 
-const bundleLines = (job) => `This run is the job \`{{name}}\` of the bundle "All repos · ${bundle.title}": a subagent of that bundle's session, not a routine of its own.
+const bundleLines = (job) => `This run is the job \`{{name}}\` of the bundle "All repos · ${bundle.title}": ${traits(job).session ? 'run in that bundle\'s own session, one repository at a time,' : 'a subagent of that bundle\'s session,'} not a routine of its own.
 
 Mode: bundle
 
@@ -123,7 +124,8 @@ Mode: bundle
 - In rule 1, take the \`worktree add\` branch: this session did not start in a worktree of {{repo}}.
 - The instruction files this session loaded at its start belong to the folder the bundle started in, not to {{repo}}. Once your worktree exists, read its own \`AGENTS.md\` and \`CLAUDE.md\` and follow those as this repository's rules.
 - ${writeRule(job)}
-${traits(job).scripts ? `- This job's skill starts its own scripts through the \`Workflow\` tool, and you are already a subagent of a workflow. When that tool is not in your tool list, or its first call is refused or errors, stop there, before any label, comment, close, or branch, and return the outcome \`failed\` with the summary \`${NO_WORKFLOW_SUMMARY}\`.
+${traits(job).session ? `- This job's skill starts its own scripts through the \`Workflow\` tool, so it runs here, in the bundle's own session, where that call is a top-level one: invoke the skill and let it make those calls itself. When the tool is refused or errors, stop there, before any label, comment, close, or branch, and record the outcome \`failed\` with the summary \`${NO_WORKFLOW_SUMMARY}\`.
+- Carry nothing from a repository this session swept earlier into this one: its issues, labels, and findings are its own.
 ` : ''}- End with the report rule 6 asks for, and return it as your structured result with the outcome, the pull request's URL when you opened or updated one, and at most eight words saying what happened.
 - If the plan's usage limit stops you, delete the lock, then return the outcome \`usage-limit\` at once.`
 
@@ -192,7 +194,10 @@ function planCells(repos) {
       if (!repo.enabled.includes(job)) Object.assign(cell, { state: 'not-selected' })
       else if (!schedules[job]) Object.assign(cell, { state: 'failed', reason: 'no catalog entry' })
       else if (unmet) Object.assign(cell, { state: 'skipped', reason: (FACTS[unmet] && FACTS[unmet].missing) || `needs ${unmet}` })
-      else cell.prompt = jobPrompt(repo, job)
+      else {
+        cell.prompt = jobPrompt(repo, job)
+        if (t.session) cell.state = 'session'
+      }
       cells.push(cell)
     })
   })
@@ -365,10 +370,6 @@ async function runOne(cell, phaseName) {
     settle(cell, 'not-run', 'usage limit', result)
     return
   }
-  if (result.outcome === 'failed' && traits(cell.job).scripts && String(result.summary || '').toLowerCase().includes(NO_WORKFLOW_SUMMARY.toLowerCase())) {
-    settle(cell, 'failed', NO_WORKFLOW, result)
-    return
-  }
   settle(cell, result.outcome, result.summary, result)
 }
 
@@ -416,6 +417,18 @@ phase('Digest')
 await runAll(queued.filter((c) => c.digest), 'Digest')
 if (stoppedBy) log(`Stopped starting jobs: ${stoppedBy}. ${cells.filter((c) => c.state === 'not-run').length} jobs not run.`)
 
+// A run that set out to run cells and landed or finished none did nothing, and says so: a cell
+// that failed, was not run, or was refused counts against it, a precondition's skip does not.
+// While session cells wait for the skill, the verdict is the skill's to reach by the same rule.
+const RAN = new Set(['draft', 'done'])
+const SET_OUT = new Set(['draft', 'done', 'failed', 'not-run', 'session'])
+function verdict(list) {
+  const setOut = list.filter((c) => SET_OUT.has(c.state))
+  if (list.some((c) => c.state === 'session')) return 'session-pending'
+  if (!setOut.length) return 'nothing-to-run'
+  return setOut.some((c) => RAN.has(c.state)) ? 'ran' : 'nothing-ran'
+}
+
 // ---------------------------------------------------------------------------
 // Result — the skill writes the report from it
 // ---------------------------------------------------------------------------
@@ -426,7 +439,8 @@ return {
   skippedCheckouts,
   cells: cells.map(({ repo, job, state, reason, pullRequest, report }) => ({ repo, job, state, reason, pullRequest, report })),
   stoppedBy,
-  // The repositories whose job could not nest `Workflow`: the report's call for the fallback.
-  noWorkflow: cells.filter((c) => c.reason === NO_WORKFLOW).map(({ repo, job }) => ({ repo, job })),
+  // The cells the skill runs itself, in order, one at a time: each its prompt, unchanged.
+  session: cells.filter((c) => c.state === 'session').map(({ repo, job, prompt }) => ({ repo, job, prompt })),
+  verdict: verdict(cells),
   peak,
 }

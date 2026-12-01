@@ -39,7 +39,8 @@ how a cadence gets proved before it is trusted. They share these contracts of
 - the draft pull request contract
 
 A [bundle](delivery-schedule.md#bundle) runs the same entry points from the same prompts, one
-subagent per repository and job. [In a Bundle](#in-a-bundle) lists what changes there.
+subagent per repository and job, except the issue sweep, which runs in the bundle's own session
+one repository at a time. [In a Bundle](#in-a-bundle) lists what changes there.
 
 ### In a Bundle
 

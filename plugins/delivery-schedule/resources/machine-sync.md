@@ -44,12 +44,13 @@ worktree and is refused.
    has the preamble's rule 1 take its `worktree add` branch, since no job starts in a worktree
    of its own repository. A catalog bundle
    not enabled has its routine set `enabled: false`; any other `All repos` title is left alone.
-6. **Retire** what a bundle replaced. Read the report of the bundle routine's latest finished
-   run, from its run log or session. A job ran in a repository when that report's cell for the
-   pair is a draft pull request or a finished result. A failed, not-run, or skipped cell does
-   not count, and neither does a run with no readable report: an issue sweep that could not
-   call `Workflow` from the bundle, or a job a busy repository kept from starting, keeps its
-   repository's own routine. For each pair that ran, the
+6. **Retire** what a bundle replaced, and only that. Read the reports of the bundle routine's
+   finished runs, from its run log or session. A job ran in a repository when a report's
+   *Jobs* cell for the pair reads `draft` or `done`. A `failed`, `not run`, or `skipped`
+   cell does not count; neither does a run whose verdict opens *Nothing ran*, a run with no
+   readable report, the bundle's plan, or the bundle routine merely existing. A pair no
+   finished run shows as `draft` or `done` has never run in the bundle: its repository keeps
+   its own routine, and the report says *kept: not yet run by the bundle*. For each pair that ran, the
    covered routine is `<owner>/<repo> · <title>`, `<title>` being the job's catalog title.
    List those routines and wait for the person's reply. Delete nothing without a yes: a
    deleted routine cannot be restored, and its run history goes with it. On a yes, delete each
@@ -61,9 +62,12 @@ worktree and is refused.
 
 ## A Job a Bundle Covers
 
-A job is covered in a repository when an enabled bundle lists it in `jobs` and a listed
-checkout resolves to that repository. The per-repository sync neither creates nor updates its
-routine, a migration's re-time included, and keeps the job in `enabled`: the bundle reads that
+A job is covered in a repository when an enabled bundle lists it in `jobs`, a listed
+checkout resolves to that repository, and a finished bundle run shows the pair as having run,
+by step 6's rule. Until then the job is not covered: the per-repository sync creates or
+updates its routine as for any other selected schedule, so a routine retired too early comes
+back. A covered job's per-repository sync neither creates nor updates its routine, a
+migration's re-time included, and keeps the job in `enabled`: the bundle reads that
 selection to know what to run. It drops the job's `cron` override from the stamp, since a
 bundle runs on its own cadence and never reads one, and keeps every other field, `maxResolve`
 among them; an override left empty goes. The report row says *covered by All repos · <title>*,
