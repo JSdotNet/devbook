@@ -33,7 +33,7 @@ the folder's instruction files when no engine is installed. Say which one answer
   scope. Every `arc42/` change routes that way — a chapter, a decision record, and
   a debt record alike.
 - Domain modeling workflows may load `domain/` as working context, but should
-  load only the relevant bounded-context chapters.
+  load only the relevant context's chapters.
 - Design and UX workflows may load `design/`, and stack, dependency, or upgrade
   workflows may load `tech/` — in both cases only the relevant file(s).
 - Workflows about how the team works with AI — adopting a tool into the flow,
