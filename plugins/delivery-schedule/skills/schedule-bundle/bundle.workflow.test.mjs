@@ -280,12 +280,21 @@ test("Merge review: a reader, so four repositories run at once, each prompt keep
   assert.ok(!/Comment on, label, reopen, or close no issue/.test(prompt));
 });
 
-test("Issue sweep: a writer, so at most two sweeps run at once, each prompt keeping the routine's labels, comments, closes, and drafts", async () => {
+const sessionPrompt = (result, repo, job = "issue-sweep") => (result.session.find((s) => s.repo === repo && s.job === job) || {}).prompt;
+
+test("Issue sweep: no subagent starts; every cell goes back to the session in checkout order, each prompt keeping the routine's labels, comments, closes, and drafts", async () => {
   const { result, seen } = await weekday("issue-sweep", sixRepos);
   assert.deepEqual(result.jobs.map((j) => [j.name, j.writes]), [["issue-sweep", true]]);
-  assert.equal(seen.maxWriters, 2);
-  assert.equal(seen.maxRunning, 2);
-  const prompt = seen.prompts["issue-sweep:o/a"];
+  assert.deepEqual(seen.starts, [], "a sweep never runs as a Workflow subagent: it could not call Workflow there");
+  assert.deepEqual(result.session.map((s) => s.repo), six.map((n) => `o/${n}`));
+  assert.ok(result.cells.every((c) => c.state === "session" && !("prompt" in c)));
+  assert.equal(result.verdict, "session-pending");
+  const prompt = sessionPrompt(result, "o/a");
+  assert.match(prompt, /run in that bundle's own session, one repository at a time, not a routine of its own/);
+  assert.match(prompt, /invoke the skill and let it make those calls itself/);
+  assert.match(prompt, /record the outcome `failed` with the summary `no Workflow in the bundle session`/);
+  assert.match(prompt, /Carry nothing from a repository this session swept earlier/);
+  assert.match(prompt, /Before rule 1, check the cross-bundle lock/);
   assert.match(prompt, /"All repos · Issue sweep"/);
   assert.match(prompt, /Open no issue\./);
   assert.match(prompt, /classification and marker labels/);
@@ -307,22 +316,22 @@ test("Issue sweep in a bundle resolves each repository's own maxResolve, the sta
   const scheds = { ...schedules, "issue-sweep": { title: "Issue sweep", body: "Run `schedule-issue-sweep` for {{repo}} with `maxResolve {{maxResolve}}`; up to {{maxResolve}} resolved.", maxResolve: 10 } };
   const names = ["a", "b", "c", "d"];
   const overrides = { a: [{ name: "issue-sweep", maxResolve: 3 }], b: [], c: [{ name: "issue-sweep", maxResolve: 0 }], d: [{ name: "merge-review", maxResolve: 2 }] };
-  const { seen, logs } = await weekday("issue-sweep", {
+  const { result, logs } = await weekday("issue-sweep", {
     scheds,
     checkouts: names.map((n) => `D:/${n}`),
     reports: names.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`, { overrides: overrides[n] })),
   });
-  assert.match(seen.prompts["issue-sweep:o/a"], /`maxResolve 3`; up to 3 resolved/);
-  assert.match(seen.prompts["issue-sweep:o/b"], /`maxResolve 10`; up to 10 resolved/);
-  assert.match(seen.prompts["issue-sweep:o/c"], /`maxResolve 0`; up to 0 resolved/, "0 is an override: triage alone");
-  assert.match(seen.prompts["issue-sweep:o/d"], /`maxResolve 10`/, "another schedule's override does not apply");
+  assert.match(sessionPrompt(result, "o/a"), /`maxResolve 3`; up to 3 resolved/);
+  assert.match(sessionPrompt(result, "o/b"), /`maxResolve 10`; up to 10 resolved/);
+  assert.match(sessionPrompt(result, "o/c"), /`maxResolve 0`; up to 0 resolved/, "0 is an override: triage alone");
+  assert.match(sessionPrompt(result, "o/d"), /`maxResolve 10`/, "another schedule's override does not apply");
   assert.ok(!logs.some((l) => /ignored|not a whole number/.test(l)));
 });
 
 test("an override for a schedule with no maxResolve field, or not a whole number, is reported and ignored", async () => {
   const scheds = { ...schedules, "issue-sweep": { title: "Issue sweep", body: "Resolve {{maxResolve}}.", maxResolve: 10 }, "merge-review": { title: "Merge review", body: "Review {{repo}}." } };
   const bad = await weekday("issue-sweep", { scheds, checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a", { overrides: [{ name: "issue-sweep", maxResolve: -1 }] })] });
-  assert.match(bad.seen.prompts["issue-sweep:o/a"], /Resolve 10\./);
+  assert.match(sessionPrompt(bad.result, "o/a"), /Resolve 10\./);
   assert.ok(bad.logs.some((l) => /o\/a: the override maxResolve -1 for issue-sweep is not a whole number/.test(l)));
   const none = await weekday("merge-review", { scheds, checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a", { overrides: [{ name: "merge-review", maxResolve: 4 }] })] });
   assert.match(none.seen.prompts["merge-review:o/a"], /Review o\/a\./);
@@ -356,13 +365,14 @@ test("every job's prompt checks the cross-bundle lock before rule 1 and holds it
 
 test("a busy repository goes to the back of the queue and runs once another job has settled", async () => {
   const names = ["a", "b", "c"];
-  const { result, seen } = await weekday("issue-sweep", {
+  const { result, seen } = await run({
+    jobs: ["devbook-validate"],
     checkouts: names.map((n) => `D:/${n}`),
     reports: names.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`)),
-    onJob: lockedBy({ "issue-sweep:o/a": 1 }),
+    onJob: lockedBy({ "devbook-validate:o/a": 1 }),
   });
-  assert.deepEqual(seen.starts, ["issue-sweep:o/a", "issue-sweep:o/b", "issue-sweep:o/c", "issue-sweep:o/a"]);
-  assert.equal(seen.asked["issue-sweep:o/a"], 2, "asked again once, after another job settled");
+  assert.deepEqual(seen.starts, ["devbook-validate:o/a", "devbook-validate:o/b", "devbook-validate:o/c", "devbook-validate:o/a"]);
+  assert.equal(seen.asked["devbook-validate:o/a"], 2, "asked again once, after another job settled");
   assert.ok(result.cells.every((c) => c.state === "done"));
   assert.ok(seen.maxWriters <= 2);
 });
@@ -394,40 +404,55 @@ test("a busy repository keeps the bundle's order: its later jobs wait behind the
   assert.equal(seen.sameRepoJobs, false);
 });
 
-test("an issue sweep that cannot call Workflow fails as its own cell, named, and the run carries on", async () => {
-  const names = ["a", "b"];
-  const { result, seen } = await weekday("issue-sweep", {
-    checkouts: names.map((n) => `D:/${n}`),
-    reports: names.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`)),
-    onJob: (label) => (label.endsWith(":o/a")
-      ? { outcome: "failed", pullRequest: "", summary: "No Workflow in a bundle subagent", report: "" }
-      : { outcome: "draft", pullRequest: "https://github.com/o/b/pull/1", summary: "landed", report: "r" }),
+test("a bundle mixing a session job with fanned-out ones runs the others as subagents and hands the sweep back", async () => {
+  const { result, seen } = await run({
+    jobs: ["issue-sweep", "merge-review"],
+    name: "weekday-mixed",
+    title: "Mixed",
+    checkouts: ["D:/a", "D:/b"],
+    reports: [checkout("D:/a", "https://github.com/o/a"), checkout("D:/b", "https://github.com/o/b", { enabled: ["merge-review"] })],
   });
-  const prompt = seen.prompts["issue-sweep:o/a"];
-  assert.match(prompt, /starts its own scripts through the `Workflow` tool/);
-  assert.match(prompt, /before any label, comment, close, or branch, and return the outcome `failed` with the summary `no Workflow in a bundle subagent`/);
-  const a = cell(result, "o/a", "issue-sweep");
-  assert.equal(a.state, "failed");
-  assert.match(a.reason, /could not call Workflow from a bundle subagent; the repository keeps its own routine/);
-  assert.deepEqual(result.noWorkflow, [{ repo: "o/a", job: "issue-sweep" }]);
-  assert.equal(cell(result, "o/b", "issue-sweep").state, "draft");
-  assert.equal(result.stoppedBy, null);
+  assert.deepEqual(seen.starts.sort(), ["merge-review:o/a", "merge-review:o/b"]);
+  assert.deepEqual(result.session.map((s) => [s.repo, s.job]), [["o/a", "issue-sweep"]]);
+  assert.equal(cell(result, "o/b", "issue-sweep").state, "not-selected");
+  assert.ok(!seen.prompts["merge-review:o/a"].includes("`Workflow` tool"), "only a session job carries the Workflow line");
+  assert.match(seen.prompts["merge-review:o/a"], /a subagent of that bundle's session, not a routine of its own/);
+  assert.equal(result.verdict, "session-pending", "the skill reaches the verdict once the sweep has run");
 });
 
-test("only a job that starts its own scripts carries the Workflow line", async () => {
-  const { seen, result } = await weekday("merge-review", {
-    checkouts: ["D:/a"],
-    reports: [checkout("D:/a", "https://github.com/o/a")],
-    onJob: () => ({ outcome: "failed", pullRequest: "", summary: "no Workflow in a bundle subagent", report: "" }),
+test("a run where every cell failed or was not run reads nothing-ran, never a plain success", async () => {
+  const failed = await run({
+    jobs: ["merge-review"], name: "weekday-merge-review", title: "Merge review",
+    checkouts: ["D:/a", "D:/b"],
+    reports: [checkout("D:/a", "https://github.com/o/a"), checkout("D:/b", "https://github.com/o/b")],
+    onJob: () => ({ outcome: "failed", pullRequest: "", summary: "gh not authenticated", report: "" }),
   });
-  assert.ok(!seen.prompts["merge-review:o/a"].includes("`Workflow` tool"));
-  assert.equal(cell(result, "o/a", "merge-review").reason, "no Workflow in a bundle subagent");
-  assert.deepEqual(result.noWorkflow, []);
+  assert.ok(failed.result.cells.every((c) => c.state === "failed"));
+  assert.equal(failed.result.verdict, "nothing-ran");
+
+  const limited = await run({ checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")], onJob: () => null });
+  assert.equal(limited.result.verdict, "nothing-ran");
+
+  const one = await run({
+    jobs: ["merge-review"], name: "weekday-merge-review", title: "Merge review",
+    checkouts: ["D:/a", "D:/b"],
+    reports: [checkout("D:/a", "https://github.com/o/a"), checkout("D:/b", "https://github.com/o/b")],
+    onJob: (label) => (label.endsWith(":o/a") ? { outcome: "done", pullRequest: "", summary: "ok", report: "" } : null),
+  });
+  assert.equal(one.result.verdict, "ran", "one finished cell is a run that did something");
+
+  const skipped = await run({
+    jobs: ["tech-update"],
+    checkouts: ["D:/a"],
+    reports: [checkout("D:/a", "https://github.com/o/a", { facts: { devbook: true, tech: false, units: true, nuget: true } })],
+  });
+  assert.equal(skipped.result.verdict, "nothing-to-run", "a precondition's skip is not a failure");
 });
 
 test("a busy repository waiting at the back is reported not run with the rest when the usage limit stops the run", async () => {
   const names = ["a", "b", "c"];
-  const { result } = await weekday("issue-sweep", {
+  const { result } = await run({
+    jobs: ["devbook-validate"],
     checkouts: names.map((n) => `D:/${n}`),
     reports: names.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`)),
     onJob: (label) => {
@@ -437,5 +462,7 @@ test("a busy repository waiting at the back is reported not run with the rest wh
   });
   assert.equal(result.stoppedBy, "usage limit");
   assert.ok(result.cells.every((c) => c.state === "not-run"), JSON.stringify(result.cells.map((c) => c.state)));
-  assert.equal(cell(result, "o/a", "issue-sweep").reason, "usage limit");
+  assert.equal(cell(result, "o/a", "devbook-validate").reason, "usage limit");
+  assert.equal(result.verdict, "nothing-ran");
 });
+

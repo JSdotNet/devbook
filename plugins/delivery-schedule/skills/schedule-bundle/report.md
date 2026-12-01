@@ -13,7 +13,6 @@ The frame and its rules are `../../resources/report-contract.md`. Follow this sh
 | Review the draft: <own words> | `<owner/repo>` · <job title> | [#<n>](<url>) |
 | <a job's own Needs you row, its words kept> | `<owner/repo>` · <job title> | <its Do> |
 | <job title> failed: <why> | `<owner/repo>` | `schedule-run <bundle name>`, or the job's own routine where it still has one |
-| <job title> could not call Workflow from a bundle subagent | `<owner/repo>`, one row per entry in `noWorkflow` | Its own routine `<owner/repo> · <job title>` still runs it; or, when the scheduler lists no such routine, the job runs nowhere: restore it with `delivery-schedule:update` in that repository |
 
 ### Jobs
 | Repository | <job title> | <job title> | … |
@@ -51,10 +50,11 @@ The frame and its rules are `../../resources/report-contract.md`. Follow this sh
   `failed: <why>`, `not run`, or `—` where the repository does not select the job.
   `delivery-schedule:update` reads `draft` and `done` as the job having run there, and nothing
   else.
-- A `noWorkflow` row comes first in *Needs you*, in place of that cell's failed row: it is the
-  first run's proof that a sweep cannot nest its scripts in a bundle, and it decides how the
-  bundle runs next. List the scheduler before writing it: its *Do* names whether the
-  repository's own routine still exists, never assumes it.
+- The verdict is the script's `verdict`, reached again once the session jobs have run: `nothing-ran`
+  when cells were set to run and none reads `draft` or `done`, `nothing-to-run` when every
+  selected cell was skipped on a precondition, `ran` otherwise. A `nothing-ran` run is a failed
+  run, not a quiet one: its verdict line opens `**Nothing ran:` and names why, the surface run
+  finishes `blocked`, and the session ends on that line.
 - *Needs you* gathers every job's own *Needs you* rows, most urgent first, then one row per
   draft. The ten-row rule holds across the whole section.
 - *Drift* is every repository's devbook verify table, per that skill's *In a bundle*, the

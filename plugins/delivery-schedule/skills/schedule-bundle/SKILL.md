@@ -28,9 +28,14 @@ hand; it asks nothing. A bundle file's shape is *The Schedule File* in
    The schedule's prompt, or the person's turn, is the opt-in the tool requires. The script plans
    the repository × job matrix — selection, one repository per `origin`, each job's
    precondition — and runs each cell's assembled prompt under the cap, a repository another
-   bundle's job holds waiting at the back. Never rewrite a prompt,
-   run a job here, or retry a cell: each job's procedure is its own skill's.
-3. **Report** in `report.md` beside this file, from the script's result.
+   bundle's job holds waiting at the back. Never rewrite a prompt, or retry a cell: each job's
+   procedure is its own skill's.
+3. **Session jobs.** The result's `session` cells — a job whose skill calls `Workflow`, which a
+   subagent of the script is not given — run here, after the script returns, one at a time in
+   its order: follow each `prompt` as this turn's instruction, so the job's skill calls
+   `Workflow` at the top level, and set its cell from the outcome. A `busy` cell goes last and
+   reads `not run` when still busy; at the usage limit the rest read `not run`.
+4. **Report** in `report.md` beside this file, from the cells.
 
 ## Do not
 
@@ -40,5 +45,6 @@ hand; it asks nothing. A bundle file's shape is *The Schedule File* in
 
 ## Surface Reporting
 
-`start_run` with `skillId: "schedule-bundle"` and the stages Read, Run, Report; the Run stage's
-output is the count of cells per state.
+`start_run` with `skillId: "schedule-bundle"` and the stages Read, Run, Session jobs, Report;
+the Run stage's output is the count of cells per state. A run whose verdict is `nothing-ran`
+finishes `blocked`, never `done`.

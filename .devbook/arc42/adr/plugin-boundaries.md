@@ -1,7 +1,7 @@
 # Plugin Boundaries
 
 ```meta
-date: 2026-11-18
+date: 2026-12-01
 related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/05-building-block-view.md#config-plugin", ".devbook/arc42/05-building-block-view.md#schedule-plugin", ".devbook/arc42/building-blocks/README.md", ".devbook/arc42/building-blocks/devbook-skills.md", ".devbook/arc42/08-crosscutting-concepts.md#plugin", ".devbook/arc42/08-crosscutting-concepts.md#layer", ".devbook/arc42/08-crosscutting-concepts.md#role", ".devbook/arc42/08-crosscutting-concepts.md#schedule", ".devbook/arc42/tdr/4-delivery-depends-on-devbook.md", ".devbook/arc42/adr/flow-engine.md", ".devbook/arc42/adr/surfaces.md"]
 c4: ["marketplace"]
 ```
@@ -118,16 +118,23 @@ another bundle's job still runs goes to the back of the queue, and one still bus
 else is left is reported not run, for the next weekday. The two hours are tuned after the first
 runs, as the cap is.
 
-**A sweep inside a bundle must still reach its own scripts, and the first run proves it does.**
+**A sweep inside a bundle runs in the bundle's own session, because nesting does not work.**
 Issue sweep runs `triage.workflow.js` and `resolve-issue.workflow.js` through the `Workflow`
-tool, and in a bundle it is already a subagent the bundle's own `Workflow` call started. No run
-has yet shown whether such a subagent may call `Workflow` again. A sweep that cannot start its
-scripts fails as its cell, which keeps that repository's own routine, so the first run decides
-safely. If nesting fails, the issue sweep bundle runs its jobs one repository at a time in the
-bundle's own session, outside `bundle.workflow.js`, so each sweep calls `Workflow` at the top
-level as its routine did. That is still one session and spawns none; the cost is a fresh context
-per job, since three sweeps then share one. Merge review calls no script of its own and stays
-fanned out either way.
+tool. Run as a subagent of the bundle's own `Workflow` call, it was not given that tool: every
+cell of the issue sweep bundle failed so from 2026-11-25 to 2026-11-30, in every repository.
+So a job whose skill calls `Workflow` runs one repository at a time in the bundle's own
+session, after `bundle.workflow.js` returns its prompts, and each sweep calls `Workflow` at the
+top level as its routine did. That is still one session and spawns none; the cost is a fresh
+context per job, since the sweeps now share one. Merge review calls no script of its own and
+stays fanned out.
+
+**A bundle that ran nothing says so, and retires nothing.** The failed week ended each run as a
+plain report, and the per-repository sweeps had already been deleted as replaced, so no
+repository was swept and nothing flagged it. A run where no cell landed a draft or finished is
+reported as *Nothing ran* and closes its surface run blocked. A per-repository routine is
+retired, and a job counted as covered by a bundle, only once a finished run shows that job's
+cell in that repository as a draft or done; until then a repository's own sync keeps creating
+it, so a routine retired too early comes back.
 
 **A bundle fans out prompts the catalog already has, and carries no procedure of its own.** Its
 skill runs one subagent per repository and job through the `Workflow` tool, as the issue sweep
