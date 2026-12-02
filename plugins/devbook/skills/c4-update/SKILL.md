@@ -36,6 +36,5 @@ from this skill's folder, while every command runs from the repository root.
    `code.dsl` inside `views`, and each image view embedded in its block's `## Structure`. Then
    run `node .devbook/_tools/devbook-meta/build.mjs --scope arc42 --check` and repair what it
    reports per `devbook:validate`.
-6. **Land nothing.** Hand the files to the `arc42/` flow, unless this skill already runs inside
-   it or a schedule carries the result. Never refresh `_meta/`: the rendered views belong to
-   their scheduled job.
+6. **Land nothing.** Hand the files to the `arc42/` flow, unless this skill runs inside it or
+   a schedule carries the result. Never refresh `_meta/`: its scheduled job renders the views.
