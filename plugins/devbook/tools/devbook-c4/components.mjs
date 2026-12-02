@@ -9,9 +9,12 @@
 //
 // A block's component is the element its `c4` field names first,
 // `<system>.<container>.<component>`, titled by the block's heading and
-// described by the `<Description>` of its first project that has one. A block
-// whose component has no description is reported, and so is a project no
-// block's `code` holds.
+// described by the `<Description>` of its first project that has one. Its tags
+// come from an optional `<C4Tags>` property, comma-separated — `Core`,
+// `Supporting`, or `Generic` for a bounded context — read from that same
+// project, else from the first project that has one; with none, the component
+// carries no tags. A block whose component has no description is reported, and
+// so is a project no block's `code` holds.
 //
 // Run: node components.mjs [--root .] [--blocks <folder>] [--output <file>] [--check]
 // `--check` writes nothing and exits 1 when the committed file differs from what
@@ -60,7 +63,7 @@ async function walk(directory, found = []) {
 
 const decode = (v) => v.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
-/** What a project file says about itself: its `<Description>` and its `ProjectReference` paths. */
+/** What a project file says about itself: its `<Description>`, its `<C4Tags>`, and its `ProjectReference` paths. */
 export function parseProject(xml) {
     const description = /<Description\b[^>]*>([^<]*)<\/Description>/i.exec(xml);
     const references = [];
@@ -69,7 +72,9 @@ export function parseProject(xml) {
         if (include) references.push(decode(include[1] ?? include[2]).replace(/\\/g, "/"));
     }
     const text = description ? decode(description[1]).replace(/\s+/g, " ").trim() : "";
-    return { description: text || null, references };
+    const tagged = /<C4Tags\b[^>]*>([^<]*)<\/C4Tags>/i.exec(xml);
+    const tags = tagged ? decode(tagged[1]).split(",").map((t) => t.trim()).filter(Boolean) : [];
+    return { description: text || null, references, tags };
 }
 
 const posix = (p) => p.split(path.sep).join("/");
@@ -79,7 +84,7 @@ const folderOf = (entry) => path.posix.normalize(String(entry).replace(/\\/g, "/
 
 /**
  * The generated component file, and what the run reports.
- * `projects` is `[{ path, description, references }]`, `path` repository-relative
+ * `projects` is `[{ path, description, references, tags }]`, `path` repository-relative
  * with `/`; `blocks` is `[{ file, title, c4, code }]`.
  */
 export function componentsDsl(projects, blocks) {
@@ -120,10 +125,13 @@ export function componentsDsl(projects, blocks) {
         }
         if (placed.has(o.element)) { reports.push(`\`${o.block.file}\` names \`${o.element}\`, which another block already names; it was left out`); continue; }
         placed.add(o.element);
-        const description = mine.find((p) => p.description)?.description ?? null;
+        const describer = mine.find((p) => p.description);
+        const description = describer?.description ?? null;
+        const tags = describer?.tags?.length ? describer.tags : (mine.find((p) => p.tags?.length)?.tags ?? []);
         if (!description) reports.push(`component \`${o.element}\` has no description: give one of its projects a \`<Description>\``);
         const { parent, local } = splitIdentifier(o.element);
-        children.push({ parent, local, line: `${local} = component ${quote(o.block.title ?? local)} ${quote(description ?? "")} ".NET"` });
+        const tagArgument = tags.length ? ` ${quote(tags.join(","))}` : "";
+        children.push({ parent, local, line: `${local} = component ${quote(o.block.title ?? local)} ${quote(description ?? "")} ".NET"${tagArgument}` });
     }
 
     const byPath = new Map(projects.map((p) => [p.path, p]));

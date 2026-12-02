@@ -125,7 +125,8 @@ a module. Its `context.md` names that element in `c4`. A relationship between tw
 contexts' elements opens its description with the DDD pattern —
 `"ACL: reads the order total"` — one of `ACL`, `Customer/Supplier`, `Conformist`,
 `Partnership`, `Shared Kernel`, or `OHS + Published Language`, and the element carries
-the subdomain class as a tag: `Core`, `Supporting`, or `Generic`. A published
+the subdomain class as a tag: `Core`, `Supporting`, or `Generic`. A generated
+component takes it from its project's `<C4Tags>` property. A published
 language used across contexts and a strategic rule that constrains how they
 collaborate are sections of `08-crosscutting-concepts.md`. There is no context map
 beside the workspace.

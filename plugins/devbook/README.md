@@ -467,6 +467,8 @@ names the `<system>.<container>` identifier the rest of the workspace knows its 
 (resources sharing one fold into it), and writes
 `containers.dsl`. `components.mjs` reads every `.csproj` with no build and each building
 block's `c4` and `code`, and writes `components.dsl`: a component per block holding a project,
+tagged with its projects' optional `<C4Tags>` — comma-separated, from the project that gives
+the description, else the first that has one — and
 a relationship per `ProjectReference` between two blocks. Each file reopens its parents with
 `!element`, so `workspace.dsl` includes it after them. `--check` writes nothing and exits `1`
 when the committed file differs. Each reports to stderr what has no mapping or description.

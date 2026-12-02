@@ -58,8 +58,8 @@ function repository() {
 
 test("reads a project's description and references with no build", () => {
     const p = parseProject(csproj("A &lt;b&gt;", "..\\X\\X.csproj"));
-    assert.deepEqual(p, { description: "A <b>", references: ["../X/X.csproj"] });
-    assert.deepEqual(parseProject('<Project><ItemGroup><ProjectReference Include="a.csproj"></ProjectReference></ItemGroup></Project>'), { description: null, references: ["a.csproj"] });
+    assert.deepEqual(p, { description: "A <b>", references: ["../X/X.csproj"], tags: [] });
+    assert.deepEqual(parseProject('<Project><ItemGroup><ProjectReference Include="a.csproj"></ProjectReference></ItemGroup></Project>'), { description: null, references: ["a.csproj"], tags: [] });
 });
 
 test("writes a component per block that holds a project, and a relationship per reference between two", async () => {
@@ -106,6 +106,64 @@ test("reports a block whose c4 names no component, and two blocks naming one", (
 
 test("reads a single-quoted ProjectReference", () => {
     assert.deepEqual(parseProject("<Project><ItemGroup><ProjectReference Include='../A/A.csproj' /></ItemGroup></Project>").references, ["../A/A.csproj"]);
+});
+
+test("writes a component's tags from its projects' <C4Tags>, and none without one", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "c4-component-tags-"));
+    const put = (file, text) => {
+        mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+        writeFileSync(path.join(root, file), text);
+    };
+    const tagged = (description, tags) => csproj(description).replace("  </PropertyGroup>", `    <C4Tags>${tags}</C4Tags>\n  </PropertyGroup>`);
+    try {
+        put("src/Work/Work.csproj", tagged("Plans the work.", "Core"));
+        put("src/Inbox/Inbox.Contracts.csproj", tagged(null, " Supporting , Api ,"));
+        put("src/Inbox/Inbox.csproj", csproj("Collects what comes in."));
+        put("src/Plain/Plain.csproj", csproj("Holds no tag."));
+        const projects = await readProjects(root);
+        assert.deepEqual(projects.map((p) => [p.path, p.tags]), [
+            ["src/Inbox/Inbox.Contracts.csproj", ["Supporting", "Api"]],
+            ["src/Inbox/Inbox.csproj", []],
+            ["src/Plain/Plain.csproj", []],
+            ["src/Work/Work.csproj", ["Core"]],
+        ], "tags are comma-separated and trimmed, and an empty one is dropped");
+        const blocks = [
+            { file: "inbox.md", title: "Inbox", c4: ["s.api.inbox"], code: ["src/Inbox"] },
+            { file: "plain.md", title: "Plain", c4: ["s.api.plain"], code: ["src/Plain"] },
+            { file: "work.md", title: "Work", c4: ["s.api.work"], code: ["src/Work"] },
+        ];
+        const { text } = componentsDsl(projects, blocks);
+        assert.match(text, /^\s*work = component "Work" "Plans the work\." "\.NET" "Core"$/m, "the tags follow the technology");
+        assert.match(text, /^\s*inbox = component "Inbox" "Collects what comes in\." "\.NET" "Supporting,Api"$/m, "with no tag on the describing project, the first project with one gives it");
+        assert.match(text, /^\s*plain = component "Plain" "Holds no tag\." "\.NET"$/m, "a component with no tagged project carries no tags argument");
+        const first = componentsDsl([
+            { path: "a/A.csproj", description: null, references: [], tags: ["Generic"] },
+            { path: "a/B.csproj", description: "B.", references: [], tags: ["Core"] },
+        ], [{ file: "a.md", title: "A", c4: ["s.c.a"], code: ["a"] }]);
+        assert.match(first.text, /a = component "A" "B\." "\.NET" "Core"/, "the project that gives the description gives the tags");
+
+        const generated = path.join(root, ".devbook/arc42/c4/generated");
+        mkdirSync(generated, { recursive: true });
+        writeFileSync(path.join(generated, "components.dsl"), text);
+        writeFileSync(path.join(root, ".devbook/arc42/workspace.dsl"), [
+            'workspace "S" {',
+            "    !identifiers hierarchical",
+            "    model {",
+            '        s = softwareSystem "S" "A system." {',
+            '            api = container "API" "Serves." ".NET"',
+            "        }",
+            "        !include c4/generated/components.dsl",
+            "    }",
+            "}",
+        ].join("\n"));
+        const r = readWorkspace(".devbook/arc42/workspace.dsl", { root });
+        assert.deepEqual(r.problems, []);
+        const tagsOf = (id) => r.elements.find((e) => e.id === id)?.tags ?? [];
+        assert.ok(tagsOf("s.api.work").includes("Core"), JSON.stringify(tagsOf("s.api.work")));
+        assert.ok(tagsOf("s.api.inbox").includes("Supporting") && tagsOf("s.api.inbox").includes("Api"), JSON.stringify(tagsOf("s.api.inbox")));
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
 });
 
 test("both generated files read clean in one workspace", async () => {

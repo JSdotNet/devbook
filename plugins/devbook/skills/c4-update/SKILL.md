@@ -23,15 +23,16 @@ from this skill's folder, while every command runs from the repository root.
    ```
 
    Stop the instance even when `describe` fails. Keep the describe output out of the repository.
-2. **Components:** `node <tools>/components.mjs --root .`, where any `.csproj` exists.
+2. **Components:** `node <tools>/components.mjs --root .`, where any `.csproj` exists; a
+   component's tags come from a project's `<C4Tags>`, per the generator's header.
 3. **Code**, where a solution exists: `dotnet restore <sln>`, then `dotnet run --project
    <tools>/code-model -- --solution <sln>`, adding `--markers` where the repository names its
    markers otherwise; usage in its `README.md`. Exit `3` loaded only part: restore, rerun.
 4. **Read the reports.** An unmapped resource, a project or aggregate root in no block's `code`,
    an element with no description, and a marked type no `domain/` chapter carries in `aliases`
    are each a person's call: list them, and never invent an identifier, a `drop` entry, a
-   description, or an alias to silence one. The mapping, each `<Description>`, and the aliases
-   are theirs; the files under `generated/` are the generators'.
+   description, or an alias to silence one. The mapping, each `<Description>` and `<C4Tags>`,
+   and the aliases are theirs; the files under `generated/` are the generators'.
 5. **Check:** where `workspace.dsl` does not yet `!include` a file this run wrote, say so —
    `code.dsl` inside `views`, and each image view embedded in its block's `## Structure`. Then
    run `node .devbook/_tools/devbook-meta/build.mjs --scope arc42 --check` and repair what it
