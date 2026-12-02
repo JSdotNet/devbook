@@ -833,14 +833,18 @@ flowchart an Aspire AppHost's `aspire describe` prints, through a hand-written m
 `.devbook/arc42/c4/aspire-map.json`, that drops a resource or names the identifier the rest
 of the workspace knows its container by.
 `components.mjs` reads the `.csproj` files, with no build, against each building block's `c4`
-and `code`. Each writes one file under `.devbook/arc42/c4/generated/` that reopens its parents
-with `!element`, and each runs from the plugin, never from a materialized copy.
+and `code`, and tags each component with one project's optional `<C4Tags>`, comma-separated:
+the checker refuses `!element` on a component, so a generated bounded context's `Core`,
+`Supporting`, or `Generic` class can only come from its project. Each writes one file under
+`.devbook/arc42/c4/generated/` that reopens its parents with `!element`, and each runs from
+the plugin, never from a materialized copy.
 
 | Invariant | Enforced at | Evidence |
 | --- | --- | --- |
 | One container per mapped element, resources sharing an identifier folded into it, and one relationship per reference between two of them | `containers.mjs` | `unit:node:plugins/devbook/tools/devbook-c4/containers.test.mjs` |
 | A resource with no mapping, and an element with no description, is reported and never guessed | `containers.mjs`, `components.mjs` | `unit:node:plugins/devbook/tools/devbook-c4/containers.test.mjs` |
 | A project belongs to the block whose `code` folder holds it most closely; a reference between two blocks is one relationship | `components.mjs` | `unit:node:plugins/devbook/tools/devbook-c4/components.test.mjs` |
+| A component carries the `<C4Tags>` of the project that describes it, else of its first project that has one, and no tags argument without one | `components.mjs` | `unit:node:plugins/devbook/tools/devbook-c4/components.test.mjs` |
 | `--check` writes nothing and exits `1` while the committed file differs | both | `unit:node:plugins/devbook/tools/devbook-c4/components.test.mjs` |
 | Both files read clean in a workspace that includes them after their parents | `c4.mjs` | `unit:node:plugins/devbook/tools/devbook-c4/components.test.mjs` |
 
