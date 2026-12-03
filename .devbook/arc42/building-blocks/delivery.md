@@ -526,9 +526,32 @@ at a time, because a forked `implement` cannot be relied on to fork the reviewer
 the commit point: a phase handing back is where the change set is committed when policy says
 so. That keeps a run's history legible without every agent knowing it is being recorded.
 
+On Claude Code it decides the order once, before the run starts: a `delivery.sequencer@1`
+provider that answers a configuration hands it each next step, and with none it follows the
+built-in order and says why. It still runs every block itself, resolves each step's fields as
+it resolves a `phases` entry, and holds every gate, so the [sequencer record](../adr/sequencer.md)
+changes who picks the next step and nothing else.
+
+```mermaid
+flowchart TD
+    cfg["stack config resolved"] --> host{"Claude Code, a provider, and a configuration?"}
+    host -->|no| builtin["built-in order, said once"]
+    host -->|yes| start["Update Base, Scope: the kind picks the lane"]
+    start --> step["run the step the provider answers"]
+    step --> done["complete_step with the block's outcome"]
+    done -->|"next step"| step
+    done -->|"a gate"| gate["hold it: decide_gate or wait_gate"]
+    gate --> step
+    done -->|"provider stops answering"| blocked["blocked, never the built-in order"]
+```
+
 | Invariant | Enforced at | Evidence |
 | --- | --- | --- |
 | One runner per run, holding the session for the run's whole length | the flow-runner | untested |
+| The order is decided once per run, and a run on a configuration never falls back to the built-in order | the flow-runner | untested |
+| Under a sequencer the provider takes every edge; the runner reports each block's outcome and never picks the next step | the flow-runner | untested |
+| A gate skipped by its condition stays listed with that condition and leaves `approval` `pending` | the flow-runner | untested |
+| A stand-in's answer at Personal Validation counts only at an effective `factory` or `dark`, and is recorded as `by: stand-in` with its provider and model | the flow-runner | untested |
 | It runs Update Base first, resolves each phase's fields most specific key first and then the session, and tracks the run against the surface | the flow-runner | untested |
 | A phase whose configured effort overrides its skill's default runs inside `runner-<effort>` on Claude Code, and on the session's effort on Copilot | the flow-runner | untested |
 | `implement` and `review` alternate per slice as two forks, each one level deep | the flow-runner | untested |
