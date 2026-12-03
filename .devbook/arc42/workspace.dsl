@@ -71,12 +71,6 @@ workspace "jsdotnet-devbook" {
             }
 
             group "L1 extension" {
-                devbook-derived = container "devbook-derived" "The committed _meta/ index, its refresh paths, the rendered C4 views, and the graph canvas." "Claude Code plugin" {
-                    refresh-paths = component "Refresh Paths" "The skill, script, and workflows that rewrite the committed _meta/ indexes, and the pull-request job that compares the generated C4 model with the code." "PowerShell, GitHub Actions"
-                    view-renderer = component "View Renderer" "Draws every C4 view of the workspace as a committed SVG." "Node.js"
-                    canvas = component "Canvas" "Two Copilot canvases drawing the reference graph and one chapter live." "Copilot extension"
-                }
-
                 devbook-openspec = container "devbook-openspec" "The change lane: OpenSpec installed and configured so a change is a set of deltas against the chapters." "Claude Code plugin" {
                     schema = component "Schema" "The project schema defining a change's artifacts from proposal through deltas to tasks." "YAML"
                     config = component "Config" "The seeded OpenSpec config with context, per-artifact rules, and apply and archive routing." "YAML"
@@ -86,9 +80,17 @@ workspace "jsdotnet-devbook" {
                     stamp = component "Stamp" "Records the plugin version, the CLI range, and the materialized files." "JSON"
                 }
 
+                devbook-changes = container "devbook-changes" "The change lane without OpenSpec: a change is whole copies of the chapters it will change, kept current and landed by a three-way merge." "Claude Code plugin" {
+                    change-tool = component "Change Tool" "Creates, checks, rebases, and lands a change, and imports an OpenSpec one." "Node script"
+                    lane-rule = component "Lane Rule" "The host rule that states the change folder's shape and its plan." "Markdown"
+                    proposing = component "Proposing a Change" "Writes the copies, the change, the solution, and the plan." "Skill"
+                    landing = component "Landing a Change" "Rebases, lands, and checks a change in the last step's pull request." "Skill"
+                    adoption = component "Adoption" "Vendors the tool, installs the rule, stamps the repository, and retires OpenSpec." "Skill"
+                }
+
                 delivery-schedule = container "delivery-schedule" "Work that runs with nobody watching, and the catalog of triggers that fires it." "Claude Code plugin" {
                     schedule = component "Schedule" "One trigger pairing a cadence, a target, the plugins it needs, and a self-contained prompt." "Markdown"
-                    schedule-selection = component "Schedule Selection" "The schedules a repository chose and the cadence overrides it set." "JSON"
+                    schedule-selection = component "Schedule Selection" "The jobs a repository takes part in and the maxResolve overrides it set." "JSON"
                     scheduler-resolution = component "Scheduler Resolution" "Finds the host's scheduler in the live session and creates, updates, disables, reads, or fires entries through it." "Skill"
                     catalog-check = component "Catalog Check" "Rejects a malformed catalog entry, a cadence above hourly, a flow target, and an unnamed placeholder." "Node.js"
 
@@ -150,9 +152,9 @@ workspace "jsdotnet-devbook" {
         claude-code = softwareSystem "Claude Code" "The authoring host that loads manifests, skills, agents, hooks, and MCP servers, and runs scheduled routines." "External"
         copilot = softwareSystem "GitHub Copilot" "The second host, loading the same manifest, skill, and hook files and its own extensions." "External"
         repository = softwareSystem "A consuming repository" "A repository that installs a component and keeps its stamp in .devbook/config.json." "External"
-        github = softwareSystem "GitHub" "Runs the checks on every pull request, refreshes the index on a schedule, and is the tracker a flow reports to." "External"
+        github = softwareSystem "GitHub" "Runs the checks on every pull request and is the tracker a flow reports to." "External"
         routine = softwareSystem "Scheduled local routine" "Starts a session in a fresh worktree of a repository on the maintainer's machine, with nobody watching." "External"
-        backlog = softwareSystem "Backlog desktop app" "Holds the work items, reads the committed _meta/ index off disk, and answers as a surface." "External"
+        backlog = softwareSystem "Backlog desktop app" "Holds the work items, reads a repository's devbook off disk, and answers as a surface." "External"
 
         # Context
         maintainer -> marketplace "Writes every asset, runs the checks, and tags a release" "git"
@@ -161,7 +163,7 @@ workspace "jsdotnet-devbook" {
         marketplace -> repository "Materializes rules, tools, workflows, one AGENTS.md section, and a stamp" "init and update"
         repository -> github "Runs the check and opens pull requests" "GitHub Actions"
         routine -> repository "Runs a schedule entry point in a fresh worktree"
-        backlog -> repository "Reads the committed _meta/ index and graph off disk"
+        backlog -> repository "Reads the devbook chapters off disk"
 
         # Who uses which plugin
         maintainer -> marketplace.devbook-config "Sets a repository up and moves it forward"
@@ -171,15 +173,12 @@ workspace "jsdotnet-devbook" {
         claude-code -> marketplace.delivery-run-view.register-module "Loads the mod and calls it on every refresh" "function hook"
         claude-code -> marketplace.devbook-config-view.register-module "Loads the mod and calls it on every refresh" "function hook"
         copilot -> marketplace.delivery-surface-canvas.canvas-transport "Loads the extension at run time" "Copilot Extension SDK"
-        copilot -> marketplace.devbook-derived.canvas "Loads the extension at run time" "Copilot Extension SDK"
         routine -> marketplace.delivery-schedule.entry-point "Fires the entry point its schedule targets"
-        github -> marketplace.devbook-derived.refresh-paths "Runs the nightly refresh and the drift warning" "GitHub Actions"
-        marketplace.devbook-derived.refresh-paths -> marketplace.devbook.c4-generators "Compares the component level with, on a pull request" "--check"
-        marketplace.devbook-derived.refresh-paths -> marketplace.devbook.code-model "Compares the code level with, on a pull request" "--check"
 
         # Between plugins, in the direction of the coupling
-        marketplace.devbook-derived -> marketplace.devbook "Builds the index with the checker it ships" "dependencies: devbook >=1.1.0 <2.0.0"
         marketplace.devbook-openspec -> marketplace.devbook "Lands a change as deltas against the chapters" "dependencies: devbook >=1.32.0 <2.0.0"
+        marketplace.devbook-changes -> marketplace.devbook "Lints a copy and imports a delta with its tools" "dependencies: devbook >=1.38.0 <2.0.0"
+        marketplace.devbook-changes -> marketplace.devbook-openspec "Imports its open changes and retires it from a repository" "undeclared"
         marketplace.delivery-schedule -> marketplace.delivery "Targets the engine's skills and never a flow" "dependencies: delivery >=1.0.0 <2.0.0"
         marketplace.delivery-schedule -> marketplace.devbook "Wraps prose-check and the devbook checks" "undeclared"
         marketplace.delivery -> marketplace.devbook "Drafts devbook folders with flow-spec and checks chapters at spec-check" "undeclared, TDR 4"
@@ -190,7 +189,6 @@ workspace "jsdotnet-devbook" {
         marketplace.delivery -> marketplace.devbook-skills "Names show-me, research-brief, pr-body, and retro, never the plugin" "skill name"
         marketplace.delivery-schedule -> marketplace.devbook-skills "Names pr-body and retro, never the plugin" "skill name"
         marketplace.devbook-config -> marketplace.devbook "Runs its init and update and reads its stamp" "undeclared"
-        marketplace.devbook-config -> marketplace.devbook-derived "Runs its init and update and reads its stamp" "undeclared"
         marketplace.devbook-config -> marketplace.delivery "Runs its init and update and reads its stamp" "undeclared"
         marketplace.devbook-config -> marketplace.delivery-schedule "Runs its init and update and reads its stamp" "undeclared"
         marketplace.delivery -> marketplace.delivery-surface-dashboard "Reports a run, renders, and exports" "delivery.surface.*@1"
@@ -207,7 +205,6 @@ workspace "jsdotnet-devbook" {
 
         # Out of the marketplace
         marketplace.devbook -> repository "Copies its payload, runs its migrations, and writes components.devbook" "devbook:init and update"
-        marketplace.devbook-derived -> repository "Writes the refresh script and workflows and stamps components.derived" "devbook-derived:init and update"
         marketplace.delivery -> repository "Writes components.delivery" "delivery:init and update"
         marketplace.devbook-config -> repository "Writes the engine keys of .devbook/config.json" "devbook-config:init and update"
         marketplace.delivery -> github "Opens the pull request and reports back to the tracker" "gh"
@@ -242,18 +239,19 @@ workspace "jsdotnet-devbook" {
         marketplace.devbook.reconciler -> marketplace.devbook.procedure "Seeds, wraps, and stamps"
         marketplace.devbook.reconciler -> marketplace.devbook.demo-template "Seeds"
 
-        # devbook-derived
-        marketplace.devbook-derived.refresh-paths -> marketplace.devbook.index-generator "Runs with --write" "build.mjs"
-        marketplace.devbook-derived.refresh-paths -> marketplace.devbook-derived.view-renderer "Runs after the index write"
-        marketplace.devbook-derived.view-renderer -> marketplace.devbook.c4-model "Reads the workspace through devbook's reader" "c4.mjs"
-        marketplace.devbook-derived.canvas -> marketplace.devbook.reference-graph "Draws"
-
         # devbook-openspec
         marketplace.devbook-openspec.config -> marketplace.devbook-openspec.schema "Selects"
         marketplace.devbook-openspec.config -> marketplace.devbook-openspec.landing "Routes a change through"
         marketplace.devbook-openspec.landing -> marketplace.devbook-openspec.step-state "Checks the gates through"
         marketplace.devbook-openspec.change-rule -> marketplace.devbook.change "Keeps OpenSpec's skills to the shape of"
         marketplace.devbook-openspec.landing -> marketplace.devbook.change "Merges the deltas of"
+
+        # devbook-changes
+        marketplace.devbook-changes.proposing -> marketplace.devbook-changes.change-tool "Creates and checks a change with"
+        marketplace.devbook-changes.landing -> marketplace.devbook-changes.change-tool "Rebases and lands a change with"
+        marketplace.devbook-changes.adoption -> marketplace.devbook-changes.change-tool "Vendors, and imports OpenSpec changes with"
+        marketplace.devbook-changes.adoption -> marketplace.devbook-changes.lane-rule "Installs"
+        marketplace.devbook-changes.change-tool -> marketplace.devbook.change "Imports the deltas of"
 
         # devbook-config
         marketplace.devbook-config.init-service -> marketplace.devbook-config.stack-report "Starts from"
@@ -344,17 +342,17 @@ workspace "jsdotnet-devbook" {
             autolayout lr
         }
 
-        component marketplace.devbook-derived "devbook-derived" "The refresh paths, the view renderer, and the canvas." {
-            include *
-            autolayout lr
-        }
-
         component marketplace.devbook-openspec "devbook-openspec" "The schema, the config, the change rule, and how a change lands." {
             include *
             autolayout lr
         }
 
-        component marketplace.devbook-config "devbook-config" "The stack report, the engine configuration, and the services over them." {
+        component marketplace.devbook-changes "devbook-changes" "The change tool, the lane rule, and how a change is proposed, landed, and adopted." {
+            include *
+            autolayout lr
+        }
+
+        component marketplace.devbook-config "devbook-config""The stack report, the engine configuration, and the services over them." {
             include *
             autolayout lr
         }
@@ -440,8 +438,6 @@ workspace "jsdotnet-devbook" {
             marketplace.devbook-config -> repository "Writes the engine keys of .devbook/config.json"
             marketplace.devbook-config -> marketplace.devbook "Runs devbook:init or update"
             marketplace.devbook -> repository "Copies the payload, runs the outstanding migrations, and writes components.devbook"
-            marketplace.devbook-config -> marketplace.devbook-derived "Runs devbook-derived:init or update"
-            marketplace.devbook-derived -> repository "Writes the refresh script and workflows and stamps components.derived"
             marketplace.devbook-config -> marketplace.delivery "Runs delivery:init or update"
             marketplace.delivery -> repository "Writes components.delivery"
             marketplace.devbook-config -> marketplace.delivery-schedule "Runs delivery-schedule:init or update"

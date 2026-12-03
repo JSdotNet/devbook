@@ -77,9 +77,9 @@ Owned by [delivery-schedule](building-blocks/delivery-schedule.md).
 
 Also called: schedule catalog, trigger files.
 
-The set of schedule files the plugin ships: the defaults, readable as defaults. A repository
-selects from it and overrides a cadence or a `maxResolve` in its own stamp rather than by editing
-the file. An upgrade can therefore move a shipped default without silently reverting or silently keeping somebody's
+The set of schedule and job files the plugin ships: the defaults, readable as defaults. A
+repository selects from it and overrides a cadence or a `maxResolve` in its own stamp rather than
+by editing the file. An upgrade can therefore move a shipped default without silently reverting or silently keeping somebody's
 choice.
 
 ## Change
@@ -172,19 +172,18 @@ file itself never says so: only its location does. It is never the running appli
 
 ```meta
 date: 2026-09-08
-related: [".devbook/arc42/building-blocks/devbook-derived.md", ".devbook/arc42/building-blocks/devbook-derived.md#refresh", ".devbook/arc42/building-blocks/devbook.md#index-generator", ".devbook/arc42/adr/checks-and-indexes.md"]
+related: [".devbook/arc42/building-blocks/devbook.md#index-generator", ".devbook/arc42/adr/checks-and-indexes.md"]
 ```
 
-Owned by [devbook-derived](building-blocks/devbook-derived.md).
+Owned by [devbook](building-blocks/devbook.md#index-generator).
 
 Also called: `_meta`, generated index, build output.
 
 Anything under a `_meta/` folder: the graph, the reading order, the term register, and the
-scenario register, emitted deterministically so a clean `git diff` proves they are current. A
-session never reads one as a source of fact and never regenerates one. Two branches that each
-touch one chapter both rewrite the same JSON, and the conflict is only resolvable by re-running
-the generator. The refresh therefore belongs to automation, and the check that runs in a session
-writes nothing.
+scenario register, written only by `build.mjs --write` for a reader outside the marketplace.
+No repository commits one: two branches that each touch one chapter would both rewrite the same
+JSON, a conflict only resolvable by re-running the generator. A session never reads one as a
+source of fact and never writes one.
 
 ## Drift Verdict
 

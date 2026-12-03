@@ -2,7 +2,7 @@ export const meta = {
   name: 'schedule-bundle',
   description: 'Run one bundle\'s catalog jobs in every repository this machine checks out: plan the repository-by-job matrix, then one subagent per cell under the cap, the digest last',
   whenToUse:
-    'Invoked by the schedule-bundle skill with the bundle, its jobs\' schedule files, the preamble, and the checkout list. Returns one cell per repository and job; it writes no report and decides nothing a job\'s own skill decides.',
+    'Invoked by the schedule-bundle skill with the bundle, its jobs\' files, the preamble, and the checkout list. Returns one cell per repository and job; it writes no report and decides nothing a job\'s own skill decides.',
   phases: [
     { title: 'Plan', detail: 'one read-only agent reads each checkout; selection, deduplication, and preconditions are decided in code' },
     { title: 'Jobs', detail: 'one subagent per repository and job: four at once, two writers, one job per repository' },
@@ -15,11 +15,10 @@ export const meta = {
 // ---------------------------------------------------------------------------
 // args = {
 //   bundle:    { name, title, jobs: ['devbook-validate', ...] }   the bundle's catalog file
-//   schedules: { '<job>': { title, body, maxResolve? } }           each job's catalog file
+//   schedules: { '<job>': { title, body, maxResolve? } }           each job's resources/jobs/<job>.job.md
 //   preamble:  'the text of resources/schedule-preamble.md'
 //   checkouts: ['D:/Repos/devbook', ...]   ext.delivery-schedule.checkouts, user layer only
 // }
-// The pickup gate is never passed: a bundle has no pickup check.
 
 if (!args || !args.bundle || !Array.isArray(args.bundle.jobs) || !args.schedules || typeof args.preamble !== 'string' || !Array.isArray(args.checkouts)) {
   throw new Error('bundle.workflow.js requires args.bundle.jobs[], args.schedules, args.preamble, and args.checkouts[]. Invoke it through the schedule-bundle skill.')
@@ -35,8 +34,20 @@ const MAX_WRITERS = 2
 // over), is stale and replaced. The common git dir is shared by the checkout and every worktree
 // of it, and is in no tree and no diff. A worktree is no such signal: a job that landed a branch
 // leaves its worktree behind for the owner, so a finished job would read as running.
+//
+// Only a job that writes takes the lock or waits on it. A reader lands no change, so it cannot
+// collide with another bundle's work; what two jobs in one checkout can collide on is git's own
+// lock files during a fetch or a `worktree add`, and every job retries those instead. A reader
+// held off by a lock waited on an issue sweep that legitimately ran past two hours in one
+// repository, and the merge review behind it never ran.
+//
+// LOCK_HOURS stays long on purpose. An issue sweep resolves its issues one after another, each
+// near an hour, so a shorter limit reads a live writer's lock as stale and lets a second writer
+// in. Liveness is no better signal: the holder is a subagent or the bundle's own session, with
+// no process of its own to look for, and listing sessions is a host tool, not a host-neutral one.
 const LOCK_FILE = 'schedule-bundle.lock'
 const LOCK_HOURS = 12
+const GIT_RETRY = 'When a `git fetch` or `git worktree add` fails because a `.lock` file under the common git dir already exists, another job in this checkout holds it: wait a minute and try again, at most three times.'
 
 // A subagent of this script is not given the `Workflow` tool, so a job whose skill starts its own
 // scripts through it cannot run here: every issue sweep cell failed so on its first runs. Such a
@@ -45,16 +56,31 @@ const LOCK_HOURS = 12
 // the same-session fallback in the plugin boundaries record.
 const NO_WORKFLOW_SUMMARY = 'no Workflow in the bundle session'
 
+// The weekly retro runs in the session too, for the same reason with another tool: it delegates
+// its review to a fresh-context agent through `Agent`, and reads the plan's limits from a tool of
+// the live session, neither of which a subagent of this script can count on. In the session the
+// retros also run one repository at a time, so each credit gate reads what the earlier spent.
+const NO_AGENT_SUMMARY = 'no Agent in the bundle session'
+
+// Why a `session` job runs there, keyed by its `session` value: the lines its prompt carries.
+const SESSION = {
+  workflow: `- This job's skill starts its own scripts through the \`Workflow\` tool, so it runs here, in the bundle's own session, where that call is a top-level one: invoke the skill and let it make those calls itself. When the tool is refused or errors, stop there, before any label, comment, close, or branch, and record the outcome \`failed\` with the summary \`${NO_WORKFLOW_SUMMARY}\`.
+- Carry nothing from a repository this session swept earlier into this one: its issues, labels, and findings are its own.`,
+  agent: `- This job's skill delegates its review to a fresh-context agent through the \`Agent\` tool and reads the plan's limits from a tool of the live session, so it runs here, in the bundle's own session, where both are top-level calls: invoke the skill and let it make those calls itself. When the \`Agent\` tool is refused or errors, stop there, before any branch, and record the outcome \`failed\` with the summary \`${NO_AGENT_SUMMARY}\`.
+- A run its credit gate stops, or this week's earlier retro, is no failure: record the outcome \`skipped\`, with the window or the retro that stopped it as the summary.
+- Carry nothing from a repository this session ran earlier into this one: its sessions, runs, and findings are its own.`,
+}
+
 // What each job needs before a subagent starts, and whether it writes. A job missing here is
 // treated as a writer with no precondition — the slower reading, never the unsafe one.
-// `ownWrites` is the GitHub writes a weekday job's own routine makes and the bundle lets it
+// `ownWrites` is the GitHub writes a weekday job's skill makes when run by hand, and the bundle lets it
 // keep; a job without it lands drafts only and writes nothing to an issue. `session` marks a
-// job whose skill starts its own scripts through the `Workflow` tool: it runs in the session.
+// job that runs in the bundle's session rather than as a subagent, keyed into `SESSION`.
 const JOBS = {
   'issue-sweep': {
     writes: true,
     needs: [],
-    session: true,
+    session: 'workflow',
     ownWrites:
       'the classification and marker labels the skill writes, its comments asking a reporter for what is missing or naming a likely duplicate, the closes its own procedure makes on high-confidence evidence with that evidence in the comment, and each resolution as a draft pull request, with the claim, outcome, and failure-marker comments and labels `draft-pr-contract.md` puts on the issue it resolves',
   },
@@ -64,6 +90,10 @@ const JOBS = {
     ownWrites: 'the one verdict comment per pull request head commit the skill posts; it never approves, requests changes, merges, or pushes',
   },
   'devbook-validate': { writes: true, needs: ['devbook'] },
+  // Every C4 level is generated from a .NET project — the AppHost is one — so a repository with
+  // no `arc42/` folder, or no `.csproj` to generate from, has nothing to refresh. It starts its
+  // own isolated AppHost instance, so two repositories' cells never share one.
+  'c4-update': { writes: true, needs: ['arc42', 'c4'] },
   'tech-update': { writes: true, needs: ['tech'] },
   'devbook-verify': { writes: false, needs: ['devbook', 'units'], detail: true },
   'prose-check': { writes: true, needs: ['devbook'] },
@@ -73,12 +103,15 @@ const JOBS = {
   'devbook-update': { writes: true, needs: [] },
   'package-update': { writes: true, needs: ['nuget'] },
   'security-review': { writes: false, needs: [], detail: true },
+  'weekly-retro': { writes: true, needs: [], session: 'agent' },
 }
 
 // The facts the plan agent reads per checkout, and the reason a job that needs one is skipped.
 const FACTS = {
   devbook: { check: '`.devbook/config.json` has `components.devbook` with a non-empty `adopted` list', missing: 'devbook not adopted' },
   tech: { check: 'the folder `.devbook/tech/` exists', missing: 'no `tech/` folder' },
+  arc42: { check: 'the folder `.devbook/arc42/` exists', missing: 'no `arc42/` folder' },
+  c4: { check: '`git ls-files` lists a `*.csproj`', missing: 'no C4 source: no `.csproj`' },
   units: { check: 'the file `.devbook/_tools/devbook-meta/units.mjs` exists', missing: 'no sync-unit tool' },
   nuget: { check: '`git ls-files` lists a .NET package manifest: a `*.csproj`, `*.fsproj`, or `*.vbproj`, or `Directory.Packages.props`', missing: 'no .NET package manifest' },
 }
@@ -108,28 +141,33 @@ function substitute(text, vars) {
 }
 
 // The write rule a bundle adds to a job's prompt. Every job lands drafts and opens no issue; a
-// job with `ownWrites` keeps exactly the other writes its own routine makes, and no more.
+// job with `ownWrites` keeps exactly the other writes its skill makes run by hand, and no more.
 function writeRule(job) {
   const own = traits(job).ownWrites
   const drafts = 'Land every change as a draft pull request, never ready for review, whatever the build and tests say. Open no issue.'
   if (!own) return `${drafts} Comment on, label, reopen, or close no issue.`
-  return `${drafts} Make the writes this job's own routine makes, and no others: ${own}.`
+  return `${drafts} Make the writes this job's skill makes when run by hand, and no others: ${own}.`
+}
+
+// A writer takes the cross-bundle lock and waits on another bundle's; a reader does neither.
+function lockLine(job) {
+  if (!traits(job).writes) return `- This job lands no change, so it takes no cross-bundle lock: neither read nor write \`<common>/${LOCK_FILE}\`, even when another bundle's job runs in {{repo}}.`
+  return `- Before rule 1, check the cross-bundle lock. Its path is \`<common>/${LOCK_FILE}\`, \`<common>\` being \`git -C "{{checkout}}" rev-parse --path-format=absolute --git-common-dir\`, and it holds one line: \`<bundle> <job> <ISO UTC start>\`. When it exists, names a bundle other than \`${bundle.name}\`, and started less than ${LOCK_HOURS} hours ago, another bundle's job still runs in {{repo}}: do nothing else, and return the outcome \`busy\` with that line as the summary. Otherwise write it as \`${bundle.name} {{name}} <now, ISO UTC>\`, replacing what was there — the one file this job writes outside its worktree — and before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names \`${bundle.name} {{name}}\`.`
 }
 
 const bundleLines = (job) => `This run is the job \`{{name}}\` of the bundle "All repos · ${bundle.title}": ${traits(job).session ? 'run in that bundle\'s own session, one repository at a time,' : 'a subagent of that bundle\'s session,'} not a routine of its own.
 
 Mode: bundle
 
-- Before rule 1, check the cross-bundle lock. Its path is \`<common>/${LOCK_FILE}\`, \`<common>\` being \`git -C "{{checkout}}" rev-parse --path-format=absolute --git-common-dir\`, and it holds one line: \`<bundle> <job> <ISO UTC start>\`. When it exists, names a bundle other than \`${bundle.name}\`, and started less than ${LOCK_HOURS} hours ago, another bundle's job still runs in {{repo}}: do nothing else, and return the outcome \`busy\` with that line as the summary. Otherwise write it as \`${bundle.name} {{name}} <now, ISO UTC>\`, replacing what was there — the one file this job writes outside its worktree — and before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names \`${bundle.name} {{name}}\`.
-- In rule 1, take the \`worktree add\` branch: this session did not start in a worktree of {{repo}}.
+${lockLine(job)}
+- ${GIT_RETRY}
 - The instruction files this session loaded at its start belong to the folder the bundle started in, not to {{repo}}. Once your worktree exists, read its own \`AGENTS.md\` and \`CLAUDE.md\` and follow those as this repository's rules.
 - ${writeRule(job)}
-${traits(job).session ? `- This job's skill starts its own scripts through the \`Workflow\` tool, so it runs here, in the bundle's own session, where that call is a top-level one: invoke the skill and let it make those calls itself. When the tool is refused or errors, stop there, before any label, comment, close, or branch, and record the outcome \`failed\` with the summary \`${NO_WORKFLOW_SUMMARY}\`.
-- Carry nothing from a repository this session swept earlier into this one: its issues, labels, and findings are its own.
+${traits(job).session ? `${SESSION[traits(job).session]}
 ` : ''}- End with the report rule 6 asks for, and return it as your structured result with the outcome, the pull request's URL when you opened or updated one, and at most eight words saying what happened.
-- If the plan's usage limit stops you, delete the lock, then return the outcome \`usage-limit\` at once.`
+- If the plan's usage limit stops you, ${traits(job).writes ? 'delete the lock, then ' : ''}return the outcome \`usage-limit\` at once.`
 
-// `{{maxResolve}}` by the rule the repository's own routine is synced with: the stamp's override
+// `{{maxResolve}}` by the catalog contract's rule: the stamp's override
 // in `components.schedule.overrides` when it is a whole number, else the schedule's field. An
 // override for a schedule with no such field, or one that is not a whole number, is reported
 // and ignored, as the catalog contract's *The Stamp* says.
@@ -164,7 +202,10 @@ function planRepos(reports) {
     if (!r) { skip('not read'); continue }
     if (!r.exists) { skip('missing'); continue }
     if (!samePath(r.toplevel, r.commonDirParent)) { skip('a worktree, not a main checkout'); continue }
-    if (!r.stamped) { skip('no `components.schedule`'); continue }
+    // A repository opts in by naming a job in `components.schedule.enabled`; without that entry it
+    // takes part in no job, whatever the bundle lists — a default recorded in the plugin
+    // boundaries record, since every job here runs unattended and most of them write.
+    if (!r.stamped) { skip('no `components.schedule`: takes part in no job'); continue }
     const origin = parseOrigin(r.origin)
     if (!origin) { skip(r.origin ? '`origin` is not `<host>/<owner>/<repo>`' : 'no `origin` remote'); continue }
     if (seen.has(origin.key)) { skip(`same \`origin\` as ${seen.get(origin.key)}`); continue }
@@ -175,6 +216,7 @@ function planRepos(reports) {
       repo: r.nameWithOwner || origin.repo,
       checkout: normPath(r.toplevel),
       base: r.base,
+      // An absent or malformed list is no opt-in: every cell reads not-selected.
       enabled: Array.isArray(r.enabled) ? r.enabled : [],
       overrides: Array.isArray(r.overrides) ? r.overrides : [],
       facts: r.facts || {},
@@ -233,7 +275,7 @@ const PLAN_SCHEMA = {
           enabled: { type: 'array', items: { type: 'string' }, description: '`components.schedule.enabled`, verbatim' },
           overrides: {
             type: 'array',
-            description: 'One entry per `components.schedule.overrides` key that sets `maxResolve`',
+            description: 'One entry per `components.schedule.overrides` key that sets `maxResolve`; a `cron` there is not reported, since a bundle runs on its own cadence',
             items: { type: 'object', additionalProperties: false, required: ['name', 'maxResolve'], properties: { name: { type: 'string' }, maxResolve: { type: 'integer' } } },
           },
           facts: {

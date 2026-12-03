@@ -812,10 +812,10 @@ The convention's own part of this lives in the `DIRECTORY_CONVENTION` table in
 ## Derived metadata index
 
 These metadata blocks are checked by `.devbook/_tools/devbook-meta/build.mjs`,
-which builds the reference graph and the reading outline to do it. A layered
-plugin may ask the same tool to write them, with `--write`, as derived indexes —
-one set per devbook folder plus a repository-wide rollup, placed per that
-plugin's own rule for `_meta/`:
+which builds the reference graph and the reading outline to do it. A reader
+outside the repository's tools may ask the same tool to write them, with
+`--write`, as derived indexes — one set per devbook folder plus a
+repository-wide rollup:
 
 ```text
 .devbook/_meta/graph.json          # reference graph, all adopted folders
@@ -836,8 +836,7 @@ Run the check whenever a chapter or file is added, renamed, or re-linked:
 node .devbook/_tools/devbook-meta/build.mjs --check
 ```
 
-The indexes are derived output — never edited by hand, and never regenerated in a
-session: where a repository commits them, the layered plugin's own refresh path writes
-them. CI (`.github/workflows/devbook-meta.yml`) fails when a reference does not resolve;
-whether a committed index has drifted is that plugin's question and never a failure. See
+The indexes are derived output — never edited by hand, never written in a session,
+and never committed. CI (`.github/workflows/devbook-meta.yml`) fails when a reference
+does not resolve. See
 the devbook-meta tooling README (`.devbook/_tools/devbook-meta/README.md`) for the output shape.

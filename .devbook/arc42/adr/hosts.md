@@ -101,6 +101,7 @@ the path of the body is Claude's.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-04 | The pickup gate is removed, with `result` and `schedule-pickup-gate.md`: no run reads the host's archive flag, and `list_task_runs` serves `schedule-status`, `schedule-run`, and machine sync alone. | Every schedule is a bundle, whose result waits on GitHub, so nothing reached the gate. |
 | 2026-10-17 | A skipped run no longer archives itself; the pickup gate reads `list_task_runs` and the archive flag only, and only a `result: session` schedule carries it. | The host records a session archived mid-run as failed. |
 | 2026-09-30 | A scheduled run reads its own schedule's runs and archives itself on a skip: the pickup gate uses the local scheduler's `list_task_runs` and the session tool's `archive_session`, and is open where neither exists. | — |
 | 2026-09-28 | The `run` procedure's body is Claude Code's `run-<name>` recipe, with a Copilot twin: the fifth divergence. | — |

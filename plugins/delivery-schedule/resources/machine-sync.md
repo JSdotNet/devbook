@@ -1,6 +1,6 @@
 ---
 name: machine-sync
-description: The machine-level mode of delivery-schedule:update — the bundle routines titled "All repos · <title>", the checkout list and bundle selection it reads from the user's devbook config directory, the per-repository routines it deletes once a bundle has run their job, and the rule that keeps a per-repository sync off a job a bundle covers.
+description: The machine-level mode of delivery-schedule:update — the bundle routines titled "All repos · <title>", the checkout list and bundle selection it reads from the user's devbook config directory, the per-repository routines left for a job that it deletes once a bundle has run that job, and why a job never has a per-repository routine.
 ---
 
 # Machine Sync
@@ -30,7 +30,8 @@ worktree and is refused.
 ## Steps
 
 1. **Read** the record and every bundle file, one whose frontmatter carries `jobs`. Report and
-   skip a listed checkout that is missing, a worktree, or has no `components.schedule`. Resolve
+   skip a listed checkout that is missing, a worktree, or has no `components.schedule`: it
+   takes part in no job, per the contract's *The Stamp*. Resolve
    each other one to `<owner>/<repo>` by its `origin` remote; the first per repository wins.
 2. **Stop in a worktree:** the routine starts in this session's folder and would outlive it.
 3. **Check `requires`** of each bundle and each of its jobs against this session's plugins, per
@@ -38,20 +39,19 @@ worktree and is refused.
 4. **Resolve the local scheduler.** None: print each enabled bundle's prompt with its cron and
    continue at step 6.
 5. **Sync.** Match on `All repos · <title>`. An enabled bundle is created or updated with its
-   body as the prompt, `{{name}}` and `{{title}}` substituted, without the preamble or the
-   pickup gate, weekend and weekday bundles alike. Its cron is local time and is not converted. Its worktree option is off: the
+   body as the prompt, `{{name}}` and `{{title}}` substituted, without the preamble,
+   weekend and weekday bundles alike. Its cron is local time and is not converted. Its worktree option is off: the
    bundle's skill assembles each job's prompt at run time per the contract's *The Prompt*, and
-   has the preamble's rule 1 take its `worktree add` branch, since no job starts in a worktree
-   of its own repository. A catalog bundle
+   the preamble's rule 1 adds each job a worktree of its own repository. A catalog bundle
    not enabled has its routine set `enabled: false`; any other `All repos` title is left alone.
-6. **Retire** what a bundle replaced, and only that. Read the reports of the bundle routine's
+6. **Retire** the per-repository routines left for a job, and only those. Read the reports of the bundle routine's
    finished runs, from its run log or session. A job ran in a repository when a report's
    *Jobs* cell for the pair reads `draft` or `done`. A `failed`, `not run`, or `skipped`
    cell does not count; neither does a run whose verdict opens *Nothing ran*, a run with no
    readable report, the bundle's plan, or the bundle routine merely existing. A pair no
    finished run shows as `draft` or `done` has never run in the bundle: its repository keeps
    its own routine, and the report says *kept: not yet run by the bundle*. For each pair that ran, the
-   covered routine is `<owner>/<repo> · <title>`, `<title>` being the job's catalog title.
+   covered routine is `<owner>/<repo> · <title>`, `<title>` being the job file's title.
    List those routines and wait for the person's reply. Delete nothing without a yes: a
    deleted routine cannot be restored, and its run history goes with it. On a yes, delete each
    through the scheduler's `delete`; without one, set `enabled: false` and say the deletion is
@@ -62,13 +62,13 @@ worktree and is refused.
 
 ## A Job a Bundle Covers
 
-A job is covered in a repository when an enabled bundle lists it in `jobs`, a listed
-checkout resolves to that repository, and a finished bundle run shows the pair as having run,
-by step 6's rule. Until then the job is not covered: the per-repository sync creates or
-updates its routine as for any other selected schedule, so a routine retired too early comes
-back. A covered job's per-repository sync neither creates nor updates its routine, a
-migration's re-time included, and keeps the job in `enabled`: the bundle reads that
-selection to know what to run. It drops the job's `cron` override from the stamp, since a
-bundle runs on its own cadence and never reads one, and keeps every other field, `maxResolve`
-among them; an override left empty goes. The report row says *covered by All repos · <title>*,
-and *cron override dropped* when it dropped one.
+A job is a file under `resources/jobs/`, and only a bundle runs it: it never has a
+per-repository routine, whether or not this machine runs the bundle that lists it. A routine
+`<owner>/<repo> · <job title>` is one left from before jobs left the schedule catalog. The
+per-repository `update` disables it; step 6 above deletes it, on the person's yes, once the
+bundle has run the job in that repository. Until then it is disabled, never deleted, so the
+person loses no run history to a job the bundle has not yet taken over.
+
+The repository's `components.schedule.enabled` keeps naming the job: it is the opt-in the
+bundle reads. A job selected in a repository that no enabled bundle on this machine lists is
+reported as *runs in no bundle here*, never scheduled per repository.

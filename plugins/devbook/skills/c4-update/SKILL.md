@@ -38,4 +38,4 @@ from this skill's folder, while every command runs from the repository root.
    run `node .devbook/_tools/devbook-meta/build.mjs --scope arc42 --check` and repair what it
    reports per `devbook:validate`.
 6. **Land nothing.** Hand the files to the `arc42/` flow, unless this skill runs inside it or
-   a schedule carries the result. Never refresh `_meta/`: its scheduled job renders the views.
+   a schedule carries the result. Never write a `_meta/` folder.

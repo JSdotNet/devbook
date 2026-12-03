@@ -1,7 +1,7 @@
 # Surfaces
 
 ```meta
-date: 2026-09-25
+date: 2026-12-03
 related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#surface-plugins", ".devbook/arc42/08-crosscutting-concepts.md#surface", ".devbook/tech/hosts.md#copilot-extension-sdk", ".devbook/arc42/adr/plugin-boundaries.md", ".devbook/arc42/adr/hosts.md"]
 c4: ["marketplace.delivery-surface-dashboard", "marketplace.delivery-surface-collector", "marketplace.delivery-surface-backlog", "marketplace.delivery-surface-canvas"]
 c4-touches: ["marketplace.delivery", "marketplace.delivery-run-view", "backlog"]
@@ -20,8 +20,7 @@ and none depends on the engine or on each other: `delivery-surface-dashboard` an
 group, `delivery-surface-collector` lifecycle and export, `delivery-surface-backlog`
 lifecycle — and export once the Backlog app lists it — by forwarding to the app, and
 `delivery-surface-canvas` render, as Copilot canvas actions with no server. Each exposes
-exactly the contract's tool names. `devbook`'s graph canvas is not a surface; it ships in
-`devbook-derived` and loads the checker's modules from their materialized path.
+exactly the contract's tool names. No graph canvas ships: it left with `devbook-derived`.
 
 ## Why
 
@@ -97,13 +96,14 @@ run continues on the surfaces that opened. The rule is written for every surface
 that stops answering after the run started on it is still a tooling failure, because the run
 already lives there.
 
-**`devbook-graph` is not a surface, and it left `devbook`.** It answers no operation group
+**`devbook-graph` was not a surface, and it is gone.** It answers no operation group
 and substitutes for nothing, so its name carries no surface word. It imported `graph.mjs`,
 `outline.mjs`, and `metadata.mjs` by relative path — deliberately, so the rendered graph and
 the committed index are the same code — and those imports kept it inside `devbook` until the
 modules had a shape a separate plugin could reach. That shape is the materialized path
-`.devbook/_tools/devbook-meta/`, loaded at runtime, so the canvas now ships with the committed
-index in `devbook-derived` and `devbook` ships no surface at all.
+`.devbook/_tools/devbook-meta/`, loaded at runtime, so the canvas moved to `devbook-derived`,
+and left the marketplace with it, per [checks and indexes](checks-and-indexes.md). `devbook`
+ships no surface at all.
 
 ## Rejected
 
@@ -127,6 +127,7 @@ index in `devbook-derived` and `devbook` ships no surface at all.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | `devbook-graph` leaves the marketplace with `devbook-derived`. | No repository enabled the plugin it shipped in. |
 | 2026-10-20 | Verify's `evidence` entries add `journey`, the journey's address `<scenarios file>#<journey>`, beside `stem`, now its anchor, since a journey is a chapter of `scenarios.md` at devbook's contract 32. A surface keyed by `stem` keeps working, and should move to `journey`, which is unique where an anchor is not. | Additive, so the lifecycle group stays `@1`. |
 | 2026-10-13 | A stage's `execution` takes three optional counts: `round`, the implement ⇄ review round from 1, on Implement and Review; `blockers`, the round's open `rule` and `bug` blockers, on Review; and `defectsFound`, the defects Verify found that review had passed. They are one pass's share of the run's `quality` facts, shown on the stage they belong to. `delivery-run-view` draws them on the phase row. | `execution` is stored verbatim, so no surface changes and one that predates them ignores them. |
 | 2026-10-13 | `update_stage` on the Review stage and `finish_run` take an optional `quality`: `reviewRounds` per slice and in total, `blockers` — `rule` and `bug`, open and fixed, per round and in total — and on `finish_run` `escapedDefects`, each tagged `foundAt` with the stage that found it. Every value names the stage that reported it. The engine reports the facts and no surface derives them, and pricing is unchanged. | Additive, so the lifecycle group stays `@1`. |

@@ -38,3 +38,8 @@ in the *Cadence* section of `resources/schedule-catalog-contract.md`.
 Nothing. An override under `components.schedule.overrides` is the repository's choice and is
 kept, and the script says so. A routine on a machine that never runs `update` again keeps its
 old time until it does.
+
+## From 1.39.0
+
+Every schedule this moved is a bundle job or retired, so none has a per-repository routine to
+re-time: `--check` passes on every stamp. `003-bundled-jobs` says why.

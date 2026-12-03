@@ -17,14 +17,13 @@ const SELECTED = { plugin: 'devbook-config-view', key: 'selected' } as const
 /** Stamp key → the plugin whose marketplace version it is measured against, in reconcile order. */
 const COMPONENTS: Record<string, string> = {
   devbook: 'devbook',
-  derived: 'devbook-derived',
   openspec: 'devbook-openspec',
   delivery: 'delivery',
   schedule: 'delivery-schedule',
 }
 
-/** A stamp whose plugin folded into another; present at all, it is retired. */
-const FOLDED_STAMPS = ['devbook-procedures']
+/** A stamp whose plugin folded into another or left the marketplace; present at all, it is retired. */
+const FOLDED_STAMPS = ['devbook-procedures', 'derived']
 
 const RETIRED_BINDINGS = ['delivery.roles', 'delivery.mcp']
 const RETIRED_FLOWS = ['flow-update-packages', 'flow-project']
@@ -123,6 +122,11 @@ function repoRow(path: string, text: string, newest: Record<string, string>): Re
   const components = config?.components && typeof config.components === 'object' ? config.components : {}
   const stamps: Record<string, StampCell> = {}
   for (const [key, stamp] of Object.entries<any>(components)) {
+    // delivery-schedule's entry is the repository's opt-in and records no version since 1.39.0.
+    if (key === 'schedule' && stamp && typeof stamp === 'object' && typeof stamp.pluginVersion !== 'string') {
+      stamps[key] = { version: 'unversioned', distance: 'unknown' }
+      continue
+    }
     if (typeof stamp?.pluginVersion !== 'string') continue
     stamps[key] = { version: stamp.pluginVersion, distance: distance(stamp.pluginVersion, newest[key]) }
   }

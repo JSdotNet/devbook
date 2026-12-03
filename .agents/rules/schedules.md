@@ -1,8 +1,9 @@
 ---
 name: schedules
-description: What a schedule catalog entry declares, and the line it never crosses.
+description: What a schedule catalog entry or a bundle job declares, and the line it never crosses.
 paths:
   - "plugins/*/resources/schedules/*.schedule.md"
+  - "plugins/*/resources/jobs/*.job.md"
 ---
 
 # Schedule catalog entries
@@ -10,7 +11,8 @@ paths:
 The format is authored once, in
 [`schedule-catalog-contract.md`](../../plugins/delivery-schedule/resources/schedule-catalog-contract.md):
 the frontmatter table, the five-field UTC `cron` at one hour minimum, `requires`, the tool
-allowlist, and the four placeholders `delivery-schedule:update` substitutes. Read it before adding or
+allowlist, the placeholders `delivery-schedule:update` substitutes, and *The Job File*, which a
+bundle fires and which carries no trigger of its own. Read it before adding or
 editing an entry — the contract is the copy, and this wrapper is not a summary of it.
 
 A schedule is a trigger and never a procedure. The body names a schedulable skill and its

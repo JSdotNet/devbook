@@ -27,8 +27,8 @@ Thirteen plugin folders group by [layer](08-crosscutting-concepts.md#layer), whi
 ![The plugin landscape](c4:plugins)
 
 **Arrows point from the plugin that carries the coupling to the plugin it couples to**, the
-manifest's own direction: `devbook-derived` declares `devbook`, so the arrow leaves
-`devbook-derived`. The engine is the one exception the picture shows. It calls whichever surface
+manifest's own direction: `devbook-openspec` declares `devbook`, so the arrow leaves
+`devbook-openspec`. The engine is the one exception the picture shows. It calls whichever surface
 answers, so its arrows leave `delivery` for each surface, while the surface conforms to the
 published language.
 
@@ -130,15 +130,8 @@ else in the plugin has to know the folder exists. `delivery-surface-dashboard` a
 An `extensions/<name>/` folder ships a [surface](08-crosscutting-concepts.md#surface) the other
 way: a `copilot-extension.json` naming it, and the module that registers its canvases. No manifest
 lists it and nothing in the plugin loads it. Whichever tool opens it resolves it at runtime, and a
-host without an extension mechanism never sees it. `devbook-derived` ships one, `devbook-graph`,
-which renders the reference graph devbook's checker builds. `delivery-surface-canvas` ships one
-too, as its only transport: its two viewer pages sit in the extension's own `views/`.
-
-What coupling exists runs one way and at runtime: `devbook-graph` loads devbook's graph, outline,
-and metadata modules from `.devbook/_tools/devbook-meta/`, the path devbook's install materializes.
-That is why the live view, the check, and the committed index cannot disagree. Nothing in the
-checker knows the canvas exists. That runtime load let the folder leave `devbook`: see
-[the decision](adr/surfaces.md).
+host without an extension mechanism never sees it. `delivery-surface-canvas` ships one, as its
+only transport: its two viewer pages sit in the extension's own `views/`.
 
 A `scripts/` folder holds an executable a skill in the same plugin runs in place, rather than
 payload copied anywhere. `devbook-config` ships `report.mjs`, which its read-only skills run from
@@ -205,8 +198,7 @@ flowchart TB
         sk[".agents/skills/ - the procedure bodies: capture, diagnose, estimate, prototype - run is a .claude/skills/run-* recipe"]
         sw[".claude/skills/ and .github/skills/ - one wrapper each, carrying the goal"]
         folders[".devbook/arc42 domain tech design ai"]
-        meta["_meta/ - generated, refreshed by a schedule"]
-        wf[".github/workflows/ - the check, and the nightly refresh"]
+        wf[".github/workflows/ - the check"]
         tools[".devbook/_tools/ - devbook's checker, at the path flows name"]
         agents["AGENTS.md - one marker-fenced section"]
         cfgE[".devbook/config.json<br/>bindings, phases, policy, gates, areas"]
@@ -248,9 +240,9 @@ is named for devbook's folders and expects every chapter to carry the `meta` blo
 defines. It is one skill wide since the 2026-09-15 fold, which also stopped it naming that path.
 So the engine leans on a plugin it declares no knowledge of.
 
-The dashed edge is the only one an upgrade re-runs wholesale. Neither component's `init` or
-`update` writes `_meta/`. It is derived from the chapters and the `devbook-validate` schedule
-refreshes it, because two branches each touching one chapter both rewrite the same JSON.
+The dashed edge is the only one an upgrade re-runs wholesale. No component's `init` or
+`update` writes `_meta/`, and no repository commits one, because two branches each touching one
+chapter would both rewrite the same JSON.
 
 ## Roles and Services
 
@@ -469,15 +461,17 @@ Five components stamp themselves, each through its own `init` and `update`:
 
 - `components.devbook` from `devbook`'s, which records the procedure copies it seeds beside the
   folders and the `procedures.adopted` list that selects them.
-- `components.derived` from `devbook-derived`'s, for the refresh script, its workflows, and its rule.
 - `components.openspec` from `devbook-openspec`'s.
+- `components.changes` from `devbook-changes`'s.
 - `components.delivery` from `delivery`'s: `pluginVersion` alone, since the engine materializes nothing.
-- `components.schedule` from `delivery-schedule`'s.
+- `components.schedule` from `delivery-schedule`'s: the repository's opt-in alone, with no
+  `pluginVersion`, since nothing reads which release wrote it.
 
 That puts `delivery` on both sides of the table at once, as schema owner for the engine keys and
 holder of one stamp. The boundary still holds, because the halves are different skills and neither
-reads the other's key. `devbook-config` maps the five to their install skills by hand: a manifest
+reads the other's key. `devbook-config` maps each stamp to its install skill by hand: a manifest
 cannot say which plugin is behind a stamp whose plugin this machine has not installed.
+`components.changes` is not in that map yet, so `devbook-changes:update` runs on its own.
 
 The file sits beside the devbook chapter folders and is read by every host, which is the whole
 reason it left `.github/`: see [the decision](adr/configuration.md).
@@ -497,32 +491,29 @@ into. It has two halves in one folder:
 
 - Fifteen `schedule-*` entry points that pick their own input and run a flow, a review, a sweep,
   or a report.
-- Fourteen files under `resources/schedules/`, bundles aside, each a cadence, a target skill, the plugins that
-  target needs, and the task half of a prompt. One preamble carries the unattended rules
-  every prompt starts with.
+- Fourteen jobs under `resources/jobs/`, each a target skill, the plugins that target needs,
+  and the task half of a prompt, with no cadence: only a bundle fires one. Five schedules under
+  `resources/schedules/` add a cadence, each a bundle with one routine per machine. One preamble carries the unattended rules every prompt
+  starts with.
 
-| Schedule | Target | Cadence |
-| --- | --- | --- |
-| `package-update` | `delivery-schedule:schedule-package-update` | weekly |
-| `merge-review` | `delivery-schedule:schedule-merge-review` | weekdays |
-| `issue-sweep` | `delivery-schedule:schedule-issue-sweep` | weekdays |
-| `change-report` | `delivery-schedule:schedule-whats-new` | weekly |
-| `devbook-validate` | `delivery-schedule:schedule-devbook-validate` | daily |
-| `devbook-verify` | `delivery-schedule:schedule-devbook-verify` | weekly |
-| `devbook-update` | `delivery-schedule:schedule-devbook-update` | weekly |
-| `security-review` | `delivery-schedule:schedule-security-review` | weekly |
-| `instruction-review` | `delivery-schedule:schedule-instruction-review` | weekly |
-| `tech-update` | `delivery-schedule:schedule-tech-update` | weekly |
-| `c4-update` | `delivery-schedule:schedule-c4-update` | weekly |
-| `weekly-update` | `delivery-schedule:schedule-weekly-update` | weekly |
-| `weekly-retro` | `delivery-schedule:schedule-weekly-retro` | weekly |
-| `prose-check` | `delivery-schedule:schedule-prose-check` | weekly |
+| Schedule | Target | Cadence | Jobs |
+| --- | --- | --- | --- |
+| `saturday-code-health` | `delivery-schedule:schedule-bundle` | weekly | `devbook-update`, `package-update`, `security-review` |
+| `sunday-devbook-review` | `delivery-schedule:schedule-bundle` | weekly | `devbook-validate`, `c4-update`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, `weekly-update`, `change-report` |
+| `weekday-issue-sweep` | `delivery-schedule:schedule-bundle` | weekdays | `issue-sweep` |
+| `weekday-merge-review` | `delivery-schedule:schedule-bundle` | weekdays | `merge-review` |
+| `weekend-retro` | `delivery-schedule:schedule-bundle` | weekly | `weekly-retro` |
 
-Four skills read the catalog. `delivery-schedule:init` and `delivery-schedule:update` build each
-prompt, resolve the scheduler from the live tool list, and create or update each entry matched by
-name (`<owner>/<repo> · <title>`). A second sync updates rather than duplicates. `schedule-status`
-reads runs and logs back, and `schedule-run` fires one. `tools/schedule-catalog/check.mjs` fails a
-malformed entry, a cron that could fire more than hourly, or a target that is a flow.
+Each job's target is the `schedule-*` entry point of the same name, bar `change-report`, which
+runs `schedule-whats-new`.
+
+Four skills read the catalog. `delivery-schedule:init` and `delivery-schedule:update` record
+which jobs a repository takes part in, and create no routine for it. At machine level `update`
+resolves the scheduler from the live tool list and creates or updates each bundle matched by
+name (`All repos · <title>`), so a second sync updates rather than duplicates. `schedule-status`
+reads runs and logs back, and `schedule-run` fires a bundle. `tools/schedule-catalog/check.mjs`
+fails a malformed entry, a cron that could fire more than hourly, a target that is a flow, a
+schedule that is not a bundle, or a name that is both a job and a schedule.
 
 The plugin depends on `delivery` and names `devbook`, the L1 extension shape. The entry points call
 the engine's flows and phases, so the dependency is real. A target in another plugin is named
@@ -530,8 +521,8 @@ and skipped when the repository has not enabled it. It named a third until the s
 [left the marketplace](adr/plugin-boundaries.md). What a target delegates to is a binding the
 consuming repository makes, not a plugin the schedule can require.
 
-State splits by who it belongs to. The selection and any cadence or `maxResolve` override are
-repository facts and go in `components.schedule` of the [stack config](#stack-config), written only
+State splits by who it belongs to. The selection — the jobs a repository takes part in, none
+when it names none — and any `maxResolve` override are repository facts and go in `components.schedule` of the [stack config](#stack-config), written only
 by `delivery-schedule:init` and `delivery-schedule:update`. The scheduler ids, the checkout's path,
 and the tools a routine was approved for are personal and live in the scheduler. Every schedule is a
 local routine on one machine, and matching by name makes writing them down unnecessary.

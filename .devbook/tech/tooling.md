@@ -4,8 +4,8 @@
 rating: adopted
 ```
 
-A plugin's executable parts run on Node and PowerShell. A consuming repository already has both, and
-nothing here installs either. devbook's code-model console alone runs on the .NET SDK, which only a
+A plugin's executable parts run on Node. A consuming repository already has it, and nothing here
+installs it. devbook's code-model console alone runs on the .NET SDK, which only a
 .NET repository needs. The Aspire CLI is the one tool a shipped procedure drives in a consuming
 repository.
 
@@ -82,38 +82,17 @@ plus a CDN script tag in the page itself.
 ## PowerShell
 
 ```meta
-rating: adopted
+rating: retired
 type: runtime
-date: 2026-09-04
+date: 2026-12-03
 depends-on: [".devbook/tech/tooling.md#node"]
 related: [".devbook/arc42/adr/hosts.md", ".devbook/arc42/05-building-block-view.md#plugin-folder"]
 ```
 
-This is the second runtime a plugin's executable parts run on, and the only one whose script runs in
-a *consuming* repository rather than here. `devbook-derived` ships
-`assets/build/Update-DevbookIndex.ps1`, and `devbook-derived:init` installs it into `build/`
-unconditionally. It is one of only two payload entries with no adoption condition, the other being
-the generator it wraps, because a repository that skips GitHub Actions gets this script alone and
-manual refresh. It wraps `build.mjs` to add what the raw `node` call cannot say: which index files
-moved, so a refresh that changed nothing is visibly a no-op. `-Scope` narrows it to one folder, and
-`-Check` validates without writing.
-
-It requires PowerShell 7, stated as `#Requires -Version 7.0` in the script itself. The generator
-README, `devbook:validate`, both refresh workflows, and the drift warning's own warning text all name
-it as the way to refresh a branch. `node build.mjs` is the fallback for CI and for anywhere `pwsh` is
-not installed.
-
-Previously `retired`, the entry read only as far as the repository's own tooling. The
-Copilot-to-Claude sync generator was written and dropped the same day, and the runtime was retired
-alongside it. That decision stands and this entry does not reopen it; see
-[the hosts record](../arc42/adr/hosts.md). Retiring the *runtime* with it was the error. A
-repository-level generator was removed, but a shipped payload script was not. `retired` reads as "no
-longer used" to everyone downstream of a plugin that installs it into their repository on every sync.
-
-This repository holds the script since 2026-09-26, and uses it for `-Check` only: a session here
-never refreshes, per [the checks and indexes record](../arc42/adr/checks-and-indexes.md).
-`devbook-meta-nightly.yml` at 02:17 UTC and the `devbook-validate` schedule behind it, weekly here
-on Sunday, refresh the default branch, both passing `--write` to the vendored checker.
+No plugin ships a PowerShell script any more. The one that did, `devbook-derived`'s
+`build/Update-DevbookIndex.ps1`, wrapped `build.mjs --write` to say which committed indexes moved,
+and left the marketplace with that plugin, per
+[the checks and indexes record](../arc42/adr/checks-and-indexes.md). Kept for history.
 
 ## .NET SDK
 

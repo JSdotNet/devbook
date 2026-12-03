@@ -1,7 +1,7 @@
 # Install
 
 ```meta
-date: 2026-10-20
+date: 2026-12-03
 related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/08-crosscutting-concepts.md#stamp", ".devbook/arc42/08-crosscutting-concepts.md#migration", ".devbook/arc42/08-crosscutting-concepts.md#plugin-rule", ".devbook/arc42/adr/hosts.md", ".devbook/arc42/adr/releases.md"]
 c4: ["marketplace.devbook.reconciler", "marketplace.devbook-config.init-service", "marketplace.devbook-config.update-service"]
 c4-touches: ["repository"]
@@ -53,16 +53,13 @@ move it and only a ledger says whether the script ran. A payload-only component 
 owns whole, and hash-matching is then the whole migration mechanism. A change that must reach an
 already-edited copy has no mechanism by design; the seed is meant to be edited.
 
-**A workflow edited on the way in owes no migration for a step it gains.** `devbook-derived:init`
-writes the nightly's `cron` and refresh branch and the drift workflow's branch and path filters
-into its two workflows as they land. So each is customized from its first run, and `update`
-leaves it alone. When a release changes their steps — `1.28.0` added the C4 render — `update`
-reports the shipped diff for a person to merge, and no migration is owed. A script cannot tell
-the install's edit from a person's later one in a CI file the repository owns. A wrong insertion
-breaks the pipeline; a missing step only leaves an output unwritten. The render step adds output
-and removes nothing: a stale workflow still refreshes the indexes, and
-`build/Update-DevbookIndex.ps1`, which reconcile replaces on its shipped hash, renders the views
-on demand until the step is merged. The exemption stops there. A change that leaves a stale copy
+**A workflow edited on the way in owes no migration for a step it gains.** An `init` that
+writes a repository's own values into a workflow as it lands leaves a copy customized from its
+first run, and `update` leaves it alone. When a release adds a step, `update` reports the
+shipped diff for a person to merge, and no migration is owed: a script cannot tell the install's
+edit from a person's later one in a CI file the repository owns, a wrong insertion breaks the
+pipeline, and a missing step only leaves an output unwritten. No plugin ships such a workflow
+since `devbook-derived`'s two left with it. The exemption stops there. A change that leaves a stale copy
 failing — a tool path it calls that is gone — owes a migration, shipped without a ledger the way
 `delivery-schedule`'s `001-weekend-cadence` is. devbook's own `devbook-meta.yml` stays under
 `AGENTS.md`'s *When a change ships a migration*: it is the repository's gate, and a step missing
@@ -135,7 +132,7 @@ addressed `plugin:init` and `plugin:update`, because the plugin name already car
 **`devbook-config` is the front door; a component's own pair is hidden from the menu.**
 `devbook-config:init` and `devbook-config:update` fan out to every adopted component's pair,
 so a menu listing both the orchestrator and five component pairs offered two ways to do one
-thing and no hint which to pick. The pairs of `devbook`, `delivery`, and `devbook-derived`
+thing and no hint which to pick. The pairs of `devbook` and `delivery`
 carry `user-invocable: false`: gone from the `/` menu, still invocable by
 the model, which is what the fan-out needs — `disable-model-invocation` would be the opposite
 and break it. They are not removed, because no plugin depends on `devbook-config` and a
@@ -174,9 +171,8 @@ LF-normalized text, because the working tree is CRLF and the index LF.
   puts the adoption interview in front of an operation people run to change nothing.
 - Removing the component pairs in favour of `devbook-config`: every plugin installs alone, and
   a repository without `devbook-config` would have no way in.
-- A `devbook-derived` migration that inserts the C4 render step into an installed repository's
-  two workflows: it would edit CI the repository owns, guessing which lines the install wrote,
-  to restore an output the refresh script already produces on demand.
+- A migration that inserts a step into an installed repository's edited workflow: it would edit
+  CI the repository owns, guessing which lines the install wrote.
 
 ## History
 
@@ -185,6 +181,8 @@ LF-normalized text, because the working tree is CRLF and the index LF.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | `devbook-derived` is retired; devbook migration `039-no-derived-index` removes its stamp and what it materialized, the one migration that removes another component's entry. This repository applies it. | Nothing else could: the entry's writer is gone. |
+| 2026-12-03 | `delivery-schedule`'s `components.schedule` drops `pluginVersion`, and `003-bundled-jobs` removes it, idempotent by content like `002`. `001-weekend-cadence` stops reading the version: every name it moved is now a bundle job or retired, so it has no routine left to re-time. | Only per-repository routines read the version, and the jobs they ran now run in bundles alone. |
 | 2026-10-20 | A workflow `devbook-derived:init` edits on the way in owes no migration for a step a release adds, and `AGENTS.md` and the plugin's README say so. The C4 render step `1.28.0` added to both workflows ships that way; a change that leaves a stale copy failing still owes one. | `update` reports the shipped diff. |
 | 2026-10-13 | A newly materialized path ships its migration, per `AGENTS.md` under *When a change ships a migration*: the 2026-10-08 reasoning that `update` creates a new path and so owes none is withdrawn. `030-scenario-tools` materializes `.devbook/_tools/scenarios/` where `domain` is adopted and the folder is missing or still an older release's copy, and reports a customized copy. | Without one the ledger never records the path and `doctor` has no `--check` to report it missing. |
 | 2026-10-08 | `tools/scenarios/` materializes into `.devbook/_tools/scenarios/` where `domain` is adopted, and `check-assets` holds its vendored copy to the plugin like the other two. Shipped without a migration; corrected on 2026-10-13. | — |

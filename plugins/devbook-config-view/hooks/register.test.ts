@@ -81,6 +81,7 @@ const FILES = {
     components: {
       devbook: { pluginVersion: '1.20.1', adopted: ['arc42', 'domain'], procedures: { adopted: ['run', 'capture'] } },
       delivery: { pluginVersion: '1.20.1' },
+      schedule: { enabled: ['merge-review'] },
     },
   }),
   'D:/Repos/spec-manager/.devbook/config.json': config({
@@ -108,6 +109,7 @@ test("finds every repository beside the main checkout, never a worktree, and gra
   expect(repos.map(r => r.name)).toEqual(['Backlog', 'devbook', 'spec-manager'])
   const [backlog, , spec] = repos
   expect(backlog!.stamps.devbook).toEqual({ version: '1.20.1', distance: 'current' })
+  expect(backlog!.stamps.schedule).toEqual({ version: 'unversioned', distance: 'unknown' })
   expect([backlog!.folders, backlog!.procedures]).toEqual([['arc42', 'domain'], ['run', 'capture']])
   expect(spec!.stamps.devbook!.distance).toBe('minor')
   expect(spec!.stamps.schedule!.distance).toBe('major')

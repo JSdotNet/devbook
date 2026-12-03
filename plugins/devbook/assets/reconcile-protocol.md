@@ -37,7 +37,8 @@ procedure it renamed where an engine key binds it, and nothing else there.
 
 Five fields, and only devbook writes all five. Every component writes `pluginVersion`
 and what it put in the repository — a `materialized` map for one that copies files,
-its own selection key for one that does not. The other three belong to a component
+its own selection key for one that does not — bar `schedule`, whose entry is a
+repository's opt-in alone and carries no version, per `.devbook/arc42/adr/install.md`. The other three belong to a component
 whose install rewrites content the repository authored, which is devbook alone:
 
 ```json
@@ -121,8 +122,7 @@ file wrong the moment a second person opens the repository.
 The workflow is edited on the way in — the branch name corrected and its path filters
 trimmed to the adopted folders — which makes it customized from the first reconcile
 onward, as intended: its hash matches no shipped release, so reconcile reports it and
-leaves it alone. The refresh script, the nightly and drift workflows, and the committed
-`_meta/` indexes themselves are a layered plugin's payload, never this table's.
+leaves it alone. No `_meta/` index is materialized or committed.
 
 The two root wrappers are the one asset created and never reconciled. `AGENTS.md` is
 read natively by Copilot and not by Claude, so a repository owes each host a root file that
@@ -217,4 +217,5 @@ are installed: with neither, it names nothing.
 - A customized file is never overwritten, in any phase, for any reason.
 - A migration id is never invented, renamed, or removed from the ledger.
 - devbook writes one component entry. Another component's entry, and the stamp's
-  own top-level keys, belong to whoever owns them.
+  own top-level keys, belong to whoever owns them — except the entry of a component
+  the marketplace retired, which a devbook migration removes because nothing else can.

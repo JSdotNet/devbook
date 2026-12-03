@@ -40,8 +40,8 @@ repository by that plugin's `init` and kept current by its `update`, which deriv
 [the decision](../../.devbook/arc42/adr/install.md).
 
 **A delivered rule carries no `paths`.** This repository adopts its own plugins like any
-other, so the folder also holds the rules their installs deliver — `devbook-arc42.md`,
-`devbook-derived-artifacts.md`, and the rest — each a verbatim copy of a
+other, so the folder also holds the rules their installs deliver — `devbook-arc42.md` and
+the rest — each a verbatim copy of a
 `plugins/*/rules/<name>.md`. Its globs stay in that plugin's `rules/rules.json`, and both
 wrappers derive from there, per
 [rule-wrappers.md](../../plugins/devbook/assets/rule-wrappers.md). The checker recognizes one

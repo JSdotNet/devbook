@@ -17,10 +17,10 @@ const SOURCE = (await readFile(path.join(HERE, "bundle.workflow.js"), "utf8")).r
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 const body = new AsyncFunction("args", "agent", "parallel", "pipeline", "phase", "log", SOURCE);
 
-const JOBS = ["devbook-validate", "tech-update", "devbook-verify", "prose-check", "instruction-review", "weekly-update", "change-report"];
+const JOBS = ["devbook-validate", "c4-update", "tech-update", "devbook-verify", "prose-check", "instruction-review", "weekly-update", "change-report"];
 const SATURDAY = ["devbook-update", "package-update", "security-review"];
 const WEEKDAY = ["issue-sweep", "merge-review"];
-const WRITERS = new Set(["devbook-validate", "tech-update", "prose-check", "instruction-review", "devbook-update", "package-update", "issue-sweep"]);
+const WRITERS = new Set(["devbook-validate", "c4-update", "tech-update", "prose-check", "instruction-review", "devbook-update", "package-update", "issue-sweep"]);
 const DIGEST = new Set(["weekly-update", "change-report"]);
 const PREAMBLE = 'You are the scheduled run "{{title}}" for {{repo}}, cloned at `{{checkout}}`, base {{base}}, branch schedule/{{name}}/.';
 
@@ -28,7 +28,7 @@ const schedules = Object.fromEntries([...JOBS, ...SATURDAY, ...WEEKDAY].map((j) 
 
 const checkout = (p, origin, extra = {}) => ({
   path: p, exists: true, toplevel: p, commonDirParent: p, origin, nameWithOwner: "", base: "main", stamped: true,
-  enabled: [...JOBS, ...SATURDAY, ...WEEKDAY], overrides: [], facts: { devbook: true, tech: true, units: true, nuget: true }, ...extra,
+  enabled: [...JOBS, ...SATURDAY, ...WEEKDAY], overrides: [], facts: { devbook: true, tech: true, arc42: true, c4: true, units: true, nuget: true }, ...extra,
 });
 
 const tick = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -81,7 +81,6 @@ test("runs only the jobs a repository selects, and assembles each prompt without
   assert.ok(prompt.startsWith('You are the scheduled run "Title of devbook-validate" for JSdotNet/devbook, cloned at `D:/Repos/devbook`, base main, branch schedule/devbook-validate/.'));
   assert.ok(prompt.includes("Run the devbook-validate skill for JSdotNet/devbook."));
   assert.match(prompt, /\nMode: bundle\n/);
-  assert.match(prompt, /take the `worktree add` branch/);
   assert.match(prompt, /draft pull request, never ready for review/);
   assert.match(prompt, /read its own `AGENTS\.md` and `CLAUDE\.md`/);
   assert.ok(!prompt.includes("{{"), "every placeholder is substituted");
@@ -126,6 +125,16 @@ test("runs a repository once per origin, the first main checkout winning, and sk
   assert.equal(result.cells.filter((c) => c.repo === "JSdotNet/devbook").length, JOBS.length);
 });
 
+test("a repository whose components.schedule has no enabled list takes part in no job", async () => {
+  const { result, seen } = await run({
+    checkouts: ["D:/a"],
+    reports: [checkout("D:/a", "https://github.com/o/a", { enabled: undefined })],
+  });
+  assert.deepEqual(seen.starts, []);
+  assert.ok(result.cells.every((c) => c.state === "not-selected"));
+  assert.equal(result.verdict, "nothing-to-run");
+});
+
 test("checks each job's precondition before any subagent starts", async () => {
   const { result, seen } = await run({
     checkouts: ["D:/a", "D:/b"],
@@ -139,6 +148,28 @@ test("checks each job's precondition before any subagent starts", async () => {
   assert.ok(!seen.starts.some((l) => l.startsWith("tech-update:")));
   assert.ok(!seen.starts.some((l) => l.endsWith(":o/b") && !["instruction-review", "weekly-update", "change-report"].includes(l.split(":")[0])));
   assert.equal(cell(result, "o/a", "devbook-verify").state, "done");
+});
+
+test("C4 update: skipped with no arc42/ folder or no .csproj, run as a writer after devbook validate otherwise", async () => {
+  const facts = (extra) => ({ devbook: true, tech: true, arc42: true, c4: true, units: true, nuget: true, ...extra });
+  const { result, seen } = await run({
+    checkouts: ["D:/a", "D:/b", "D:/c"],
+    reports: [
+      checkout("D:/a", "https://github.com/o/a", { facts: facts({ arc42: false }) }),
+      checkout("D:/b", "https://github.com/o/b", { facts: facts({ c4: false }) }),
+      checkout("D:/c", "https://github.com/o/c"),
+    ],
+  });
+  assert.equal(cell(result, "o/a", "c4-update").state, "skipped");
+  assert.equal(cell(result, "o/a", "c4-update").reason, "no `arc42/` folder");
+  assert.equal(cell(result, "o/b", "c4-update").reason, "no C4 source: no `.csproj`");
+  assert.ok(!seen.starts.includes("c4-update:o/a") && !seen.starts.includes("c4-update:o/b"));
+  assert.equal(cell(result, "o/c", "c4-update").state, "done");
+  const mine = seen.starts.filter((l) => l.endsWith(":o/c")).map((l) => l.split(":")[0]);
+  assert.deepEqual(mine.slice(0, 2), ["devbook-validate", "c4-update"]);
+  assert.deepEqual(result.jobs.find((j) => j.name === "c4-update"), { name: "c4-update", title: "Title of c4-update", writes: true, digest: false, detail: false });
+  assert.match(seen.prompts["c4-update:o/c"], /cross-bundle lock/);
+  assert.match(seen.prompts["c4-update:o/c"], /Comment on, label, reopen, or close no issue\./);
 });
 
 test("holds the cap: four at once, two writers, one job per repository, digest last", async () => {
@@ -275,7 +306,7 @@ test("Merge review: a reader, so four repositories run at once, each prompt keep
   assert.match(prompt, /"All repos · Merge review"/);
   assert.match(prompt, /draft pull request, never ready for review/);
   assert.match(prompt, /Open no issue\./);
-  assert.match(prompt, /Make the writes this job's own routine makes, and no others: the one verdict comment per pull request head commit/);
+  assert.match(prompt, /Make the writes this job's skill makes when run by hand, and no others: the one verdict comment per pull request head commit/);
   assert.match(prompt, /never approves, requests changes, merges, or pushes/);
   assert.ok(!/Comment on, label, reopen, or close no issue/.test(prompt));
 });
@@ -308,7 +339,7 @@ test("a weekend job's prompt writes nothing to an issue", async () => {
     const { seen } = await run({ jobs: [job], checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] });
     const prompt = seen.prompts[`${job}:o/a`];
     assert.match(prompt, /Open no issue\. Comment on, label, reopen, or close no issue\./, job);
-    assert.ok(!/Make the writes this job's own routine makes/.test(prompt), job);
+    assert.ok(!/Make the writes this job's skill makes when run by hand/.test(prompt), job);
   }
 });
 
@@ -350,17 +381,30 @@ const lockedBy = (busy) => {
   };
 };
 
-test("every job's prompt checks the cross-bundle lock before rule 1 and holds it while it runs", async () => {
-  const { seen } = await weekday("merge-review", { checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] });
-  const prompt = seen.prompts["merge-review:o/a"];
+test("a writer's prompt checks the cross-bundle lock before rule 1 and holds it while it runs", async () => {
+  const { seen } = await saturday({ checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] });
+  const prompt = seen.prompts["package-update:o/a"];
   assert.match(prompt, /Before rule 1, check the cross-bundle lock\. Its path is `<common>\/schedule-bundle\.lock`/);
   assert.ok(prompt.includes('`git -C "D:/a" rev-parse --path-format=absolute --git-common-dir`'));
-  assert.match(prompt, /names a bundle other than `weekday-merge-review`, and started less than 12 hours ago/);
+  assert.match(prompt, /names a bundle other than `saturday-code-health`, and started less than 12 hours ago/);
   assert.match(prompt, /return the outcome `busy`/);
-  assert.match(prompt, /write it as `weekday-merge-review merge-review <now, ISO UTC>`/);
-  assert.match(prompt, /before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names `weekday-merge-review merge-review`/);
+  assert.match(prompt, /write it as `saturday-code-health package-update <now, ISO UTC>`/);
+  assert.match(prompt, /before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names `saturday-code-health package-update`/);
   assert.match(prompt, /delete the lock, then return the outcome `usage-limit`/);
-  assert.ok(prompt.indexOf("cross-bundle lock") < prompt.indexOf("In rule 1, take the `worktree add` branch"));
+  assert.ok(prompt.indexOf("cross-bundle lock") < prompt.indexOf("read its own `AGENTS.md`"));
+});
+
+test("a reader neither waits on nor takes the cross-bundle lock, and every job retries git's own lock files", async () => {
+  const { seen } = await saturday({ checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] });
+  const reader = seen.prompts["security-review:o/a"];
+  assert.match(reader, /This job lands no change, so it takes no cross-bundle lock: neither read nor write `<common>\/schedule-bundle\.lock`/);
+  assert.ok(!/check the cross-bundle lock|outcome `busy`|delete the lock/.test(reader));
+  assert.match(reader, /If the plan's usage limit stops you, return the outcome `usage-limit` at once/);
+  const merge = (await weekday("merge-review", { checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] })).seen.prompts["merge-review:o/a"];
+  assert.match(merge, /takes no cross-bundle lock/);
+  for (const prompt of [reader, merge, seen.prompts["package-update:o/a"]]) {
+    assert.match(prompt, /fails because a `\.lock` file under the common git dir already exists[^]*at most three times/);
+  }
 });
 
 test("a busy repository goes to the back of the queue and runs once another job has settled", async () => {
@@ -379,16 +423,17 @@ test("a busy repository goes to the back of the queue and runs once another job 
 
 test("a repository still busy when nothing else is left is reported not run, and is not asked in a loop", async () => {
   const names = ["a", "b", "c", "d"];
-  const { result, seen } = await weekday("merge-review", {
+  const { result, seen } = await run({
+    jobs: ["devbook-validate"],
     checkouts: names.map((n) => `D:/${n}`),
     reports: names.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`)),
-    onJob: lockedBy({ "merge-review:o/b": 99 }),
+    onJob: lockedBy({ "devbook-validate:o/b": 99 }),
   });
-  const b = cell(result, "o/b", "merge-review");
+  const b = cell(result, "o/b", "devbook-validate");
   assert.equal(b.state, "not-run");
   assert.match(b.reason, /^another bundle's job was still running there: weekday-issue-sweep issue-sweep/);
-  assert.ok(seen.asked["merge-review:o/b"] <= names.length, `asked ${seen.asked["merge-review:o/b"]} times`);
-  for (const n of ["a", "c", "d"]) assert.equal(cell(result, `o/${n}`, "merge-review").state, "done");
+  assert.ok(seen.asked["devbook-validate:o/b"] <= names.length, `asked ${seen.asked["devbook-validate:o/b"]} times`);
+  for (const n of ["a", "c", "d"]) assert.equal(cell(result, `o/${n}`, "devbook-validate").state, "done");
   assert.equal(result.stoppedBy, null);
 });
 
@@ -418,6 +463,27 @@ test("a bundle mixing a session job with fanned-out ones runs the others as suba
   assert.ok(!seen.prompts["merge-review:o/a"].includes("`Workflow` tool"), "only a session job carries the Workflow line");
   assert.match(seen.prompts["merge-review:o/a"], /a subagent of that bundle's session, not a routine of its own/);
   assert.equal(result.verdict, "session-pending", "the skill reaches the verdict once the sweep has run");
+});
+
+test("Weekly retro: every cell goes back to the session, a writer of drafts alone, its prompt keeping the Agent and credit-gate lines", async () => {
+  const scheds = { ...schedules, "weekly-retro": { title: "Weekly retro", body: "Run `schedule-weekly-retro` for {{repo}} on {{base}} with threshold `75`." } };
+  const reports = six.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`, { enabled: ["weekly-retro"] }));
+  const { result, seen } = await run({ jobs: ["weekly-retro"], name: "weekend-retro", title: "Weekly retro", scheds, checkouts: sixRepos.checkouts, reports });
+  assert.deepEqual(result.jobs.map((j) => [j.name, j.writes]), [["weekly-retro", true]]);
+  assert.deepEqual(seen.starts, [], "a retro never runs as a Workflow subagent: it delegates through Agent");
+  assert.deepEqual(result.session.map((s) => s.repo), six.map((n) => `o/${n}`), "one repository at a time, in checkout order");
+  assert.equal(result.verdict, "session-pending");
+  const prompt = sessionPrompt(result, "o/a", "weekly-retro");
+  assert.match(prompt, /Run `schedule-weekly-retro` for o\/a on main with threshold `75`\./);
+  assert.match(prompt, /"All repos · Weekly retro"/);
+  assert.match(prompt, /run in that bundle's own session, one repository at a time, not a routine of its own/);
+  assert.match(prompt, /delegates its review to a fresh-context agent through the `Agent` tool/);
+  assert.match(prompt, /record the outcome `failed` with the summary `no Agent in the bundle session`/);
+  assert.match(prompt, /A run its credit gate stops, or this week's earlier retro, is no failure: record the outcome `skipped`/);
+  assert.match(prompt, /Carry nothing from a repository this session ran earlier/);
+  assert.match(prompt, /names a bundle other than `weekend-retro`/);
+  assert.match(prompt, /Comment on, label, reopen, or close no issue/);
+  assert.ok(!prompt.includes("`Workflow` tool"), "the retro carries the Agent line, not the sweep's");
 });
 
 test("a run where every cell failed or was not run reads nothing-ran, never a plain success", async () => {
@@ -456,7 +522,7 @@ test("a busy repository waiting at the back is reported not run with the rest wh
     checkouts: names.map((n) => `D:/${n}`),
     reports: names.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`)),
     onJob: (label) => {
-      if (label.endsWith(":o/a")) return { outcome: "busy", pullRequest: "", summary: "weekday-merge-review merge-review 2026-11-18T07:00:00Z", report: "" };
+      if (label.endsWith(":o/a")) return { outcome: "busy", pullRequest: "", summary: "saturday-code-health package-update 2026-11-18T07:00:00Z", report: "" };
       return { outcome: "usage-limit", pullRequest: "", summary: "usage limit", report: "" };
     },
   });

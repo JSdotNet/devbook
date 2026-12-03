@@ -150,9 +150,7 @@ relative to the file that holds the statement, as an `!include` is. No other
 source format, and never a hand-written one. The block that embeds it names the
 component, or an element holding it, in `c4`.
 
-Any other chapter links to that section. Where the repository keeps derived
-indexes, a committed SVG of each view sits at `.devbook/arc42/_meta/c4/<view key>.svg`,
-written by the scheduled refresh; an embed names the key and never that path.
+Any other chapter links to that section. An embed names the key, never a file.
 
 A chapter in `arc42/` or `domain/` names workspace elements in `c4` and
 `c4-touches`, and a building block names its code folders in `code`, as
@@ -169,8 +167,12 @@ contested term the model now depends on. The test is what reversing it would
 cost. A choice a reader could reverse with a find-and-replace is not a record.
 Naming, folder layout, process rules, who owns what, and how a document is
 written are not architecture: the rule, chapter, or bounded context that states
-them carries the reason in a sentence, and no record is opened. A decision an
-organization already records elsewhere is linked, not copied.
+them carries the reason in a sentence, and no record is opened. Screen layout,
+interaction, and business rules are not architecture either: layout and interaction
+live in `design/` or the context's `features.md`, and a business rule in the
+context's `requirements.md` or an invariants subpage. A record that depends on one
+links that chapter and never restates it. A decision an organization already
+records elsewhere is linked, not copied.
 
 For a technology, the test reads: could a dependency-update pull request reverse the
 choice inside one building block, without migrating data or changing a contract

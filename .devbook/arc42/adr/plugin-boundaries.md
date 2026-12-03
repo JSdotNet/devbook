@@ -1,7 +1,7 @@
 # Plugin Boundaries
 
 ```meta
-date: 2026-12-01
+date: 2026-12-03
 related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/05-building-block-view.md#config-plugin", ".devbook/arc42/05-building-block-view.md#schedule-plugin", ".devbook/arc42/building-blocks/README.md", ".devbook/arc42/building-blocks/devbook-skills.md", ".devbook/arc42/08-crosscutting-concepts.md#plugin", ".devbook/arc42/08-crosscutting-concepts.md#layer", ".devbook/arc42/08-crosscutting-concepts.md#role", ".devbook/arc42/08-crosscutting-concepts.md#schedule", ".devbook/arc42/tdr/4-delivery-depends-on-devbook.md", ".devbook/arc42/adr/flow-engine.md", ".devbook/arc42/adr/surfaces.md"]
 c4: ["marketplace"]
 ```
@@ -10,8 +10,8 @@ Every plugin is self-contained under `plugins/<name>/` and either works alone or
 what it needs. There are three ways to couple — a declared dependency on a lower layer, a
 bridge plugin depending on both sides, a surface capability resolved from the live tool list —
 and a lower layer never names a higher one. What the marketplace ships is the convention
-(`devbook`), the engine (`delivery`), one extension each for review, the committed index, the
-change lane, and unattended work, an L0 plugin of guidance callers name by skill and of planning a person runs, four surfaces,
+(`devbook`), the engine (`delivery`), one extension each for the
+change lane and unattended work, an L0 plugin of guidance callers name by skill and of planning a person runs, four surfaces,
 and a guide that names every plugin and depends on none. The repository's procedures are part of
 the convention: a repository adopts them in `devbook`'s stamp the way it adopts a folder. An
 extension owns procedure, never schema or state. The specialists are published
@@ -70,15 +70,16 @@ on the next launch.
 repository on this machine.** One routine per repository and job had grown to 42 enabled
 routines and 115 runs a week over six repositories by 2026-11-06, a list nobody could scan.
 Grouping by job also fits how the reports are read: a week's results read best across every
-repository, which a single repository's routine cannot show. Four bundles ship, two on the
-weekend and two on weekdays, and every other schedule stays one routine per repository.
+repository, which a single repository's routine cannot show. Five bundles ship, three on the
+weekend and two on weekdays, and no job is left with a routine per repository.
 
 | Bundle | Fires, local time | Jobs, in order |
 | --- | --- | --- |
 | Saturday code health | Saturday 05:00 | Devbook stack update, then package update and security review |
-| Sunday devbook review | Sunday 04:00 | Devbook validate, technology graph refresh, devbook verify, prose check, instruction review, then the weekly update and change report as the digest |
+| Sunday devbook review | Sunday 04:00 | Devbook validate, C4 model refresh, technology graph refresh, devbook verify, prose check, instruction review, then the weekly update and change report as the digest |
 | Issue sweep | Monday to Friday 06:00 | Issue sweep |
 | Merge review | Monday to Friday 08:00 | Merge review |
+| Weekly retro | Saturday and Sunday 12:00 | Weekly retro |
 
 Saturday's jobs build, test, or change installs, so they can fail. Running them the day before
 keeps a failure out of Sunday's report, and the stack update runs first because the Sunday jobs
@@ -90,8 +91,20 @@ proposes the minor and patch ones there, and a repository with no .NET package m
 it before a subagent starts. Security review opens no issue in a bundle; its findings join the
 one report, as devbook verify's drift does. Sunday's jobs all work on the chapters and
 instruction files of the same repositories, and the digest ends the run, so its one report is the single Sunday read.
-The weekly retro reviews the week, bundles included, so it runs after them, and a job that is
-not about the repositories stays outside as well.
+A job that is not about the repositories stays outside.
+
+**The weekly retro is a weekend bundle of its own, after the other two.** It first stayed
+outside, and the one machine running it across every repository did so through a routine made
+by hand, `All repos · Weekly retro`, which no sync updates and which kept the pickup check the
+catalog had already removed. The catalog now ships that bundle under the same title, so a
+machine-level sync takes the hand-made routine over rather than adding a second. It reviews the
+week, bundles included, so it fires at 12:00 on both weekend days, after Saturday's and
+Sunday's bundles, and each repository's retro still runs at most once a week: Sunday's firing is
+the retry for a repository the credit gate stopped on Saturday, and a stop is a skipped cell,
+never a failure. It runs in the bundle's own session, like the issue sweep, because its review
+is delegated to a fresh agent and its gate reads the plan's limits, neither of which a subagent
+of the bundle can count on. One repository at a time also lets each gate read what the earlier
+retros spent. Each repository lands its own draft, as its own routine did.
 
 **Merge review and issue sweep are weekday bundles, one job each.** Nine per-repository
 routines were left once the weekend bundles shipped: merge review in six repositories and issue
@@ -106,6 +119,34 @@ keeps each repository's `maxResolve`: the bundle assembles the job's prompt by t
 repository's own routine used, the stamp's override included, so a run resolves as many issues
 as before. Once each bundle's first run passes, its routines are retired by the rule below, a
 person's yes for each repository and job that ran.
+
+**A job a bundle runs is never a per-repository schedule, and each repository opts in.** By
+2026-12-03 the one person running the marketplace scheduled everything through the machine's
+bundles and had deleted every per-repository routine they covered. A job that was both a
+bundle's job and a catalog schedule could still be selected per repository and fire twice, and
+the rule that kept the two apart, *covered once the bundle has run it*, was the hardest part of
+`update` to read. So the thirteen bundle jobs leave the schedule catalog for
+`resources/jobs/`, each a target and a prompt with no cadence, and a name is a job or a
+schedule, never both, which the catalog checker enforces. The bundle still decides per
+repository from that repository's own `components.schedule.enabled`: it runs a job only where
+the list names it. A repository with no entry, or no list, takes part in no job. The other
+default, every job, would put the issue sweep's closes and the writers' drafts on a repository
+that never asked, the morning after someone adds a checkout. The entry records no plugin
+version: only per-repository routines read it, and each migration is idempotent by content.
+`003-bundled-jobs` removes it and every job's `cron` override, since a bundle keeps its own
+cadence.
+
+**`c4-update` is a job of Sunday devbook review too.** It first stayed a per-repository
+schedule on the belief that a bundle could not start an AppHost. Nothing supports that belief.
+A bundle subagent has the shell `devbook:c4-update` needs, and the skill starts an isolated
+AppHost instance of its own, so two repositories never share one. No repository had selected
+it, and keeping one schedule per repository kept a whole second path alive in `init` and
+`update`. It runs right after `devbook-validate`, only where the repository has an `arc42/`
+folder and a `.csproj`. `004-c4-update-job` drops its `cron` override. If a bundle subagent
+cannot start the AppHost after all, the cell fails and says so, as the issue sweep's first
+run proved for `Workflow`. With no schedule left per repository, `init` and `update` create no
+routine for a repository: they record its opt-in and disable a routine left for a job, and the
+catalog checker refuses a schedule that is not a bundle.
 
 **No two bundles run a job in the same repository at once.** Issue sweep fires at 06:00 and merge
 review at 08:00. The reason no bundle runs two jobs in one repository holds across bundles too:
@@ -133,8 +174,8 @@ plain report, and the per-repository sweeps had already been deleted as replaced
 repository was swept and nothing flagged it. A run where no cell landed a draft or finished is
 reported as *Nothing ran* and closes its surface run blocked. A per-repository routine is
 retired, and a job counted as covered by a bundle, only once a finished run shows that job's
-cell in that repository as a draft or done; until then a repository's own sync keeps creating
-it, so a routine retired too early comes back.
+cell in that repository as a draft or done; until then it is disabled, never deleted, so a
+person loses no run history to a job the bundle has not yet taken over.
 
 **A bundle fans out prompts the catalog already has, and carries no procedure of its own.** Its
 skill runs one subagent per repository and job through the `Workflow` tool, as the issue sweep
@@ -168,7 +209,7 @@ has to turn into edits, while a commit per chapter is one they can keep or drop.
 update and the change report change no file and stay in the bundle report.
 
 A weekend bundle's job writes nothing else: it comments on, labels, and closes no issue, since
-none of its jobs needs to. A weekday bundle's job makes the writes its own routine makes, and no
+none of its jobs needs to. A weekday bundle's job makes the writes its skill makes run by hand, and no
 more. Merge review posts one verdict comment per head commit and never approves or merges. Issue
 sweep writes its classification and marker labels, comments its questions and likely duplicates,
 closes an issue only on the high-confidence evidence the unattended lane already allows, and
@@ -178,11 +219,12 @@ exist to remove. So the lines a bundle adds to each prompt state its own write r
 weekday rule extends the weekend one for these two jobs alone; nothing a weekend job may write
 changes.
 
-**A bundle has no pickup check.** Its changes wait on GitHub as drafts, and its report buries
-nothing, because the app now archives a session left inactive for seven days. The check had
-made every skipped run one more unarchived session, and 226 sat open on 2026-11-06. The weekday
-bundles have none either: merge review and issue sweep report to GitHub, and their routines
-never had one.
+**No run waits on the one before it.** A bundle's changes wait on GitHub as drafts, and its
+report buries nothing, because the app now archives a session left inactive for seven days. The
+pickup check that once held a report-only schedule until its last session was archived had made
+every skipped run one more unarchived session, and 226 sat open on 2026-11-06. It went with the
+last schedule that was not a bundle, together with the `result` field that chose it and the
+schedule-level `maxResolve`, which only a job uses.
 
 **A bundle finds its repositories on this machine, and that list is personal.** It reads each
 main checkout's `components.schedule` selection and deduplicates by `origin` remote, because one
@@ -235,8 +277,8 @@ stop at the engine keys and invoke `devbook:init` or `devbook:update` for the st
 plugin directories on purpose: where a plugin is installed is a fact about a host and nothing
 else, and no slot exists for it.
 
-**The committed index is an extension.** A repository that wants `_meta/` committed enables
-`devbook-derived` and runs its `init`; one that does not never sees a derived file
+**The committed index was an extension, and is retired.** `devbook-derived` kept `_meta/`
+committed where a repository enabled it; none did but this one, so it left the marketplace
 ([checks and indexes](checks-and-indexes.md)). The review plugin had no rule, no install, and
 no stamp, and once contract 38 moved review state to the hosts it had nothing left to write:
 it is removed, and `chapter-review` is `devbook`'s ([annotations](annotations.md)).
@@ -279,6 +321,15 @@ OpenSpec through its documented surfaces — a project schema and `config.yaml` 
 forking a dozen skills against a project that releases every few weeks, and it names the engine
 only as the `spec` and `tracker` providers a repository binds, so a repository without an engine
 builds each step through OpenSpec's own `openspec-apply-change`.
+
+**A second lane keeps the idea and drops OpenSpec.** `devbook-changes`, another L1 over
+`devbook`, holds a change as whole copies of the chapters it will change, with the commit they
+were taken from, so `git merge-file` carries main's edits in and lands the copies with only a
+true overlap left for a person. Merging the change's pull request is the agreement, and
+`plan.md` is a Backlog import plan whose steps point at the copies. It sits beside
+`devbook-openspec` while repositories move: its `init` imports their open OpenSpec changes
+through devbook's own merge and retires OpenSpec. The trade-off is a full copy per touched
+chapter, against a delta's single section.
 
 **Showing before telling is a plugin of its own, named by skill and never by plugin.** A
 person takes in a diagram, a file tree, or a type signature faster than the paragraph that
@@ -406,6 +457,12 @@ belongs to a person's map.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-04 | The pickup gate, the schedule's `result` field, and its `maxResolve` are removed, and the preamble's rule 1 always adds the run's own worktree. No migration: the fields lived in shipped catalog files, never in a repository's stamp. | Once every schedule is a bundle, none of them was reachable. |
+| 2026-12-03 | `c4-update` becomes a job of Sunday devbook review, after `devbook-validate`, skipped where there is no `arc42/` folder or no `.csproj`. `004-c4-update-job` drops its `cron` override, and no schedule is left per repository. | A bundle subagent can start an isolated AppHost, no repository had selected the schedule, and it alone kept the per-repository path alive. |
+| 2026-12-03 | `devbook-changes` is a second change lane, an L1 over `devbook` beside `devbook-openspec`: a change is whole copies of the chapters it will change under `.devbook/changes/<name>/`, kept current and landed by `git merge-file` against the commit the copies were taken from, agreed by merging its pull request, and planned as a Backlog import plan. Its `init` imports a repository's open OpenSpec changes and retires OpenSpec. | Deltas copied whole sections with no record of their source, so every edit on main had to be repeated by hand in every open change; the OpenSpec CLI added a fixed root, a recurring `specs/` folder, and a validate that checked nothing of devbook's. |
+| 2026-12-03 | A bundle's job is never a per-repository schedule: the thirteen jobs move to `delivery-schedule`'s `resources/jobs/` with no cadence, `components.schedule.enabled` is a repository's opt-in that the bundle reads, no entry or no list is no job, and the entry drops `pluginVersion` through `003-bundled-jobs`. `c4-update` is the one per-repository schedule left. | Every routine a bundle covered had been deleted, a job selectable both ways could fire twice, and a version only per-repository routines read was noise. |
+| 2026-12-03 | The weekly retro ships as a weekend bundle, `All repos · Weekly retro`, at 12:00 local time on Saturday and Sunday: it runs in the bundle's own session one repository at a time, and a credit-gate stop is a skipped cell. | A hand-made bundle ran it across the machine with nothing to sync it; the retro delegates through `Agent` and reads the plan's limits, which a bundle subagent cannot count on. |
+| 2026-12-03 | `devbook-derived` leaves the marketplace; no plugin keeps a committed index. | It was adopted nowhere but here. |
 | 2026-11-18 | Merge review and issue sweep become weekday bundles, `All repos · Merge review` and `All repos · Issue sweep`, replacing nine per-repository routines once each first run passes and a person says yes. Issue sweep fires at 06:00 and merge review at 08:00, and no bundle starts a job in a repository where another bundle's job still runs. A weekday job makes the writes its own routine makes, verdict comments or labels, evidence-backed closes, and drafts, while the weekend bundles stay drafts only. The cap stays, with merge review a reader. Issue sweep keeps each repository's `maxResolve`. The first run proves a sweep can call `Workflow` from a bundle subagent; if it cannot, the sweep bundle runs its jobs one at a time in its own session. | Both weekend bundles passed their first runs, and these two jobs had stayed out for their cadence alone. |
 | 2026-11-10 | Saturday code health ships: a repository's jobs start in the bundle's order, package update takes only majors where Dependabot covers NuGet and skips a repository with no .NET package manifest, and security review's findings go into the bundle report instead of issues. | A reader filling a free slot could start security review before the stack update, whose finding explains a later failure; Dependabot already proposes the minor and patch bumps where it covers NuGet; a bundle opens no issue. |
 | 2026-11-10 | A bundle runs no two jobs in one repository, read-only ones included. | Every job fetches into its repository's checkout and adds a worktree there, so two readers race on the same refs as two writers do. |

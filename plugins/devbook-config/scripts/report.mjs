@@ -19,14 +19,14 @@ import { fileURLToPath } from 'node:url';
 const DEFAULT_MARKETPLACE = 'jsdotnet-devbook';
 
 // Which plugin owns each `components.<name>` stamp, what reconciles it, and whether it is
-// contract-versioned. The mapping is not derivable — `derived` is written by
-// `devbook-derived`, `schedule` by `delivery-schedule` — and it is needed in the direction a
+// contract-versioned. The mapping is not derivable — `openspec` is written by
+// `devbook-openspec`, `schedule` by `delivery-schedule` — and it is needed in the direction a
 // manifest cannot answer: naming the plugin behind a stamp whose plugin is not installed here.
 // Hardcoding it is the same bargain the rest of this script already takes, recorded at
 // `.devbook/arc42/adr/plugin-boundaries.md`.
 // `contract: false` is not "has not got round to it". Only a component whose update rewrites
 // content the repository authored takes a contract version and a ledger; one that copies files
-// it owns whole has hash-matching as its whole migration mechanism. So four of these five will
+// it owns whole has hash-matching as its whole migration mechanism. So three of these four will
 // never carry those fields, and the table below says `payload-only` rather than leaving a gap
 // that reads like drift. See
 // `.devbook/arc42/adr/install.md`.
@@ -35,27 +35,34 @@ const DEFAULT_MARKETPLACE = 'jsdotnet-devbook';
 // present. Each refuses the other's case, so which one to name follows from the scope alone.
 const COMPONENTS = {
     devbook: { plugin: 'devbook', init: 'devbook:init', update: 'devbook:update', contract: true },
-    derived: { plugin: 'devbook-derived', init: 'devbook-derived:init', update: 'devbook-derived:update', contract: false },
     openspec: { plugin: 'devbook-openspec', init: 'devbook-openspec:init', update: 'devbook-openspec:update', contract: false },
     delivery: { plugin: 'delivery', init: 'delivery:init', update: 'delivery:update', contract: false },
-    schedule: { plugin: 'delivery-schedule', init: 'delivery-schedule:init', update: 'delivery-schedule:update', contract: false },
+    // `stampsVersion: false`: the entry is the repository's opt-in to bundle jobs and its own
+    // schedules, and records no plugin version since delivery-schedule 1.39.0.
+    schedule: { plugin: 'delivery-schedule', init: 'delivery-schedule:init', update: 'delivery-schedule:update', contract: false, stampsVersion: false },
 };
 
-// The order the reconcile list is run in, and it is not cosmetic: devbook-derived's update
-// refuses to run until `components.devbook` names an adopted folder, and delivery-schedule
+// The order the reconcile list is run in, and it is not cosmetic: delivery-schedule
 // checks its targets against the plugins this repository enables, so it wants the settled
 // state. `devbook-openspec` follows devbook because its init refuses until `components.devbook`
 // adopts the change folder at contract 24. devbook reconciles the procedures too, so a `start`
 // it moves to `run`, or a `capture` an older engine seeded, is settled before `delivery`'s
 // update releases its claim on it, and before schedule, whose targets call those procedures.
 // Anything not named here follows, alphabetically.
-const RECONCILE_ORDER = ['devbook', 'devbook-derived', 'devbook-openspec', 'delivery', 'delivery-schedule'];
+const RECONCILE_ORDER = ['devbook', 'devbook-openspec', 'delivery', 'delivery-schedule'];
 
 // A stamp entry whose plugin folded into another: the entry is stale on sight, and the update
 // named here runs the migration that moves it. `devbook-procedures` folded into `devbook`
 // (`.devbook/arc42/adr/plugin-boundaries.md`); `027-procedures-in-devbook` moves the entry.
 const FOLDED_STAMPS = {
     'devbook-procedures': { into: 'devbook', update: 'devbook:update', migration: '027-procedures-in-devbook' },
+};
+
+// A stamp entry whose plugin left the marketplace: stale on sight, and the update named here
+// runs the migration that removes it. `devbook-derived` was retired
+// (`.devbook/arc42/adr/checks-and-indexes.md`); `039-no-derived-index` removes the entry.
+const RETIRED_STAMPS = {
+    derived: { plugin: 'devbook-derived', update: 'devbook:update', migration: '039-no-derived-index' },
 };
 
 // What an update run does with each plugin. The three inputs are orthogonal: installed is a
@@ -707,7 +714,7 @@ function render(model) {
         .filter((p) => p.scope === 'reconcile')
         .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
     if (reconcile.length) {
-        out.push('Run these **in this order** — derived needs devbook adopted first, devbook settles the procedures before the engine releases an older seed, and schedule reads the settled enable state — and let each write its own stamp:');
+        out.push('Run these **in this order** — devbook settles the procedures before the engine releases an older seed, and schedule reads the settled enable state — and let each write its own stamp:');
         out.push('');
         for (const p of reconcile) {
             const drift = p.stampedVersion && p.stampedVersion !== p.installed
@@ -846,9 +853,10 @@ function render(model) {
                     // report what is there, rather than calling it payload-only on no evidence.
                     const versioned = COMPONENTS[name]?.contract ?? null;
                     const folded = FOLDED_STAMPS[name];
+                    const retired = RETIRED_STAMPS[name];
                     return [
-                        `\`${name}\`${folded ? ` - folded into \`${folded.into}\`; \`${folded.update}\` moves it` : ''}`,
-                        stamp?.pluginVersion ?? (COMPONENTS[name] ? '-' : 'no stamp'),
+                        `\`${name}\`${folded ? ` - folded into \`${folded.into}\`; \`${folded.update}\` moves it` : ''}${retired ? ` - \`${retired.plugin}\` retired; \`${retired.update}\` removes it` : ''}`,
+                        stamp?.pluginVersion ?? (COMPONENTS[name]?.stampsVersion === false ? 'unversioned' : COMPONENTS[name] ? '-' : 'no stamp'),
                         describeStamp(stamp),
                         versioned === false
                             ? 'payload-only'

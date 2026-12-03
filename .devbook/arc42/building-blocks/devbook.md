@@ -38,12 +38,12 @@ content.
 | --- | --- |
 | The procedure for changing a chapter | [delivery](delivery.md) |
 | A review note and a decision on a change | The host that keeps the subject's state, through `devbook.decision@1`, which this block owns and never answers |
-| The committed `_meta/` index | [devbook-derived](devbook-derived.md): this block's checker takes a `--write` flag and nothing in this block passes it |
+| A committed `_meta/` index | Nobody: this block's checker takes a `--write` flag, nothing in the marketplace passes it, and no repository commits the output, per [checks and indexes](../adr/checks-and-indexes.md) |
 
 ## Interfaces
 
 ```meta
-related: [".devbook/arc42/building-blocks/devbook-derived.md#interfaces", ".devbook/arc42/08-crosscutting-concepts.md#plugin-rule"]
+related: [".devbook/arc42/08-crosscutting-concepts.md#plugin-rule"]
 ```
 
 Thirteen skills: seven own the convention in a repository, three cross the boundary between a
@@ -62,13 +62,13 @@ The schedules for `validate`, `tech-update`, `c4-update`, and `verify-change` re
 | `update` | skill | A person, or `devbook-config:update` during a fan-out |
 | `validate` | skill | A person, or the daily `devbook-validate` schedule |
 | `tech-update` | skill | A person, or the weekly `tech-update` schedule |
-| `c4-update` | skill | A person, or the weekly `c4-update` schedule, where `arc42/` is adopted |
+| `c4-update` | skill | A person, or the `c4-update` job of the Sunday devbook review, where `arc42/` is adopted |
 | `prose-check` | skill | A person, or `delivery-schedule`'s `schedule-prose-check` wrapper |
 | `chapter-review` | skill | A person, on one chapter or one change |
 | `scenario-write`, `scenario-derive`, `scenario-run` | skills | A person, where `domain/` is adopted, and delivery's [phases](delivery-phases.md#phase-implement); described under [Scenario Tools](#scenario-tools) |
 | `capture-specs`, `apply-change`, `verify-change` | skills | A person, one skill per run over a chapter, a sync unit, or a sync group, routed there by the session-start hook when a task crosses between a chapter and its code; `verify-change` also by the weekly `devbook-verify` schedule |
 | `devbook-chapter-metadata.md`, `devbook-naming.md`, `devbook-writing.md`, and one rule per folder | rules | Either host, on opening a matching chapter, through `init`'s wrapper; a folder's rule lands only where adopted |
-| `build.mjs` | checker CLI | `validate`, CI on every pull request through `devbook-meta.yml`, and `devbook-derived` with the `--write` flag |
+| `build.mjs` | checker CLI | `validate`, and CI on every pull request through `devbook-meta.yml`; `--write` for a reader outside the marketplace |
 | `delta.mjs` | delta merge, CLI and in-process | A person with `--check` or `--apply`, a bridge's archive, and the graph build through `checkDelta` for every open delta |
 | `demo.mjs` | demo rules, in-process | The graph build through `demoProblems` and `linkedWalkthroughs`, and `delta.mjs` through `demoFileIssues` for every demo a change carries |
 | `scenario.mjs` | journey rules, in-process | The graph build through `scenarioProblems`, for the journey invariants under [Chapter](#chapter) and the journey register |
@@ -76,8 +76,8 @@ The schedules for `validate`, `tech-update`, `c4-update`, and `verify-change` re
 | `chapter-fingerprint.vector.json` | shared test vector | spec-manager and Backlog, which must agree with it |
 | `units.mjs` | unit lister, CLI and in-process | A person checking what one verify pass covers; `schedule-devbook-verify`, listing units from `--json`; Backlog's sync sweeps, selecting groups from `--groups --json` |
 | `dotnet-packages.mjs`, `frontend-packages.mjs` | inventory scripts | `tech-update`, where `tech/` is adopted |
-| `devbook-c4/containers.mjs`, `devbook-c4/components.mjs` | generator CLIs, never materialized | `c4-update`, from the plugin itself; a person with `--check`; `components.mjs --check` also in `devbook-derived`'s drift workflow |
-| `devbook-c4/code-model/` | code-level generator, .NET console, never materialized | `c4-update`, run from the plugin with `dotnet run`, and with `--check` in `devbook-derived`'s drift workflow; described under [Code Model](#code-model) |
+| `devbook-c4/containers.mjs`, `devbook-c4/components.mjs` | generator CLIs, never materialized | `c4-update`, from the plugin itself; a person with `--check` |
+| `devbook-c4/code-model/` | code-level generator, .NET console, never materialized | `c4-update`, run from the plugin with `dotnet run`; described under [Code Model](#code-model) |
 | `scenarios/check.mjs` | coverage check CLI | A person or CI, where `domain/` is adopted: every journey against the spec that implements it |
 | `scenarios/signature.mjs` | signature CLI and in-process | `scenario-derive`, for the `// signature:` line a spec opens with; the coverage check and the reporter in-process |
 | `scenarios/demo-sync.mjs` | demo sync CLI | `prototype` when it revises a demo, `scenario-write` after it changes a journey a walkthrough links, and migration `030-linked-walkthroughs`, through the frozen copy `032-scenarios-md` keeps, for the walkthroughs it links |
@@ -177,8 +177,7 @@ related: [".devbook/arc42/building-blocks/devbook.md#c4-generators", ".devbook/a
   write path, so a regenerated level is reviewed like any other chapter change.
 - **Carried by:** the `arc42/` flow, or `delivery-schedule`'s
   [schedule-c4-update](delivery-schedule-entry-points.md#schedule-c4-update), the one run that
-  refreshes level 2. `devbook-derived`'s drift workflow compares levels 3 and 4 on every pull
-  request.
+  refreshes and compares every level.
 
 ### prose-check
 
@@ -225,7 +224,7 @@ related: [".devbook/arc42/adr/annotations.md", ".devbook/arc42/12-glossary.md#re
 ## Structure
 
 ```meta
-related: [".devbook/arc42/building-blocks/devbook-derived.md#structure", ".devbook/arc42/adr/chapter-schema.md", ".devbook/arc42/adr/checks-and-indexes.md"]
+related: [".devbook/arc42/adr/chapter-schema.md", ".devbook/arc42/adr/checks-and-indexes.md"]
 ```
 
 ![devbook's components](c4:devbook)
@@ -431,7 +430,7 @@ related: [".devbook/arc42/08-crosscutting-concepts.md#devbook-folder", ".devbook
 
 One of the five folders the convention governs, and the unit of adoption: a repository takes
 a subset, and the tooling emits scopes for the folders that exist. The folder lives at
-`.devbook/<kind>/` and owns its derived `_meta/`, written beside its chapters. The reading order
+`.devbook/<kind>/`, where `build.mjs --write` would write its `_meta/`. The reading order
 of its files comes from each folder's convention rather than from a stored field. When two
 folders hold the same text, the earlier of `arc42`, `design`, `tech`, `domain`, `ai` keeps it,
 per [the folder priority](../adr/chapter-schema.md#folder-priority).
@@ -446,7 +445,7 @@ per [the folder priority](../adr/chapter-schema.md#folder-priority).
 | Dropping a folder from `adopted` orphans its materialized files rather than deleting them | reconcile | untested |
 
 **Folder Layout** is one `.devbook/` parent, five subfolders without their dots, the
-repository rollup in `.devbook/_meta/`, the tooling in `.devbook/_tools/`, and the stack
+tooling in `.devbook/_tools/`, and the stack
 config beside them. The layout is a constant rather than a detected value since
 [the chapter schema record](../adr/chapter-schema.md); what is detected is which of the five
 exist.
@@ -608,7 +607,7 @@ so `chapterFingerprint` and a change's fingerprint both leave it out of a demo.
 ### C4 Model
 
 ```meta
-related: [".devbook/arc42/adr/c4-model.md", ".devbook/arc42/building-blocks/devbook.md#reference-graph", ".devbook/arc42/building-blocks/devbook-derived.md#view-renderer"]
+related: [".devbook/arc42/adr/c4-model.md", ".devbook/arc42/building-blocks/devbook.md#reference-graph"]
 ```
 
 Also called: the workspace, `workspace.dsl`.
@@ -628,9 +627,8 @@ This block owns the contract around it:
 - the checker that resolves every embed and identifier against the workspace and adds elements
   and views to the [Reference Graph](#reference-graph)
 
-Drawing a view is not this block's: the committed SVG is
-[devbook-derived](devbook-derived.md#view-renderer)'s, and a C4-aware viewer draws the workspace
-itself. The [C4 model record](../adr/c4-model.md) holds the reasons, and the TDR `severity` field
+Drawing a view is not this block's: no SVG of a view is committed, and a C4-aware viewer
+draws the workspace itself. The [C4 model record](../adr/c4-model.md) holds the reasons, and the TDR `severity` field
 and status ladder decided with it.
 
 The reader is built: `devbook-meta/c4.mjs` reads the workspace, with no dependency outside
@@ -708,9 +706,8 @@ single chapter can hold, and it is why a reference is a first-class field rather
 Markdown link.
 
 The graph is derived, never authored: the [Index Generator](#index-generator) builds it from
-the chapters every time it checks. Its committed form under `_meta/` is
-[devbook-derived](devbook-derived.md#refresh)'s to write, and a session never regenerates or
-commits it.
+the chapters every time it checks. A session never writes it under `_meta/`, and no
+repository commits it.
 
 | Invariant | Enforced at | Evidence |
 | --- | --- | --- |
@@ -777,8 +774,8 @@ The journey register is the fifth: every journey with its address, setup fields,
 labels, and parts, each part with the requirement cases whose `Proved by:` names it. The scenario
 pass builds it, beside the nodes, with its own `schemaVersion` for the same reason.
 
-It checks by default and writes only on `--write`, which nothing in this block passes: the
-committed `_meta/` is [devbook-derived](devbook-derived.md#refresh)'s to ask for.
+It checks by default and writes only on `--write`, which nothing in the marketplace passes:
+the flag is for a reader outside it that wants the documents on disk.
 
 It is the only thing that decides whether a problem is an error or a warning. An unresolved
 reference fails. A heading with no block is reported and tolerated, except in a structural
@@ -876,15 +873,14 @@ Each aggregate root lands under the `c4` element of the building block whose `co
 holds its file. The component's diagram draws each of its roots with the entities and value
 objects they hold, and `code.dsl` gives it one `image` view, which `workspace.dsl` includes in
 `views` and the block embeds under `## Structure`. A domain event is found and checked against
-the aliases but never drawn. The [C4 Model](#c4-model) reader checks the view and the
-[view renderer](devbook-derived.md#view-renderer) draws it.
+the aliases but never drawn. The [C4 Model](#c4-model) reader checks the view.
 
 | Invariant | Enforced at | Evidence |
 | --- | --- | --- |
 | The same code gives the same bytes, and a run from nothing writes exactly the committed files | `code-model` | `unit:node:plugins/devbook/tools/devbook-c4/code-model/code-model.test.mjs` |
 | A type is marked by an interface or by a base class of a marker's name, and `--markers` replaces the four names | `code-model` | `unit:node:plugins/devbook/tools/devbook-c4/code-model/code-model.test.mjs` |
 | A diagram holds its roots, their entities, and their value objects; another root and a domain event are never drawn | `code-model` | `unit:node:plugins/devbook/tools/devbook-c4/code-model/code-model.test.mjs` |
-| What it writes reads with no problem in `c4.mjs`, and every image view draws | `code-model`, `c4.mjs`, `render.mjs` | `unit:node:plugins/devbook/tools/devbook-c4/code-model/code-model.test.mjs` |
+| What it writes reads with no problem in `c4.mjs`, which names every image view | `code-model`, `c4.mjs` | `unit:node:plugins/devbook/tools/devbook-c4/code-model/code-model.test.mjs` |
 | A marked type no `domain/` chapter carries in `aliases`, and a root in no block's `code` folder, are reported | `code-model` | `unit:node:plugins/devbook/tools/devbook-c4/code-model/code-model.test.mjs` |
 | `--check` writes nothing and exits `1` when a file would change or a stale diagram remains | `code-model` | `unit:node:plugins/devbook/tools/devbook-c4/code-model/code-model.test.mjs` |
 | A solution that does not load whole, which would read as types removed, writes and compares nothing and exits `3` | `code-model` | `unit:node:plugins/devbook/tools/devbook-c4/code-model/code-model.test.mjs` |
@@ -1122,7 +1118,6 @@ consumer that reaches only the converters or only the procedures is listed in
 
 | Consumer | Pattern | Mechanism | Contract | What it relies on |
 | --- | --- | --- | --- | --- |
-| [devbook-derived](devbook-derived.md#dependencies) | Customer-Supplier, declared | Passes `--write` to this block's checker at `.devbook/_tools/devbook-meta/build.mjs`; its canvas loads `graph.mjs`, `outline.mjs`, and `metadata.mjs` from that folder at runtime; its drift workflow runs `components.mjs` and the code-model console with `--check`, fetched from the plugin at the version the stamp records | The checker's CLI, the three modules' exports, and the generators' `--check` options | That the tool lands where this block's install puts it, that the exports the canvas reads keep their names, and that `--check` writes nothing and exits `1` on drift. |
 | [devbook-openspec](devbook-openspec.md#dependencies) | Customer-Supplier, declared | Configures OpenSpec to write this block's change folder; `archive` merges through `delta.mjs --apply --no-move` and lets `openspec archive` move the folder; `init` and `update` follow the reconcile protocol and stamp `components.openspec` | `devbook-changes.md`, `delta.mjs`, `chapter-hash.mjs`, and contract 24 | That a change's shape, the merge, and its gate check keep their meaning, and that `--no-move` leaves the folder where OpenSpec's archive finds it. |
 | [delivery](delivery.md#dependencies) | **Undeclared**: see [debt record 4](../tdr/4-delivery-depends-on-devbook.md) | `flow-spec` is named for the folders and expects every chapter to carry this block's `meta` block; `flow-code`'s phases read the scenario register `build.mjs --print` emits, invoke `scenario-derive` and `scenario-run`, and compare `signature.mjs` with each run | None declared, on either side | Folder names, the chapter schema, and the scenario contract, none of which it pins. |
 | [delivery-schedule](delivery-schedule.md#dependencies) | Separate Ways | Five of its own `schedule-*` wrappers invoke `validate`, `verify-change`, `tech-update`, `c4-update`, and `prose-check` | The skill names alone | Nothing but the names. A target whose plugin the repository has not enabled is reported and skipped, never scheduled. |
@@ -1141,7 +1136,7 @@ repository's session-start hook performs; how a chapter change is carried is the
 
 The checker and the `tech/` inventory are this block's, and so are `validate`, `chapter-review`,
 and `tech-update`. The one thing this block never does is write a derived index:
-`build.mjs --write` is `devbook-derived`'s to pass, per
+nothing passes `build.mjs --write`, per
 [the checks and indexes record](../adr/checks-and-indexes.md).
 
 Every relationship above degrades rather than fails. A repository that has not run `init`

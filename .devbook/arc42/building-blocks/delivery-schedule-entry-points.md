@@ -38,7 +38,8 @@ how a cadence gets proved before it is trusted. They share these contracts of
 - the tightening standard
 - the draft pull request contract
 
-A [bundle](delivery-schedule.md#bundle) runs the same entry points from the same prompts, one
+A [bundle](delivery-schedule.md#bundle) runs every entry point but `schedule-performance-review`, each
+from its job file's prompt, one
 subagent per repository and job, except the issue sweep, which runs in the bundle's own session
 one repository at a time. [In a Bundle](#in-a-bundle) lists what changes there.
 
@@ -59,43 +60,41 @@ related: [".devbook/arc42/building-blocks/delivery-schedule.md#bundle", ".devboo
   instead of `security` issues.
 - **Writes:** `schedule-prose-check` applies its findings, the one place prose check edits a
   chapter. In a weekend bundle a job comments on, labels, and closes no issue. In a weekday
-  bundle a job writes what its own routine writes: `schedule-merge-review` its verdict comments,
+  bundle a job makes the writes its job allows and no more: `schedule-merge-review` its verdict comments,
   `schedule-issue-sweep` its labels, its comments, its evidence-backed closes, and its drafts.
 - **Reports:** `schedule-weekly-update` and `schedule-whats-new` write the digest that ends the
   Sunday devbook review, inside the bundle report.
-- **Skips:** the pickup check, since the host archives an inactive session after seven days.
-- **Fires:** from Saturday code health, Sunday devbook review, or the weekday Issue sweep or
-  Merge review bundle instead of its own routine, once the bundle's first run has passed.
+- **Fires:** from Saturday code health, Sunday devbook review, the weekday Issue sweep or
+  Merge review bundle, or the weekend retro bundle, and from no routine of its own. A
+  repository takes part only when its `components.schedule.enabled` names the job.
 
 ### schedule-c4-update
 
 ```meta
-related: [".devbook/arc42/building-blocks/devbook.md#c4-update", ".devbook/arc42/building-blocks/devbook-derived.md#refresh-paths", ".devbook/arc42/adr/c4-model.md"]
+related: [".devbook/arc42/building-blocks/devbook.md#c4-update", ".devbook/arc42/adr/c4-model.md"]
 ```
 
 - **Does:** runs `devbook:c4-update` over every C4 level the repository has a source for and
   lands what moved under `.devbook/arc42/c4/generated/` as one draft pull request, the way
   `schedule-tech-update` lands its refresh.
-- **Level 2:** refreshed and compared here alone. Only a local routine can start the AppHost,
-  so CI never sees the containers.
-- **Levels 3 and 4:** also compared on every pull request, by the `c4` job of
-  `devbook-derived`'s drift workflow, which fails on drift and regenerates nothing.
+- **Every level:** refreshed and compared here alone. Only a run on this machine can start the
+  AppHost, so CI never sees the containers, and no workflow compares the lower levels.
 - **Never:** writes a mapping, a description, or an alias to silence a report. Each is a
   *Needs you* row, because each is a person's call.
-- **Trigger:** the weekly `c4-update`, on Sunday after the checks. No bundle runs it, so each
-  repository's own routine starts its AppHost in its own checkout.
+- **Trigger:** the `c4-update` job of Sunday devbook review, right after `devbook-validate`.
+  The bundle skips it where the repository has no `arc42/` folder or no `.csproj`. Each run
+  starts an isolated AppHost instance of its own, so two repositories never share one.
 
 ### schedule-devbook-validate
 
 ```meta
-related: [".devbook/arc42/building-blocks/devbook.md#validate", ".devbook/arc42/building-blocks/devbook-derived.md#update", ".devbook/arc42/adr/checks-and-indexes.md"]
+related: [".devbook/arc42/building-blocks/devbook.md#validate", ".devbook/arc42/adr/checks-and-indexes.md"]
 ```
 
 - **Does:** runs `devbook:validate` over every adopted folder, fixes what it reports in the
-  chapters, refreshes the committed indexes where `devbook-derived` keeps them, and lands one pull
-  request.
+  chapters, and lands one pull request.
 - **Reports:** as a row, what `devbook-config:doctor`, where installed, finds that needs a person.
-- **Trigger:** the daily `devbook-validate`.
+- **Trigger:** the `devbook-validate` job of the Sunday devbook review bundle.
 - **Wrapper rule:** the catalog names a `schedule-*` entry point or a read-and-report skill that
   picks its own input, and never a flow.
 
@@ -108,12 +107,12 @@ related: [".devbook/arc42/building-blocks/devbook-code-sync.md#verify-change", "
 - **Does:** runs `devbook:verify-change` over every sync unit, one run per unit, and opens one
   `devbook-drift` issue per unit with a `code-ahead` or `conflict` row that no open pull request,
   agreed change, or earlier issue already covers.
-- **Units:** the routine lists them with `units.mjs --json` and verifies them all, because since
+- **Units:** the run lists them with `units.mjs --json` and verifies them all, because since
   contract 38 no chapter states a direction to filter by.
 - **Rows:** a `code-ahead` row names a capture plan waiting to be asked for. A `spec-ahead` row, a
   change nobody proposed, stays in the report's table.
 - **Never:** writes a chapter or plans a capture on its own. It reports.
-- **Trigger:** the weekly `devbook-verify`, on the same wrapper rule as
+- **Trigger:** the `devbook-verify` job of the Sunday devbook review bundle, on the same wrapper rule as
   `schedule-devbook-validate`.
 - **In a bundle:** run with its `bundle` input set, it opens no `devbook-drift` issue and returns
   its merged drift table as the repository's cell of the bundle report, linking an open issue
@@ -130,12 +129,12 @@ related: [".devbook/arc42/building-blocks/devbook-config.md#update", ".devbook/a
 
 - **Does:** runs `devbook-config:update` with the safe answer at every question it would ask a
   person, so outstanding migrations run and stale copies are refreshed from the plugins installed
-  on the machine the routine runs on. It lands what moved as one draft pull request.
+  on the machine the run is on. It lands what moved as one draft pull request.
   `schedule-devbook-validate` finds the drift; this moves it.
 - **Never:** installs a plugin or runs `delivery-schedule:update`.
 - **Why:** that one writes to the scheduler, and a schedule changes only on a person's own turn,
   so it is listed as that person's step.
-- **Trigger:** the weekly `devbook-update`.
+- **Trigger:** the `devbook-update` job of the Saturday code health bundle.
 
 ### schedule-instruction-review
 
@@ -166,8 +165,7 @@ related: [".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#entr
 - **Resolves:** up to N of the rest one at a time, each on its own branch, each a draft pull
   request whose body says what could not be proved.
 - **Publishes:** one brief, *Needs you* first.
-- **Trigger:** the weekday Issue sweep [bundle](delivery-schedule.md#bundle) at 06:00, or a
-  repository's own weekday `issue-sweep` until that bundle's first run has passed there.
+- **Trigger:** the weekday Issue sweep [bundle](delivery-schedule.md#bundle) at 06:00.
 - **Leaves out:** an issue carrying a `wayfinder:*` label, before triage. It is a map or a decision
   ticket, and it belongs to the person working the map, so the sweep never classifies, comments
   on, closes, or resolves it. The brief counts these issues and names none of them. The triage
@@ -207,8 +205,7 @@ scheduled run has hours and nobody to hand a parked worktree to, so it neither f
 parks. What did not reach a draft pull request is a comment on the issue and a row in the brief.
 In the weekday bundle the sweep is itself a subagent of the bundle's workflow, so whether it may
 call the workflow tool again is what the bundle's first run proves. A sweep that cannot stops
-before any write and fails as its cell, which the bundle report lists first and which keeps the
-repository's own routine; the fallback is in
+before any write and fails as its cell, which the bundle report lists first; the fallback is in
 [the plugin boundaries record](../adr/plugin-boundaries.md).
 
 `resources/draft-pr-contract.md` holds the claim, the branch, the draft pull request and its
@@ -226,8 +223,7 @@ calls the same step. The issue sweep passes `sweep-failed` as its marker.
 - **Never:** approves.
 - **Why:** approving is a decision, and no unattended run takes one.
 - **Trigger:** the weekday Merge review [bundle](delivery-schedule.md#bundle) at 08:00, after the
-  Issue sweep bundle, or a repository's own weekday `merge-review` until that bundle's first run
-  has passed there.
+  Issue sweep bundle.
 - **Conflicts:** reads the window's conflicts (merges re-run from their parents, open pull requests
   against the base and each other, overlapping squash merges) with `git merge-tree`, which never
   touches the working tree. It names each file that keeps conflicting with the change that would
@@ -279,7 +275,7 @@ related: [".devbook/arc42/building-blocks/devbook.md#prose-check", ".devbook/arc
   rejection is an answer.
 - **Why:** a list of findings is work a person still has to turn into edits, while a commit per
   chapter is one they can keep or drop.
-- **Trigger:** the weekly `prose-check`, on the same wrapper rule as
+- **Trigger:** the `prose-check` job of the Sunday devbook review bundle, on the same wrapper rule as
   `schedule-devbook-validate`.
 
 ### schedule-security-review
@@ -302,7 +298,7 @@ related: [".devbook/arc42/building-blocks/devbook.md#tech-update", ".devbook/arc
   pull request.
 - **Never:** merges.
 - **Why:** a rating is a person's decision.
-- **Trigger:** the weekly `tech-update`.
+- **Trigger:** the `tech-update` job of the Sunday devbook review bundle.
 
 ### schedule-weekly-retro
 
@@ -326,6 +322,9 @@ related: [".devbook/arc42/building-blocks/delivery.md#dependencies", ".devbook/a
 - **Edits:** instruction assets, checks, and devbook chapters, each chapter under its folder's own
   rules. The draft pull request is the approval a chapter would otherwise get from `flow-spec`.
 - **Lists for a person:** product code, or a personal model, effort, or habit.
+- **In a bundle:** the weekend retro bundle runs it in its own session, one repository at a
+  time, so the review can still be delegated and each credit gate reads what the earlier
+  retros spent. A run the gate or this week's earlier retro stops is a skipped cell.
 
 ### schedule-weekly-update
 
@@ -443,11 +442,7 @@ reaches the scheduler. This section shows what happens once it fires.
 
 ```mermaid
 flowchart TD
-    fire(["The scheduler fires: a local routine in the repository's checkout"]) --> kind{"Is the result the report in the session?"}
-    kind -->|"no: a pull request, an issue, or a comment"| worktree
-    kind -->|yes| pickup{"Is an earlier run still unarchived?"}
-    pickup -->|yes| skip(["Reply Skipped and stop"])
-    pickup -->|no| worktree["A fresh worktree of the base branch"]
+    fire(["A bundle starts the job for one repository"]) --> worktree["A fresh worktree of the base branch"]
     worktree --> preamble["Prompt: preamble, then the task half"]
     preamble --> entry["The schedule-* entry point picks its own input"]
     entry --> none{"Anything to do?"}
@@ -466,15 +461,10 @@ flowchart TD
 This is the same spine [delivery](delivery.md) draws, cut short at one place. Everything below
 the gate is what changes when nobody is in the session.
 
-- **A run that only reports waits for the owner, not the other way round.** Archiving a run's
-  session is how a person says they read it. While an earlier run of a `result: session`
-  schedule is unarchived, the next one skips, so a report nobody has read is never buried
-  under a newer one. It never archives itself, because the host marks a session archived
-  mid-run as failed. A schedule whose result lands on GitHub has no such check: the pull
-  request, issue, or comment waits there, and the run updates rather than duplicates it. A host
-  with no archived state leaves the check open. A [bundle](delivery-schedule.md#a-bundle-run)
-  has no check either: its changes wait as drafts, and the host archives its session after seven
-  days.
+- **No run waits on the one before it.** Every job runs inside a
+  [bundle](delivery-schedule.md#a-bundle-run), whose result waits on GitHub: a draft the next
+  run updates rather than duplicates, and a report folded into the bundle's one report, whose
+  session the host archives after seven days.
 - **The gate is never passed and never waited at.** The run parks at it with a brief. That is the
   whole reason a schedule may not target a flow, and why the catalog checker enforces it.
 - **Every run ends with a report, even an empty one.** Most weeks the security review finds
