@@ -34,7 +34,7 @@ nothing to do.
 
 The plugin was adopted nowhere but the repository that authored it, and its version there had
 fallen twenty releases behind. Its stamp's writer is gone, so devbook, which runs the ledger,
-removes the entry. The decision is `.devbook/arc42/adr/derived-index-retired.md`.
+removes the entry. The decision is `.devbook/arc42/adr/checks-and-indexes.md`.
 
 ## What breaks
 
