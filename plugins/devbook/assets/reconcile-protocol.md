@@ -37,7 +37,8 @@ procedure it renamed where an engine key binds it, and nothing else there.
 
 Five fields, and only devbook writes all five. Every component writes `pluginVersion`
 and what it put in the repository — a `materialized` map for one that copies files,
-its own selection key for one that does not. The other three belong to a component
+its own selection key for one that does not — bar `schedule`, whose entry is a
+repository's opt-in alone and carries no version, per `.devbook/arc42/adr/install.md`. The other three belong to a component
 whose install rewrites content the repository authored, which is devbook alone:
 
 ```json
