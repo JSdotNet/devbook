@@ -30,8 +30,8 @@ hand; it asks nothing. A bundle file's shape is *The Schedule File* in
    precondition — and runs each cell's assembled prompt under the cap, a repository another
    bundle's job holds waiting at the back. Never rewrite a prompt, or retry a cell: each job's
    procedure is its own skill's.
-3. **Session jobs.** The result's `session` cells — a job whose skill calls `Workflow`, which a
-   subagent of the script is not given — run here, after the script returns, one at a time in
+3. **Session jobs.** The result's `session` cells — a job whose skill calls `Workflow`, or the
+   weekly retro's `Agent` and plan-limits tool, which a subagent of the script lacks — run here, after the script returns, one at a time in
    its order: follow each `prompt` as this turn's instruction, so the job's skill calls
    `Workflow` at the top level, and set its cell from the outcome. A `busy` cell goes last and
    reads `not run` when still busy; at the usage limit the rest read `not run`.

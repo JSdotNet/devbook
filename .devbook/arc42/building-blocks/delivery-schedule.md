@@ -325,7 +325,9 @@ One schedule that runs several catalog jobs across every repository on this mach
 subagent per repository and job. Its skill runs them through the host's workflow tool and never
 starts a session. A job whose own skill calls the workflow tool, the issue sweep, cannot run as
 such a subagent, which is not given that tool; it runs in the bundle's own session instead, one
-repository at a time, once the subagents are done. Each subagent gets the prompt `update` assembles for that repository and job,
+repository at a time, once the subagents are done. The weekly retro runs there too, because it
+delegates its review to a fresh agent and reads the plan's limits, which a subagent cannot count
+on; one repository at a time, each retro's credit gate also reads what the earlier ones spent. Each subagent gets the prompt `update` assembles for that repository and job,
 built by the same rule when the bundle runs, so the bundle carries no procedure of its own.
 One skill, `schedule-bundle`, runs every bundle. Its workflow script names each job's
 precondition and whether the job writes, and one read-only plan agent gathers the facts about
@@ -337,8 +339,9 @@ each checkout that the script decides on.
 | Sunday devbook review | Sunday 04:00 | `devbook-validate`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, then `weekly-update` and `change-report` as the digest |
 | Issue sweep | Monday to Friday 06:00 | `issue-sweep` |
 | Merge review | Monday to Friday 08:00 | `merge-review` |
+| Weekly retro | Saturday and Sunday 12:00 | `weekly-retro` |
 
-Weekly retro and every job not about the repositories stay one routine each. The reasons, and
+Every job not about the repositories stays one routine each. The reasons, and
 what the first weekday run must prove, are in
 [the plugin boundaries record](../adr/plugin-boundaries.md).
 
