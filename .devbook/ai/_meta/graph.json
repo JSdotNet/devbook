@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 38,
+  "schemaVersion": 39,
   "generatedBy": ".devbook/_tools/devbook-meta/build.mjs",
   "scope": ".devbook/ai",
   "sources": [
@@ -256,7 +256,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "flow-skill",
           "level": 2,
-          "line": 251,
+          "line": 253,
           "date": "2026-10-05",
           "related": [
             ".devbook/ai/02-deliver.md#flow-skills",
@@ -297,7 +297,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-issue-sweep",
           "level": 3,
-          "line": 135,
+          "line": 156,
           "related": [
             ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#entry-point",
             ".devbook/arc42/building-blocks/delivery.md#start-session-from-issue",
@@ -313,7 +313,7 @@
           "type": "file",
           "folder": "arc42",
           "path": ".devbook/arc42/adr/plugin-boundaries.md",
-          "date": "2026-11-10",
+          "date": "2026-12-01",
           "c4": [
             "marketplace"
           ],
@@ -344,7 +344,7 @@
           "path": ".devbook/tech/hosts.md",
           "slug": "scheduled-routines",
           "level": 2,
-          "line": 72,
+          "line": 95,
           "kind": "platform",
           "rating": "trial",
           "date": "2026-09-28",
@@ -367,7 +367,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "schedule",
           "level": 2,
-          "line": 298,
+          "line": 300,
           "date": "2026-09-07",
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#flow-skill",
@@ -386,7 +386,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "scenario-tools",
           "level": 3,
-          "line": 791,
+          "line": 893,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#reconciler",
             ".devbook/arc42/building-blocks/devbook.md#devbook-folder",

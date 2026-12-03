@@ -5,7 +5,6 @@
   "sources": [
     ".devbook/arc42",
     ".devbook/tech",
-    ".devbook/design",
     ".devbook/ai"
   ],
   "stats": {

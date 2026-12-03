@@ -1,11 +1,10 @@
 {
-  "schemaVersion": 38,
+  "schemaVersion": 39,
   "generatedBy": ".devbook/_tools/devbook-meta/build.mjs",
   "scope": ".",
   "sources": [
     ".devbook/arc42",
     ".devbook/tech",
-    ".devbook/design",
     ".devbook/ai"
   ],
   "problems": [],
@@ -111,7 +110,7 @@
               "name": "c4-model.md",
               "path": ".devbook/arc42/adr/c4-model.md",
               "title": "C4 Model",
-              "date": "2026-10-20",
+              "date": "2026-11-26",
               "summary": "An arc42 folder's architecture is one Structurizr DSL workspace, .devbook/arc42/workspace.dsl, and it is the only place an architecture element or view is defined. Chapters show its views by an image embed addressed c4:<view key>, records and building blocks name its elements in meta, Mermaid draws…",
               "diagrams": 1
             },
@@ -120,8 +119,8 @@
               "name": "chapter-schema.md",
               "path": ".devbook/arc42/adr/chapter-schema.md",
               "title": "Chapter Schema",
-              "date": "2026-10-29",
-              "summary": "A devbook is five folders of Markdown chapters under one parent — .devbook/arc42, .devbook/domain, .devbook/tech, .devbook/design, .devbook/ai — and nowhere else, each addressable heading carrying a fenced meta block. A branch's devbook states only what is true of that branch's code. Workflow state…"
+              "date": "2026-11-26",
+              "summary": "A devbook is five folders of Markdown chapters under one parent — .devbook/arc42, .devbook/domain, .devbook/tech, .devbook/design, .devbook/ai — and nowhere else, each addressable heading carrying a fenced meta block. The folders rank arc42, design, tech, domain, ai: when two hold the same text…"
             },
             {
               "type": "file",
@@ -194,7 +193,7 @@
               "name": "plugin-boundaries.md",
               "path": ".devbook/arc42/adr/plugin-boundaries.md",
               "title": "Plugin Boundaries",
-              "date": "2026-11-10",
+              "date": "2026-12-01",
               "summary": "Every plugin is self-contained under plugins/<name>/ and either works alone or declares what it needs. There are three ways to couple — a declared dependency on a lower layer, a bridge plugin depending on both sides, a surface capability resolved from the live tool list — and a lower layer never…"
             },
             {
@@ -202,8 +201,8 @@
               "name": "releases.md",
               "path": ".devbook/arc42/adr/releases.md",
               "title": "Releases",
-              "date": "2026-11-12",
-              "summary": "Every plugin carries the same version — 1.37.0 — in both manifests and the marketplace entry, moved together on an explicit ask and never one at a time; the history before 1.0.0 is collapsed, because no consumer installed under it. From that baseline a change to a chapter schema, a stamp shape, a…",
+              "date": "2026-12-02",
+              "summary": "Every plugin carries the same version — 1.38.1 — in both manifests and the marketplace entry, moved together on an explicit ask and never one at a time; the history before 1.0.0 is collapsed, because no consumer installed under it. From that baseline a change to a chapter schema, a stamp shape, a…",
               "diagrams": 1
             },
             {
@@ -372,7 +371,7 @@
               "path": ".devbook/arc42/building-blocks/devbook.md",
               "title": "devbook",
               "summary": "The convention itself. It answers for three things: a chapter can be addressed, the reference pointing at it still resolves, and a repository can adopt the convention, upgrade it, and be told when the two have drifted apart.",
-              "diagrams": 5
+              "diagrams": 6
             }
           ]
         },
@@ -479,6 +478,15 @@
               "number": 10,
               "date": "2026-10-20",
               "summary": "Owner: the maintainer"
+            },
+            {
+              "type": "file",
+              "name": "11-the-viewers-are-hard-coded-dark.md",
+              "path": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+              "title": "11. The Viewers Are Hard-Coded Dark",
+              "number": 11,
+              "date": "2026-11-26",
+              "summary": "Owner: the maintainer"
             }
           ]
         }
@@ -497,7 +505,7 @@
           "path": ".devbook/tech/technology-graph.md",
           "title": "Technology Graph",
           "rating": "adopted",
-          "summary": "This is everything this repository builds with. It has no runtime and no dependency manifest: the assets are Markdown and JSON, and the platforms below read them. Each technology has one chapter in its layer file; this file is the map.",
+          "summary": "This is everything this repository builds with. Its assets are Markdown and JSON, and the platforms below read them; its one dependency manifest is the project file of devbook's code-model console. Each technology has one chapter in its layer file; this file is the map.",
           "diagrams": 1,
           "root": true
         },
@@ -515,7 +523,7 @@
           "path": ".devbook/tech/hosts.md",
           "title": "Hosts",
           "rating": "adopted",
-          "summary": "These are the platforms that read an asset, the one that runs it, and the one library a host supplies at load time. No manifest declares any of them; the checked-in files are authored for each."
+          "summary": "These are the platforms that read an asset, the one that runs it, and the two libraries a host supplies at load time. No manifest declares any of them; the checked-in files are authored for each."
         },
         {
           "type": "file",
@@ -523,24 +531,7 @@
           "path": ".devbook/tech/tooling.md",
           "title": "Tooling",
           "rating": "adopted",
-          "summary": "A plugin's executable parts run on these two runtimes. A consuming repository already has both, and nothing here installs either."
-        }
-      ]
-    },
-    {
-      "type": "area",
-      "name": ".devbook/design",
-      "path": ".devbook/design",
-      "kind": "design",
-      "title": "Design",
-      "children": [
-        {
-          "type": "file",
-          "name": "README.md",
-          "path": ".devbook/design/README.md",
-          "title": "Design",
-          "summary": "This is design guidance for the surfaces this repository's plugins render. Both chapters below have an implementation. The dashboard stays draft because the intent was written first, so the shipped surface would be reviewed against something other than itself. That review has not happened yet.",
-          "root": true
+          "summary": "A plugin's executable parts run on Node and PowerShell. A consuming repository already has both, and nothing here installs either. devbook's code-model console alone runs on the .NET SDK, which only a .NET repository needs. The Aspire CLI is the one tool a shipped procedure drives in a consuming…"
         }
       ]
     },

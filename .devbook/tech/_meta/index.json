@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 38,
+  "schemaVersion": 39,
   "generatedBy": ".devbook/_tools/devbook-meta/build.mjs",
   "scope": ".devbook/tech",
   "sources": [
@@ -13,7 +13,7 @@
       "path": ".devbook/tech/technology-graph.md",
       "title": "Technology Graph",
       "rating": "adopted",
-      "summary": "This is everything this repository builds with. It has no runtime and no dependency manifest: the assets are Markdown and JSON, and the platforms below read them. Each technology has one chapter in its layer file; this file is the map.",
+      "summary": "This is everything this repository builds with. Its assets are Markdown and JSON, and the platforms below read them; its one dependency manifest is the project file of devbook's code-model console. Each technology has one chapter in its layer file; this file is the map.",
       "diagrams": 1,
       "root": true
     },
@@ -31,7 +31,7 @@
       "path": ".devbook/tech/hosts.md",
       "title": "Hosts",
       "rating": "adopted",
-      "summary": "These are the platforms that read an asset, the one that runs it, and the one library a host supplies at load time. No manifest declares any of them; the checked-in files are authored for each."
+      "summary": "These are the platforms that read an asset, the one that runs it, and the two libraries a host supplies at load time. No manifest declares any of them; the checked-in files are authored for each."
     },
     {
       "type": "file",
@@ -39,7 +39,7 @@
       "path": ".devbook/tech/tooling.md",
       "title": "Tooling",
       "rating": "adopted",
-      "summary": "A plugin's executable parts run on these two runtimes. A consuming repository already has both, and nothing here installs either."
+      "summary": "A plugin's executable parts run on Node and PowerShell. A consuming repository already has both, and nothing here installs either. devbook's code-model console alone runs on the .NET SDK, which only a .NET repository needs. The Aspire CLI is the one tool a shipped procedure drives in a consuming…"
     }
   ]
 }

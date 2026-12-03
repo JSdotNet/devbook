@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 38,
+  "schemaVersion": 39,
   "generatedBy": ".devbook/_tools/devbook-meta/build.mjs",
   "scope": ".devbook/arc42",
   "sources": [
@@ -101,7 +101,7 @@
           "name": "c4-model.md",
           "path": ".devbook/arc42/adr/c4-model.md",
           "title": "C4 Model",
-          "date": "2026-10-20",
+          "date": "2026-11-26",
           "summary": "An arc42 folder's architecture is one Structurizr DSL workspace, .devbook/arc42/workspace.dsl, and it is the only place an architecture element or view is defined. Chapters show its views by an image embed addressed c4:<view key>, records and building blocks name its elements in meta, Mermaid draws…",
           "diagrams": 1
         },
@@ -110,8 +110,8 @@
           "name": "chapter-schema.md",
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "title": "Chapter Schema",
-          "date": "2026-10-29",
-          "summary": "A devbook is five folders of Markdown chapters under one parent — .devbook/arc42, .devbook/domain, .devbook/tech, .devbook/design, .devbook/ai — and nowhere else, each addressable heading carrying a fenced meta block. A branch's devbook states only what is true of that branch's code. Workflow state…"
+          "date": "2026-11-26",
+          "summary": "A devbook is five folders of Markdown chapters under one parent — .devbook/arc42, .devbook/domain, .devbook/tech, .devbook/design, .devbook/ai — and nowhere else, each addressable heading carrying a fenced meta block. The folders rank arc42, design, tech, domain, ai: when two hold the same text…"
         },
         {
           "type": "file",
@@ -184,7 +184,7 @@
           "name": "plugin-boundaries.md",
           "path": ".devbook/arc42/adr/plugin-boundaries.md",
           "title": "Plugin Boundaries",
-          "date": "2026-11-10",
+          "date": "2026-12-01",
           "summary": "Every plugin is self-contained under plugins/<name>/ and either works alone or declares what it needs. There are three ways to couple — a declared dependency on a lower layer, a bridge plugin depending on both sides, a surface capability resolved from the live tool list — and a lower layer never…"
         },
         {
@@ -192,8 +192,8 @@
           "name": "releases.md",
           "path": ".devbook/arc42/adr/releases.md",
           "title": "Releases",
-          "date": "2026-11-12",
-          "summary": "Every plugin carries the same version — 1.37.0 — in both manifests and the marketplace entry, moved together on an explicit ask and never one at a time; the history before 1.0.0 is collapsed, because no consumer installed under it. From that baseline a change to a chapter schema, a stamp shape, a…",
+          "date": "2026-12-02",
+          "summary": "Every plugin carries the same version — 1.38.1 — in both manifests and the marketplace entry, moved together on an explicit ask and never one at a time; the history before 1.0.0 is collapsed, because no consumer installed under it. From that baseline a change to a chapter schema, a stamp shape, a…",
           "diagrams": 1
         },
         {
@@ -362,7 +362,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "title": "devbook",
           "summary": "The convention itself. It answers for three things: a chapter can be addressed, the reference pointing at it still resolves, and a repository can adopt the convention, upgrade it, and be told when the two have drifted apart.",
-          "diagrams": 5
+          "diagrams": 6
         }
       ]
     },
@@ -468,6 +468,15 @@
           "title": "10. The C4 Rules Run Ahead of This Devbook",
           "number": 10,
           "date": "2026-10-20",
+          "summary": "Owner: the maintainer"
+        },
+        {
+          "type": "file",
+          "name": "11-the-viewers-are-hard-coded-dark.md",
+          "path": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "title": "11. The Viewers Are Hard-Coded Dark",
+          "number": 11,
+          "date": "2026-11-26",
           "summary": "Owner: the maintainer"
         }
       ]

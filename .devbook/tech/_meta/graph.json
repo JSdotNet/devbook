@@ -1,37 +1,39 @@
 {
-  "schemaVersion": 38,
+  "schemaVersion": 39,
   "generatedBy": ".devbook/_tools/devbook-meta/build.mjs",
   "scope": ".devbook/tech",
   "sources": [
     ".devbook/tech"
   ],
   "stats": {
-    "nodes": 22,
-    "edges": 26,
+    "nodes": 31,
+    "edges": 39,
     "nodesByFolder": {
-      "tech": 14,
-      "arc42": 8
+      "tech": 18,
+      "arc42": 13
     },
     "nodesByType": {
-      "file": 7,
-      "chapter": 15
+      "file": 10,
+      "chapter": 21
     },
     "nodesByKind": {
-      "none": 12,
+      "none": 17,
       "platform": 4,
-      "library": 1,
+      "library": 2,
       "format": 1,
       "protocol": 2,
-      "runtime": 2
+      "runtime": 3,
+      "package": 1,
+      "tool": 1
     },
     "nodesByRating": {
       "adopted": 10,
-      "trial": 4
+      "trial": 8
     },
     "edgesByType": {
-      "contains": 10,
-      "related": 11,
-      "depends-on": 5
+      "contains": 14,
+      "related": 18,
+      "depends-on": 7
     }
   },
   "problems": [],
@@ -86,6 +88,29 @@
       },
       {
         "data": {
+          "id": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "label": "Claude Code Function-Hook API",
+          "type": "chapter",
+          "folder": "tech",
+          "path": ".devbook/tech/hosts.md",
+          "slug": "claude-code-function-hook-api",
+          "level": 2,
+          "line": 39,
+          "kind": "library",
+          "rating": "trial",
+          "date": "2026-11-29",
+          "depends-on": [
+            ".devbook/tech/hosts.md#claude-code-plugin-api"
+          ],
+          "related": [
+            ".devbook/arc42/05-building-block-view.md#plugin-folder",
+            ".devbook/arc42/building-blocks/delivery-run-view.md",
+            ".devbook/arc42/building-blocks/devbook-config-view.md"
+          ]
+        }
+      },
+      {
+        "data": {
           "id": ".devbook/tech/hosts.md#copilot-plugin-api",
           "label": "Copilot Plugin API",
           "type": "chapter",
@@ -93,7 +118,7 @@
           "path": ".devbook/tech/hosts.md",
           "slug": "copilot-plugin-api",
           "level": 2,
-          "line": 39,
+          "line": 62,
           "kind": "platform",
           "rating": "adopted",
           "related": [
@@ -110,7 +135,7 @@
           "path": ".devbook/tech/hosts.md",
           "slug": "copilot-extension-sdk",
           "level": 2,
-          "line": 51,
+          "line": 74,
           "kind": "library",
           "rating": "trial",
           "date": "2026-09-04",
@@ -131,7 +156,7 @@
           "path": ".devbook/tech/hosts.md",
           "slug": "scheduled-routines",
           "level": 2,
-          "line": 72,
+          "line": 95,
           "kind": "platform",
           "rating": "trial",
           "date": "2026-09-28",
@@ -235,7 +260,7 @@
           "path": ".devbook/tech/tooling.md",
           "slug": "node",
           "level": 2,
-          "line": 10,
+          "line": 12,
           "kind": "runtime",
           "rating": "adopted",
           "date": "2026-09-04",
@@ -253,7 +278,7 @@
           "path": ".devbook/tech/tooling.md",
           "slug": "powershell",
           "level": 2,
-          "line": 76,
+          "line": 82,
           "kind": "runtime",
           "rating": "adopted",
           "date": "2026-09-04",
@@ -263,6 +288,71 @@
           "related": [
             ".devbook/arc42/adr/hosts.md",
             ".devbook/arc42/05-building-block-view.md#plugin-folder"
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/tech/tooling.md#net-sdk",
+          "label": ".NET SDK",
+          "type": "chapter",
+          "folder": "tech",
+          "path": ".devbook/tech/tooling.md",
+          "slug": "net-sdk",
+          "level": 2,
+          "line": 118,
+          "kind": "runtime",
+          "rating": "trial",
+          "version": "10.0",
+          "date": "2026-11-26",
+          "related": [
+            ".devbook/arc42/building-blocks/devbook.md#code-model",
+            ".devbook/arc42/adr/c4-model.md"
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/tech/tooling.md#roslyn",
+          "label": "Roslyn",
+          "type": "chapter",
+          "folder": "tech",
+          "path": ".devbook/tech/tooling.md",
+          "slug": "roslyn",
+          "level": 2,
+          "line": 136,
+          "kind": "package",
+          "rating": "trial",
+          "version": "5.0.0",
+          "alternatives": [
+            "a syntax-only parse of the .cs files",
+            "Microsoft.CodeAnalysis.Workspaces.MSBuild 4.14.0"
+          ],
+          "date": "2026-11-26",
+          "depends-on": [
+            ".devbook/tech/tooling.md#net-sdk"
+          ],
+          "related": [
+            ".devbook/arc42/building-blocks/devbook.md#code-model"
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/tech/tooling.md#aspire-cli",
+          "label": "Aspire CLI",
+          "type": "chapter",
+          "folder": "tech",
+          "path": ".devbook/tech/tooling.md",
+          "slug": "aspire-cli",
+          "level": 2,
+          "line": 153,
+          "kind": "tool",
+          "rating": "trial",
+          "version": "17.0",
+          "date": "2026-11-24",
+          "related": [
+            ".devbook/arc42/building-blocks/devbook-procedures.md#procedure"
           ]
         }
       },
@@ -310,6 +400,71 @@
       },
       {
         "data": {
+          "id": ".devbook/arc42/05-building-block-view.md#plugin-folder",
+          "label": "Plugin Folder",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/05-building-block-view.md",
+          "slug": "plugin-folder",
+          "level": 2,
+          "line": 78,
+          "related": [
+            ".devbook/arc42/08-crosscutting-concepts.md#plugin",
+            ".devbook/arc42/08-crosscutting-concepts.md#plugin-rule",
+            ".devbook/arc42/adr/plugin-boundaries.md",
+            ".devbook/arc42/adr/install.md"
+          ],
+          "outOfScope": true
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/building-blocks/delivery-run-view.md",
+          "label": "delivery-run-view",
+          "type": "file",
+          "folder": "arc42",
+          "path": ".devbook/arc42/building-blocks/delivery-run-view.md",
+          "code": [
+            "plugins/delivery-run-view"
+          ],
+          "c4": [
+            "marketplace.delivery-run-view"
+          ],
+          "related": [
+            ".devbook/arc42/building-blocks/README.md",
+            ".devbook/arc42/05-building-block-view.md#plugin-folder",
+            ".devbook/arc42/adr/surfaces.md",
+            ".devbook/arc42/building-blocks/delivery-surface-dashboard.md",
+            ".devbook/arc42/building-blocks/delivery-surface-backlog.md"
+          ],
+          "outOfScope": true
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/building-blocks/devbook-config-view.md",
+          "label": "devbook-config-view",
+          "type": "file",
+          "folder": "arc42",
+          "path": ".devbook/arc42/building-blocks/devbook-config-view.md",
+          "code": [
+            "plugins/devbook-config-view"
+          ],
+          "c4": [
+            "marketplace.devbook-config-view"
+          ],
+          "related": [
+            ".devbook/arc42/building-blocks/README.md",
+            ".devbook/arc42/05-building-block-view.md#plugin-folder",
+            ".devbook/arc42/building-blocks/devbook-config.md",
+            ".devbook/arc42/building-blocks/delivery-run-view.md",
+            ".devbook/arc42/adr/plugin-boundaries.md"
+          ],
+          "outOfScope": true
+        }
+      },
+      {
+        "data": {
           "id": ".devbook/arc42/adr/hosts.md",
           "label": "Hosts",
           "type": "file",
@@ -336,31 +491,12 @@
       },
       {
         "data": {
-          "id": ".devbook/arc42/05-building-block-view.md#plugin-folder",
-          "label": "Plugin Folder",
-          "type": "chapter",
-          "folder": "arc42",
-          "path": ".devbook/arc42/05-building-block-view.md",
-          "slug": "plugin-folder",
-          "level": 2,
-          "line": 78,
-          "related": [
-            ".devbook/arc42/08-crosscutting-concepts.md#plugin",
-            ".devbook/arc42/08-crosscutting-concepts.md#plugin-rule",
-            ".devbook/arc42/adr/plugin-boundaries.md",
-            ".devbook/arc42/adr/install.md"
-          ],
-          "outOfScope": true
-        }
-      },
-      {
-        "data": {
           "id": ".devbook/arc42/adr/plugin-boundaries.md",
           "label": "Plugin Boundaries",
           "type": "file",
           "folder": "arc42",
           "path": ".devbook/arc42/adr/plugin-boundaries.md",
-          "date": "2026-11-10",
+          "date": "2026-12-01",
           "c4": [
             "marketplace"
           ],
@@ -410,7 +546,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "mcp-server",
           "level": 2,
-          "line": 535,
+          "line": 537,
           "related": [
             ".devbook/tech/shared.md#model-context-protocol",
             ".devbook/arc42/08-crosscutting-concepts.md#phase",
@@ -436,6 +572,68 @@
           ],
           "outOfScope": true
         }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "label": "Code Model",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/building-blocks/devbook.md",
+          "slug": "code-model",
+          "level": 3,
+          "line": 851,
+          "related": [
+            ".devbook/arc42/building-blocks/devbook.md#c4-update",
+            ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+            ".devbook/arc42/building-blocks/devbook.md#c4-model",
+            ".devbook/arc42/adr/c4-model.md"
+          ],
+          "outOfScope": true
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/adr/c4-model.md",
+          "label": "C4 Model",
+          "type": "file",
+          "folder": "arc42",
+          "path": ".devbook/arc42/adr/c4-model.md",
+          "date": "2026-11-26",
+          "c4": [
+            "marketplace.devbook.c4-model",
+            "marketplace.devbook-derived.view-renderer"
+          ],
+          "c4-touches": [
+            "marketplace.devbook.reference-graph"
+          ],
+          "related": [
+            ".devbook/arc42/09-architecture-decisions.md",
+            ".devbook/arc42/building-blocks/devbook.md#c4-model",
+            ".devbook/arc42/building-blocks/devbook-derived.md#view-renderer",
+            ".devbook/arc42/adr/chapter-schema.md",
+            ".devbook/arc42/adr/checks-and-indexes.md"
+          ],
+          "outOfScope": true
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/building-blocks/devbook-procedures.md#procedure",
+          "label": "Procedure",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/building-blocks/devbook-procedures.md",
+          "slug": "procedure",
+          "level": 3,
+          "line": 49,
+          "related": [
+            ".devbook/arc42/building-blocks/devbook-procedures.md#goal",
+            ".devbook/arc42/building-blocks/devbook.md#init",
+            ".devbook/arc42/08-crosscutting-concepts.md#plugin-rule"
+          ],
+          "outOfScope": true
+        }
       }
     ],
     "edges": [
@@ -452,6 +650,14 @@
           "id": "contains:.devbook/tech/hosts.md->.devbook/tech/hosts.md#claude-code-cli",
           "source": ".devbook/tech/hosts.md",
           "target": ".devbook/tech/hosts.md#claude-code-cli",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/tech/hosts.md->.devbook/tech/hosts.md#claude-code-function-hook-api",
+          "source": ".devbook/tech/hosts.md",
+          "target": ".devbook/tech/hosts.md#claude-code-function-hook-api",
           "type": "contains"
         }
       },
@@ -521,6 +727,30 @@
       },
       {
         "data": {
+          "id": "contains:.devbook/tech/tooling.md->.devbook/tech/tooling.md#net-sdk",
+          "source": ".devbook/tech/tooling.md",
+          "target": ".devbook/tech/tooling.md#net-sdk",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/tech/tooling.md->.devbook/tech/tooling.md#roslyn",
+          "source": ".devbook/tech/tooling.md",
+          "target": ".devbook/tech/tooling.md#roslyn",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/tech/tooling.md->.devbook/tech/tooling.md#aspire-cli",
+          "source": ".devbook/tech/tooling.md",
+          "target": ".devbook/tech/tooling.md#aspire-cli",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
           "id": "related:.devbook/tech/hosts.md#claude-code-plugin-api->.devbook/arc42/05-building-block-view.md#marketplace-root",
           "source": ".devbook/tech/hosts.md#claude-code-plugin-api",
           "target": ".devbook/arc42/05-building-block-view.md#marketplace-root",
@@ -540,6 +770,38 @@
           "id": "related:.devbook/tech/hosts.md#claude-code-cli->.devbook/arc42/tdr/2-fleet-names-the-cli-directly.md",
           "source": ".devbook/tech/hosts.md#claude-code-cli",
           "target": ".devbook/arc42/tdr/2-fleet-names-the-cli-directly.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "depends-on:.devbook/tech/hosts.md#claude-code-function-hook-api->.devbook/tech/hosts.md#claude-code-plugin-api",
+          "source": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "target": ".devbook/tech/hosts.md#claude-code-plugin-api",
+          "type": "depends-on"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/hosts.md#claude-code-function-hook-api->.devbook/arc42/05-building-block-view.md#plugin-folder",
+          "source": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "target": ".devbook/arc42/05-building-block-view.md#plugin-folder",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/hosts.md#claude-code-function-hook-api->.devbook/arc42/building-blocks/delivery-run-view.md",
+          "source": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "target": ".devbook/arc42/building-blocks/delivery-run-view.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/hosts.md#claude-code-function-hook-api->.devbook/arc42/building-blocks/devbook-config-view.md",
+          "source": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "target": ".devbook/arc42/building-blocks/devbook-config-view.md",
           "type": "related"
         }
       },
@@ -644,6 +906,46 @@
           "id": "related:.devbook/tech/tooling.md#powershell->.devbook/arc42/05-building-block-view.md#plugin-folder",
           "source": ".devbook/tech/tooling.md#powershell",
           "target": ".devbook/arc42/05-building-block-view.md#plugin-folder",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/tooling.md#net-sdk->.devbook/arc42/building-blocks/devbook.md#code-model",
+          "source": ".devbook/tech/tooling.md#net-sdk",
+          "target": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/tooling.md#net-sdk->.devbook/arc42/adr/c4-model.md",
+          "source": ".devbook/tech/tooling.md#net-sdk",
+          "target": ".devbook/arc42/adr/c4-model.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "depends-on:.devbook/tech/tooling.md#roslyn->.devbook/tech/tooling.md#net-sdk",
+          "source": ".devbook/tech/tooling.md#roslyn",
+          "target": ".devbook/tech/tooling.md#net-sdk",
+          "type": "depends-on"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/tooling.md#roslyn->.devbook/arc42/building-blocks/devbook.md#code-model",
+          "source": ".devbook/tech/tooling.md#roslyn",
+          "target": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/tooling.md#aspire-cli->.devbook/arc42/building-blocks/devbook-procedures.md#procedure",
+          "source": ".devbook/tech/tooling.md#aspire-cli",
+          "target": ".devbook/arc42/building-blocks/devbook-procedures.md#procedure",
           "type": "related"
         }
       }

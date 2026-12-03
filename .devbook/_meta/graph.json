@@ -1,35 +1,35 @@
 {
-  "schemaVersion": 38,
+  "schemaVersion": 39,
   "generatedBy": ".devbook/_tools/devbook-meta/build.mjs",
   "scope": ".",
   "sources": [
     ".devbook/arc42",
     ".devbook/tech",
-    ".devbook/design",
     ".devbook/ai"
   ],
   "stats": {
-    "nodes": 671,
-    "edges": 1675,
+    "nodes": 685,
+    "edges": 1723,
     "nodesByFolder": {
-      "arc42": 644,
-      "tech": 14,
-      "design": 3,
+      "arc42": 657,
+      "tech": 18,
       "ai": 10
     },
     "nodesByType": {
       "file": 62,
-      "chapter": 499,
-      "element": 86,
+      "chapter": 511,
+      "element": 88,
       "view": 24
     },
     "nodesByKind": {
-      "none": 541,
+      "none": 549,
       "platform": 4,
-      "library": 1,
+      "library": 2,
       "format": 1,
       "protocol": 2,
-      "runtime": 2,
+      "runtime": 3,
+      "package": 1,
+      "tool": 1,
       "stage": 3,
       "practice": 3,
       "skill": 3,
@@ -37,22 +37,22 @@
       "person": 1,
       "softwareSystem": 7,
       "container": 15,
-      "component": 83,
+      "component": 85,
       "systemContext": 1,
       "dynamic": 3
     },
     "nodesByRating": {
       "adopted": 13,
-      "trial": 7,
+      "trial": 11,
       "candidate": 4
     },
     "edgesByType": {
-      "contains": 577,
-      "related": 853,
-      "depends-on": 9,
-      "relationship": 124,
+      "contains": 591,
+      "related": 879,
+      "depends-on": 11,
+      "relationship": 128,
       "embeds": 24,
-      "c4": 68,
+      "c4": 70,
       "c4-touches": 20
     }
   },
@@ -342,7 +342,7 @@
           "path": ".devbook/arc42/05-building-block-view.md",
           "slug": "asset-kinds",
           "level": 2,
-          "line": 538,
+          "line": 539,
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#agent"
           ]
@@ -590,7 +590,7 @@
           "slug": "devbook-folder",
           "level": 2,
           "line": 206,
-          "date": "2026-10-08",
+          "date": "2026-11-26",
           "related": [
             ".devbook/arc42/adr/chapter-schema.md"
           ]
@@ -605,7 +605,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "flow-skill",
           "level": 2,
-          "line": 251,
+          "line": 253,
           "date": "2026-10-05",
           "related": [
             ".devbook/ai/02-deliver.md#flow-skills",
@@ -624,7 +624,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "schedule",
           "level": 2,
-          "line": 298,
+          "line": 300,
           "date": "2026-09-07",
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#flow-skill",
@@ -642,7 +642,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "phase",
           "level": 2,
-          "line": 332,
+          "line": 334,
           "date": "2026-10-05",
           "related": [
             ".devbook/arc42/adr/flow-engine.md",
@@ -662,7 +662,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "gate",
           "level": 2,
-          "line": 371,
+          "line": 373,
           "date": "2026-10-05",
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#phase"
@@ -678,7 +678,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "surface",
           "level": 2,
-          "line": 388,
+          "line": 390,
           "date": "2026-09-03",
           "related": [
             ".devbook/arc42/05-building-block-view.md#surface-plugins",
@@ -698,7 +698,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "host-slot",
           "level": 2,
-          "line": 433,
+          "line": 435,
           "date": "2026-09-23",
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#host",
@@ -715,7 +715,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "role",
           "level": 2,
-          "line": 453,
+          "line": 455,
           "date": "2026-10-05",
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#agent",
@@ -735,7 +735,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "tracker",
           "level": 2,
-          "line": 478,
+          "line": 480,
           "date": "2026-09-03"
         }
       },
@@ -748,7 +748,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "stamp",
           "level": 2,
-          "line": 490,
+          "line": 492,
           "date": "2026-09-03",
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#migration",
@@ -767,7 +767,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "migration",
           "level": 2,
-          "line": 517,
+          "line": 519,
           "date": "2026-09-03",
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#stamp"
@@ -783,7 +783,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "mcp-server",
           "level": 2,
-          "line": 535,
+          "line": 537,
           "related": [
             ".devbook/tech/shared.md#model-context-protocol",
             ".devbook/arc42/08-crosscutting-concepts.md#phase",
@@ -800,7 +800,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "layer",
           "level": 2,
-          "line": 551,
+          "line": 553,
           "date": "2026-09-03",
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#plugin",
@@ -818,7 +818,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "extension-namespace",
           "level": 2,
-          "line": 574,
+          "line": 576,
           "date": "2026-09-03",
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#layer",
@@ -835,7 +835,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "published-languages",
           "level": 2,
-          "line": 597,
+          "line": 599,
           "related": [
             ".devbook/arc42/building-blocks/README.md"
           ]
@@ -850,7 +850,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "strategic-rules",
           "level": 2,
-          "line": 622,
+          "line": 624,
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#layer",
             ".devbook/arc42/08-crosscutting-concepts.md#schedule"
@@ -866,7 +866,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "relationships-between-blocks",
           "level": 2,
-          "line": 644,
+          "line": 646,
           "related": [
             ".devbook/arc42/05-building-block-view.md#level-1-the-plugin-landscape",
             ".devbook/arc42/building-blocks/README.md",
@@ -883,7 +883,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "dependencies",
           "level": 2,
-          "line": 679,
+          "line": 681,
           "related": [
             ".devbook/tech/hosts.md#claude-code-plugin-api",
             ".devbook/tech/hosts.md#copilot-plugin-api",
@@ -900,7 +900,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "outbound",
           "level": 3,
-          "line": 688
+          "line": 690
         }
       },
       {
@@ -912,7 +912,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "inbound",
           "level": 3,
-          "line": 704
+          "line": 706
         }
       },
       {
@@ -924,7 +924,7 @@
           "path": ".devbook/arc42/08-crosscutting-concepts.md",
           "slug": "authoring-and-packaging",
           "level": 2,
-          "line": 715,
+          "line": 717,
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#agent",
             ".devbook/arc42/08-crosscutting-concepts.md#skill",
@@ -988,7 +988,7 @@
           "path": ".devbook/arc42/11-risks-and-technical-debt.md",
           "slug": "risks",
           "level": 2,
-          "line": 37
+          "line": 38
         }
       },
       {
@@ -1000,7 +1000,7 @@
           "path": ".devbook/arc42/11-risks-and-technical-debt.md",
           "slug": "known-gaps-in-this-chapter-set",
           "level": 2,
-          "line": 50,
+          "line": 51,
           "related": [
             ".devbook/arc42/adr/README.md"
           ]
@@ -1741,7 +1741,7 @@
           "type": "file",
           "folder": "arc42",
           "path": ".devbook/arc42/adr/c4-model.md",
-          "date": "2026-10-20",
+          "date": "2026-11-26",
           "c4": [
             "marketplace.devbook.c4-model",
             "marketplace.devbook-derived.view-renderer"
@@ -1767,7 +1767,7 @@
           "path": ".devbook/arc42/adr/c4-model.md",
           "slug": "why",
           "level": 2,
-          "line": 46
+          "line": 58
         }
       },
       {
@@ -1779,7 +1779,7 @@
           "path": ".devbook/arc42/adr/c4-model.md",
           "slug": "rejected",
           "level": 2,
-          "line": 89
+          "line": 110
         }
       },
       {
@@ -1791,7 +1791,7 @@
           "path": ".devbook/arc42/adr/c4-model.md",
           "slug": "history",
           "level": 2,
-          "line": 105
+          "line": 132
         }
       },
       {
@@ -1801,7 +1801,7 @@
           "type": "file",
           "folder": "arc42",
           "path": ".devbook/arc42/adr/chapter-schema.md",
-          "date": "2026-10-29",
+          "date": "2026-11-26",
           "c4": [
             "marketplace.devbook.chapter",
             "marketplace.devbook.meta-block",
@@ -1822,6 +1822,24 @@
       },
       {
         "data": {
+          "id": ".devbook/arc42/adr/chapter-schema.md#folder-priority",
+          "label": "Folder Priority",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/adr/chapter-schema.md",
+          "slug": "folder-priority",
+          "level": 2,
+          "line": 46,
+          "related": [
+            ".devbook/arc42/08-crosscutting-concepts.md#devbook-folder",
+            ".devbook/arc42/building-blocks/devbook.md#devbook-folder",
+            ".devbook/arc42/adr/c4-model.md",
+            ".devbook/arc42/12-glossary.md"
+          ]
+        }
+      },
+      {
+        "data": {
           "id": ".devbook/arc42/adr/chapter-schema.md#branch-true-devbook",
           "label": "Branch-true devbook",
           "type": "chapter",
@@ -1829,7 +1847,7 @@
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "slug": "branch-true-devbook",
           "level": 2,
-          "line": 44,
+          "line": 88,
           "related": [
             ".devbook/arc42/adr/annotations.md",
             ".devbook/arc42/adr/surfaces.md",
@@ -1848,7 +1866,7 @@
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "slug": "what-leaves-the-meta-block",
           "level": 3,
-          "line": 74
+          "line": 118
         }
       },
       {
@@ -1860,7 +1878,7 @@
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "slug": "changes-in-this-repository",
           "level": 3,
-          "line": 102
+          "line": 146
         }
       },
       {
@@ -1872,7 +1890,7 @@
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "slug": "schedules-and-sync",
           "level": 3,
-          "line": 136
+          "line": 180
         }
       },
       {
@@ -1884,7 +1902,7 @@
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "slug": "changes-in-spec-manager",
           "level": 3,
-          "line": 161
+          "line": 205
         }
       },
       {
@@ -1896,7 +1914,7 @@
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "slug": "changes-in-backlog",
           "level": 3,
-          "line": 190
+          "line": 234
         }
       },
       {
@@ -1908,7 +1926,7 @@
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "slug": "why",
           "level": 2,
-          "line": 219
+          "line": 263
         }
       },
       {
@@ -1920,7 +1938,7 @@
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "slug": "rejected",
           "level": 2,
-          "line": 597
+          "line": 651
         }
       },
       {
@@ -1932,7 +1950,7 @@
           "path": ".devbook/arc42/adr/chapter-schema.md",
           "slug": "history",
           "level": 2,
-          "line": 661
+          "line": 719
         }
       },
       {
@@ -2513,7 +2531,7 @@
           "type": "file",
           "folder": "arc42",
           "path": ".devbook/arc42/adr/plugin-boundaries.md",
-          "date": "2026-11-10",
+          "date": "2026-12-01",
           "c4": [
             "marketplace"
           ],
@@ -2555,7 +2573,7 @@
           "path": ".devbook/arc42/adr/plugin-boundaries.md",
           "slug": "rejected",
           "level": 2,
-          "line": 272
+          "line": 334
         }
       },
       {
@@ -2567,7 +2585,7 @@
           "path": ".devbook/arc42/adr/plugin-boundaries.md",
           "slug": "history",
           "level": 2,
-          "line": 329
+          "line": 402
         }
       },
       {
@@ -2577,7 +2595,7 @@
           "type": "file",
           "folder": "arc42",
           "path": ".devbook/arc42/adr/releases.md",
-          "date": "2026-11-12",
+          "date": "2026-12-02",
           "c4": [
             "marketplace"
           ],
@@ -3387,6 +3405,7 @@
           "folder": "arc42",
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "code": [
+            "plugins/delivery-schedule/skills/schedule-c4-update",
             "plugins/delivery-schedule/skills/schedule-devbook-update",
             "plugins/delivery-schedule/skills/schedule-devbook-validate",
             "plugins/delivery-schedule/skills/schedule-devbook-verify",
@@ -3436,10 +3455,27 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "in-a-bundle",
           "level": 3,
-          "line": 44,
+          "line": 45,
           "related": [
             ".devbook/arc42/building-blocks/delivery-schedule.md#bundle",
             ".devbook/arc42/adr/plugin-boundaries.md"
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-c4-update",
+          "label": "schedule-c4-update",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
+          "slug": "schedule-c4-update",
+          "level": 3,
+          "line": 70,
+          "related": [
+            ".devbook/arc42/building-blocks/devbook.md#c4-update",
+            ".devbook/arc42/building-blocks/devbook-derived.md#refresh-paths",
+            ".devbook/arc42/adr/c4-model.md"
           ]
         }
       },
@@ -3452,7 +3488,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-devbook-validate",
           "level": 3,
-          "line": 67,
+          "line": 88,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#validate",
             ".devbook/arc42/building-blocks/devbook-derived.md#update",
@@ -3469,7 +3505,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-devbook-verify",
           "level": 3,
-          "line": 81,
+          "line": 102,
           "related": [
             ".devbook/arc42/building-blocks/devbook-code-sync.md#verify-change",
             ".devbook/arc42/12-glossary.md#drift-verdict",
@@ -3486,7 +3522,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-devbook-update",
           "level": 3,
-          "line": 104,
+          "line": 125,
           "related": [
             ".devbook/arc42/building-blocks/devbook-config.md#update",
             ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-devbook-validate",
@@ -3503,7 +3539,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-instruction-review",
           "level": 3,
-          "line": 119,
+          "line": 140,
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#skill",
             ".devbook/arc42/08-crosscutting-concepts.md#plugin-rule"
@@ -3519,7 +3555,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-issue-sweep",
           "level": 3,
-          "line": 135,
+          "line": 156,
           "related": [
             ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#entry-point",
             ".devbook/arc42/building-blocks/delivery.md#start-session-from-issue",
@@ -3536,7 +3572,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "classify-once-judge-every-sweep",
           "level": 4,
-          "line": 154
+          "line": 176
         }
       },
       {
@@ -3548,7 +3584,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "close-on-evidence-draft-everything-else",
           "level": 4,
-          "line": 165,
+          "line": 187,
           "related": [
             ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#entry-point"
           ]
@@ -3563,7 +3599,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "one-session-one-issue-at-a-time",
           "level": 4,
-          "line": 177
+          "line": 199
         }
       },
       {
@@ -3575,7 +3611,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-merge-review",
           "level": 3,
-          "line": 192
+          "line": 219
         }
       },
       {
@@ -3587,7 +3623,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-package-update",
           "level": 3,
-          "line": 214,
+          "line": 244,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#flow-code"
           ]
@@ -3602,7 +3638,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-performance-review",
           "level": 3,
-          "line": 226
+          "line": 256
         }
       },
       {
@@ -3614,7 +3650,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-prose-check",
           "level": 3,
-          "line": 236,
+          "line": 266,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#prose-check",
             ".devbook/arc42/adr/plugin-boundaries.md"
@@ -3630,7 +3666,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-security-review",
           "level": 3,
-          "line": 255
+          "line": 285
         }
       },
       {
@@ -3642,7 +3678,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-tech-update",
           "level": 3,
-          "line": 265,
+          "line": 295,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#tech-update",
             ".devbook/arc42/adr/checks-and-indexes.md"
@@ -3658,7 +3694,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-weekly-retro",
           "level": 3,
-          "line": 277,
+          "line": 307,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#dependencies",
             ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-instruction-review",
@@ -3675,7 +3711,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-weekly-update",
           "level": 3,
-          "line": 300
+          "line": 330
         }
       },
       {
@@ -3687,7 +3723,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-whats-new",
           "level": 3,
-          "line": 311
+          "line": 341
         }
       },
       {
@@ -3699,7 +3735,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "structure",
           "level": 2,
-          "line": 321,
+          "line": 351,
           "related": [
             ".devbook/arc42/building-blocks/delivery-schedule.md#model"
           ]
@@ -3714,7 +3750,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "entry-point",
           "level": 3,
-          "line": 333
+          "line": 363
         }
       },
       {
@@ -3726,7 +3762,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "schedule-report-published",
           "level": 3,
-          "line": 363,
+          "line": 394,
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#tracker"
           ]
@@ -3741,7 +3777,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "runtime",
           "level": 2,
-          "line": 399,
+          "line": 430,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md",
             ".devbook/arc42/building-blocks/delivery-schedule.md#runtime"
@@ -3757,7 +3793,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "an-unattended-run",
           "level": 3,
-          "line": 408
+          "line": 439
         }
       },
       {
@@ -3769,7 +3805,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "dependencies",
           "level": 2,
-          "line": 457,
+          "line": 488,
           "related": [
             ".devbook/arc42/building-blocks/delivery-schedule.md#dependencies"
           ]
@@ -3784,7 +3820,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "outbound",
           "level": 3,
-          "line": 468
+          "line": 499
         }
       },
       {
@@ -3796,7 +3832,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md",
           "slug": "inbound",
           "level": 3,
-          "line": 478
+          "line": 509
         }
       },
       {
@@ -3854,7 +3890,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "schedule-status",
           "level": 3,
-          "line": 111
+          "line": 115
         }
       },
       {
@@ -3866,7 +3902,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "schedule-run",
           "level": 3,
-          "line": 119
+          "line": 123
         }
       },
       {
@@ -3878,7 +3914,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "structure",
           "level": 2,
-          "line": 129,
+          "line": 133,
           "related": [
             ".devbook/arc42/05-building-block-view.md#schedule-plugin",
             ".devbook/arc42/adr/plugin-boundaries.md"
@@ -3894,7 +3930,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "model",
           "level": 3,
-          "line": 143,
+          "line": 147,
           "related": [
             ".devbook/arc42/building-blocks/delivery-surface-dashboard.md"
           ]
@@ -3909,7 +3945,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "schedule",
           "level": 3,
-          "line": 230,
+          "line": 234,
           "related": [
             ".devbook/arc42/05-building-block-view.md#schedule-plugin",
             ".devbook/arc42/12-glossary.md#catalog"
@@ -3925,7 +3961,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "schedule-selection",
           "level": 3,
-          "line": 279,
+          "line": 283,
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#stamp",
             ".devbook/arc42/05-building-block-view.md#stack-config"
@@ -3941,7 +3977,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "bundle",
           "level": 3,
-          "line": 310,
+          "line": 316,
           "related": [
             ".devbook/arc42/adr/plugin-boundaries.md",
             ".devbook/arc42/08-crosscutting-concepts.md#schedule",
@@ -3958,7 +3994,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "scheduler-resolution",
           "level": 3,
-          "line": 364,
+          "line": 395,
           "related": [
             ".devbook/arc42/12-glossary.md#scheduler",
             ".devbook/tech/hosts.md#scheduled-routines"
@@ -3974,7 +4010,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "catalog-check",
           "level": 3,
-          "line": 389,
+          "line": 420,
           "related": [
             ".devbook/arc42/12-glossary.md#catalog"
           ]
@@ -3989,7 +4025,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "runtime",
           "level": 2,
-          "line": 406,
+          "line": 437,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md"
           ]
@@ -4004,7 +4040,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "from-catalog-to-scheduler",
           "level": 3,
-          "line": 415
+          "line": 446
         }
       },
       {
@@ -4016,7 +4052,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "a-machine-sync",
           "level": 3,
-          "line": 448,
+          "line": 479,
           "related": [
             ".devbook/arc42/building-blocks/delivery-schedule.md#bundle"
           ]
@@ -4031,7 +4067,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "a-bundle-run",
           "level": 3,
-          "line": 471,
+          "line": 502,
           "related": [
             ".devbook/arc42/building-blocks/delivery-schedule.md#bundle",
             ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#in-a-bundle"
@@ -4047,7 +4083,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "dependencies",
           "level": 2,
-          "line": 494,
+          "line": 526,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#dependencies",
             ".devbook/arc42/adr/plugin-boundaries.md",
@@ -4064,7 +4100,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "outbound",
           "level": 3,
-          "line": 503
+          "line": 535
         }
       },
       {
@@ -4076,7 +4112,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-schedule.md",
           "slug": "inbound",
           "level": 3,
-          "line": 525
+          "line": 557
         }
       },
       {
@@ -4182,7 +4218,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-backlog.md",
           "slug": "declared-tools",
           "level": 3,
-          "line": 97
+          "line": 101
         }
       },
       {
@@ -4194,7 +4230,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-backlog.md",
           "slug": "runtime",
           "level": 2,
-          "line": 113,
+          "line": 117,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#run-started"
           ]
@@ -4209,7 +4245,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-backlog.md",
           "slug": "a-run-bound-or-skipped",
           "level": 3,
-          "line": 119
+          "line": 123
         }
       },
       {
@@ -4221,7 +4257,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-backlog.md",
           "slug": "dependencies",
           "level": 2,
-          "line": 151,
+          "line": 155,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#dependencies",
             ".devbook/arc42/08-crosscutting-concepts.md#surface"
@@ -4237,7 +4273,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-backlog.md",
           "slug": "outbound",
           "level": 3,
-          "line": 159
+          "line": 163
         }
       },
       {
@@ -4249,7 +4285,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-backlog.md",
           "slug": "inbound",
           "level": 3,
-          "line": 171
+          "line": 175
         }
       },
       {
@@ -4399,7 +4435,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-canvas.md",
           "slug": "canvas-transport",
           "level": 3,
-          "line": 189,
+          "line": 193,
           "related": [
             ".devbook/arc42/12-glossary.md#canvas",
             ".devbook/tech/hosts.md#copilot-extension-sdk"
@@ -4415,7 +4451,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-canvas.md",
           "slug": "runtime",
           "level": 2,
-          "line": 212,
+          "line": 216,
           "related": [
             ".devbook/arc42/building-blocks/delivery-surface-canvas.md#view",
             ".devbook/arc42/building-blocks/delivery-surface-canvas.md#canvas-transport"
@@ -4431,7 +4467,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-canvas.md",
           "slug": "a-views-life",
           "level": 3,
-          "line": 218
+          "line": 222
         }
       },
       {
@@ -4443,7 +4479,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-canvas.md",
           "slug": "where-it-fits-among-the-three",
           "level": 3,
-          "line": 244
+          "line": 248
         }
       },
       {
@@ -4455,7 +4491,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-canvas.md",
           "slug": "dependencies",
           "level": 2,
-          "line": 269,
+          "line": 273,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#dependencies",
             ".devbook/arc42/08-crosscutting-concepts.md#surface"
@@ -4471,7 +4507,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-canvas.md",
           "slug": "outbound",
           "level": 3,
-          "line": 278
+          "line": 282
         }
       },
       {
@@ -4483,7 +4519,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-canvas.md",
           "slug": "inbound",
           "level": 3,
-          "line": 292
+          "line": 296
         }
       },
       {
@@ -4919,7 +4955,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-dashboard.md",
           "slug": "report-export",
           "level": 3,
-          "line": 326,
+          "line": 331,
           "related": [
             ".devbook/arc42/building-blocks/delivery-surface-dashboard.md#run-record"
           ]
@@ -4934,7 +4970,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-dashboard.md",
           "slug": "telemetry-capture",
           "level": 3,
-          "line": 354,
+          "line": 359,
           "related": [
             ".devbook/arc42/building-blocks/delivery-surface-dashboard.md#telemetry"
           ]
@@ -4949,7 +4985,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-dashboard.md",
           "slug": "runtime",
           "level": 2,
-          "line": 374,
+          "line": 379,
           "related": [
             ".devbook/arc42/building-blocks/delivery-surface-dashboard.md#run-record",
             ".devbook/arc42/building-blocks/delivery.md#run-started"
@@ -4965,7 +5001,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-dashboard.md",
           "slug": "a-record-filled",
           "level": 3,
-          "line": 380
+          "line": 385
         }
       },
       {
@@ -4977,7 +5013,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-dashboard.md",
           "slug": "a-page-reached-two-ways",
           "level": 3,
-          "line": 421
+          "line": 426
         }
       },
       {
@@ -4989,7 +5025,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-dashboard.md",
           "slug": "dependencies",
           "level": 2,
-          "line": 450,
+          "line": 455,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#dependencies",
             ".devbook/arc42/08-crosscutting-concepts.md#surface"
@@ -5005,7 +5041,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-dashboard.md",
           "slug": "outbound",
           "level": 3,
-          "line": 459
+          "line": 464
         }
       },
       {
@@ -5017,7 +5053,7 @@
           "path": ".devbook/arc42/building-blocks/delivery-surface-dashboard.md",
           "slug": "inbound",
           "level": 3,
-          "line": 475
+          "line": 480
         }
       },
       {
@@ -5838,7 +5874,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "report",
           "level": 3,
-          "line": 146,
+          "line": 150,
           "related": [
             ".devbook/arc42/building-blocks/devbook-config.md#doctor",
             ".devbook/arc42/building-blocks/devbook-config.md#stack-report"
@@ -5854,7 +5890,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "ask",
           "level": 3,
-          "line": 162
+          "line": 166
         }
       },
       {
@@ -5866,7 +5902,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "adoption",
           "level": 3,
-          "line": 173,
+          "line": 177,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#flow-spec"
           ]
@@ -5881,7 +5917,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "local",
           "level": 3,
-          "line": 186,
+          "line": 190,
           "date": "2026-10-05",
           "related": [
             ".devbook/arc42/building-blocks/devbook-config.md#engine-configuration",
@@ -5899,7 +5935,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "structure",
           "level": 2,
-          "line": 210,
+          "line": 214,
           "related": [
             ".devbook/arc42/05-building-block-view.md#config-plugin",
             ".devbook/arc42/adr/configuration.md",
@@ -5916,7 +5952,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "model",
           "level": 3,
-          "line": 221,
+          "line": 225,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md"
           ]
@@ -5931,7 +5967,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "stack-report",
           "level": 3,
-          "line": 297,
+          "line": 301,
           "related": [
             ".devbook/arc42/12-glossary.md#report"
           ]
@@ -5946,7 +5982,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "engine-configuration",
           "level": 3,
-          "line": 351,
+          "line": 355,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#stack-config",
             ".devbook/arc42/adr/configuration.md",
@@ -5963,7 +5999,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "init-service",
           "level": 3,
-          "line": 396,
+          "line": 400,
           "related": [
             ".devbook/arc42/12-glossary.md#engine-key"
           ]
@@ -5978,7 +6014,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "update-service",
           "level": 3,
-          "line": 414
+          "line": 418
         }
       },
       {
@@ -5990,7 +6026,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "ask-service",
           "level": 3,
-          "line": 429,
+          "line": 433,
           "related": [
             ".devbook/arc42/12-glossary.md#report"
           ]
@@ -6005,7 +6041,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "adoption-drift",
           "level": 3,
-          "line": 448
+          "line": 452
         }
       },
       {
@@ -6017,7 +6053,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "runtime",
           "level": 2,
-          "line": 469
+          "line": 473
         }
       },
       {
@@ -6029,7 +6065,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "init-then-every-component",
           "level": 3,
-          "line": 476
+          "line": 480
         }
       },
       {
@@ -6041,7 +6077,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "update-by-scope",
           "level": 3,
-          "line": 520
+          "line": 524
         }
       },
       {
@@ -6053,7 +6089,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "dependencies",
           "level": 2,
-          "line": 551,
+          "line": 555,
           "related": [
             ".devbook/arc42/building-blocks/delivery.md#dependencies",
             ".devbook/arc42/building-blocks/devbook.md#dependencies",
@@ -6070,7 +6106,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "outbound",
           "level": 3,
-          "line": 559
+          "line": 563
         }
       },
       {
@@ -6082,7 +6118,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-config.md",
           "slug": "inbound",
           "level": 3,
-          "line": 574
+          "line": 578
         }
       },
       {
@@ -6197,7 +6233,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-derived.md",
           "slug": "view-renderer",
           "level": 3,
-          "line": 112,
+          "line": 120,
           "related": [
             ".devbook/arc42/adr/c4-model.md",
             ".devbook/arc42/building-blocks/devbook.md#c4-model"
@@ -6213,7 +6249,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-derived.md",
           "slug": "canvas",
           "level": 3,
-          "line": 180
+          "line": 197
         }
       },
       {
@@ -6225,7 +6261,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-derived.md",
           "slug": "dependencies",
           "level": 2,
-          "line": 204,
+          "line": 221,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#dependencies",
             ".devbook/arc42/08-crosscutting-concepts.md#layer"
@@ -6241,7 +6277,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-derived.md",
           "slug": "outbound",
           "level": 3,
-          "line": 213
+          "line": 230
         }
       },
       {
@@ -6253,7 +6289,7 @@
           "path": ".devbook/arc42/building-blocks/devbook-derived.md",
           "slug": "inbound",
           "level": 3,
-          "line": 227
+          "line": 244
         }
       },
       {
@@ -6829,7 +6865,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "init",
           "level": 3,
-          "line": 95,
+          "line": 98,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#reconciler",
             ".devbook/arc42/building-blocks/devbook.md#reconciling-a-repository"
@@ -6845,7 +6881,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "update",
           "level": 3,
-          "line": 111,
+          "line": 114,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#reconciler",
             ".devbook/arc42/building-blocks/devbook.md#reconciling-a-repository"
@@ -6861,7 +6897,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "validate",
           "level": 3,
-          "line": 133,
+          "line": 136,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#reconciler",
             ".devbook/arc42/building-blocks/devbook.md#index-generator"
@@ -6877,10 +6913,27 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "tech-update",
           "level": 3,
-          "line": 147,
+          "line": 150,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#tech-inventory",
             ".devbook/arc42/building-blocks/delivery.md#flow-spec"
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/building-blocks/devbook.md#c4-update",
+          "label": "c4-update",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/building-blocks/devbook.md",
+          "slug": "c4-update",
+          "level": 3,
+          "line": 162,
+          "related": [
+            ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+            ".devbook/arc42/building-blocks/devbook.md#code-model",
+            ".devbook/arc42/adr/c4-model.md"
           ]
         }
       },
@@ -6893,7 +6946,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "prose-check",
           "level": 3,
-          "line": 159,
+          "line": 183,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#validate",
             ".devbook/arc42/building-blocks/devbook.md#chapter"
@@ -6909,7 +6962,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "chapter-review",
           "level": 3,
-          "line": 184,
+          "line": 208,
           "related": [
             ".devbook/arc42/adr/annotations.md",
             ".devbook/arc42/12-glossary.md#review-pass"
@@ -6925,7 +6978,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "structure",
           "level": 2,
-          "line": 201,
+          "line": 225,
           "related": [
             ".devbook/arc42/building-blocks/devbook-derived.md#structure",
             ".devbook/arc42/adr/chapter-schema.md",
@@ -6942,7 +6995,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "model",
           "level": 3,
-          "line": 216
+          "line": 240
         }
       },
       {
@@ -6954,7 +7007,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "chapter",
           "level": 3,
-          "line": 306
+          "line": 330
         }
       },
       {
@@ -6966,7 +7019,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "meta-block",
           "level": 3,
-          "line": 372
+          "line": 396
         }
       },
       {
@@ -6978,7 +7031,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "devbook-folder",
           "level": 3,
-          "line": 402,
+          "line": 426,
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#devbook-folder",
             ".devbook/arc42/adr/chapter-schema.md",
@@ -6995,7 +7048,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "change",
           "level": 3,
-          "line": 433,
+          "line": 459,
           "related": [
             ".devbook/arc42/12-glossary.md#change",
             ".devbook/arc42/12-glossary.md#delta",
@@ -7013,7 +7066,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "demo",
           "level": 3,
-          "line": 487,
+          "line": 513,
           "related": [
             ".devbook/arc42/adr/demos.md",
             ".devbook/arc42/12-glossary.md#demo",
@@ -7031,7 +7084,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "c4-model",
           "level": 3,
-          "line": 582,
+          "line": 608,
           "related": [
             ".devbook/arc42/adr/c4-model.md",
             ".devbook/arc42/building-blocks/devbook.md#reference-graph",
@@ -7048,7 +7101,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "reference-graph",
           "level": 3,
-          "line": 666,
+          "line": 697,
           "related": [
             ".devbook/arc42/adr/checks-and-indexes.md",
             ".devbook/arc42/building-blocks/devbook.md#index-generator"
@@ -7064,7 +7117,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "reconciler",
           "level": 3,
-          "line": 701,
+          "line": 732,
           "related": [
             ".devbook/arc42/12-glossary.md#reconcile",
             ".devbook/arc42/adr/install.md"
@@ -7080,7 +7133,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "index-generator",
           "level": 3,
-          "line": 729,
+          "line": 760,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#reference-graph",
             ".devbook/arc42/12-glossary.md#derived-index",
@@ -7097,10 +7150,45 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "tech-inventory",
           "level": 3,
-          "line": 774,
+          "line": 805,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#tech-update",
             ".devbook/arc42/building-blocks/devbook.md#devbook-folder"
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "label": "C4 Generators",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/building-blocks/devbook.md",
+          "slug": "c4-generators",
+          "level": 3,
+          "line": 822,
+          "related": [
+            ".devbook/arc42/building-blocks/devbook.md#c4-update",
+            ".devbook/arc42/building-blocks/devbook.md#c4-model",
+            ".devbook/arc42/adr/c4-model.md"
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "label": "Code Model",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/building-blocks/devbook.md",
+          "slug": "code-model",
+          "level": 3,
+          "line": 851,
+          "related": [
+            ".devbook/arc42/building-blocks/devbook.md#c4-update",
+            ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+            ".devbook/arc42/building-blocks/devbook.md#c4-model",
+            ".devbook/arc42/adr/c4-model.md"
           ]
         }
       },
@@ -7113,7 +7201,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "scenario-tools",
           "level": 3,
-          "line": 791,
+          "line": 893,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#reconciler",
             ".devbook/arc42/building-blocks/devbook.md#devbook-folder",
@@ -7130,7 +7218,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "shared-value-objects",
           "level": 3,
-          "line": 869
+          "line": 971
         }
       },
       {
@@ -7142,7 +7230,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "runtime",
           "level": 2,
-          "line": 907,
+          "line": 1009,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#reconciler",
             ".devbook/arc42/building-blocks/devbook-code-sync.md#runtime",
@@ -7159,7 +7247,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "reconciling-a-repository",
           "level": 3,
-          "line": 917,
+          "line": 1019,
           "related": [
             ".devbook/arc42/tdr/3-devbook-rename-has-no-migration.md"
           ]
@@ -7174,7 +7262,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "a-chapters-standing",
           "level": 3,
-          "line": 956,
+          "line": 1058,
           "related": [
             ".devbook/arc42/building-blocks/devbook.md#chapter",
             ".devbook/arc42/adr/chapter-schema.md#branch-true-devbook",
@@ -7191,7 +7279,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "dependencies",
           "level": 2,
-          "line": 990,
+          "line": 1092,
           "related": [
             ".devbook/arc42/08-crosscutting-concepts.md#layer",
             ".devbook/arc42/tdr/4-delivery-depends-on-devbook.md",
@@ -7208,7 +7296,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "outbound",
           "level": 3,
-          "line": 1002
+          "line": 1104
         }
       },
       {
@@ -7220,7 +7308,7 @@
           "path": ".devbook/arc42/building-blocks/devbook.md",
           "slug": "inbound",
           "level": 3,
-          "line": 1016
+          "line": 1118
         }
       },
       {
@@ -7397,6 +7485,89 @@
           "slug": "resolution",
           "level": 2,
           "line": 75
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "label": "11. The Viewers Are Hard-Coded Dark",
+          "type": "file",
+          "folder": "arc42",
+          "path": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "date": "2026-11-26",
+          "severity": "low",
+          "c4": [
+            "marketplace.delivery-surface-dashboard",
+            "marketplace.delivery-surface-canvas"
+          ],
+          "related": [
+            ".devbook/arc42/11-risks-and-technical-debt.md",
+            ".devbook/arc42/tdr/README.md",
+            ".devbook/arc42/building-blocks/delivery-surface-dashboard.md#viewer",
+            ".devbook/arc42/building-blocks/delivery-surface-canvas.md#view",
+            ".devbook/arc42/08-crosscutting-concepts.md#surface"
+          ],
+          "number": 11
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#the-debt",
+          "label": "The debt",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "slug": "the-debt",
+          "level": 2,
+          "line": 12
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#origin",
+          "label": "Origin",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "slug": "origin",
+          "level": 2,
+          "line": 24
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#impact",
+          "label": "Impact",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "slug": "impact",
+          "level": 2,
+          "line": 32
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#affected-components",
+          "label": "Affected components",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "slug": "affected-components",
+          "level": 2,
+          "line": 40
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#remediation-options",
+          "label": "Remediation options",
+          "type": "chapter",
+          "folder": "arc42",
+          "path": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "slug": "remediation-options",
+          "level": 2,
+          "line": 48
         }
       },
       {
@@ -8201,6 +8372,29 @@
       },
       {
         "data": {
+          "id": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "label": "Claude Code Function-Hook API",
+          "type": "chapter",
+          "folder": "tech",
+          "path": ".devbook/tech/hosts.md",
+          "slug": "claude-code-function-hook-api",
+          "level": 2,
+          "line": 39,
+          "kind": "library",
+          "rating": "trial",
+          "date": "2026-11-29",
+          "depends-on": [
+            ".devbook/tech/hosts.md#claude-code-plugin-api"
+          ],
+          "related": [
+            ".devbook/arc42/05-building-block-view.md#plugin-folder",
+            ".devbook/arc42/building-blocks/delivery-run-view.md",
+            ".devbook/arc42/building-blocks/devbook-config-view.md"
+          ]
+        }
+      },
+      {
+        "data": {
           "id": ".devbook/tech/hosts.md#copilot-plugin-api",
           "label": "Copilot Plugin API",
           "type": "chapter",
@@ -8208,7 +8402,7 @@
           "path": ".devbook/tech/hosts.md",
           "slug": "copilot-plugin-api",
           "level": 2,
-          "line": 39,
+          "line": 62,
           "kind": "platform",
           "rating": "adopted",
           "related": [
@@ -8225,7 +8419,7 @@
           "path": ".devbook/tech/hosts.md",
           "slug": "copilot-extension-sdk",
           "level": 2,
-          "line": 51,
+          "line": 74,
           "kind": "library",
           "rating": "trial",
           "date": "2026-09-04",
@@ -8246,7 +8440,7 @@
           "path": ".devbook/tech/hosts.md",
           "slug": "scheduled-routines",
           "level": 2,
-          "line": 72,
+          "line": 95,
           "kind": "platform",
           "rating": "trial",
           "date": "2026-09-28",
@@ -8350,7 +8544,7 @@
           "path": ".devbook/tech/tooling.md",
           "slug": "node",
           "level": 2,
-          "line": 10,
+          "line": 12,
           "kind": "runtime",
           "rating": "adopted",
           "date": "2026-09-04",
@@ -8368,7 +8562,7 @@
           "path": ".devbook/tech/tooling.md",
           "slug": "powershell",
           "level": 2,
-          "line": 76,
+          "line": 82,
           "kind": "runtime",
           "rating": "adopted",
           "date": "2026-09-04",
@@ -8383,41 +8577,66 @@
       },
       {
         "data": {
-          "id": ".devbook/design/README.md",
-          "label": "Design",
-          "type": "file",
-          "folder": "design",
-          "path": ".devbook/design/README.md"
-        }
-      },
-      {
-        "data": {
-          "id": ".devbook/design/README.md#dashboard",
-          "label": "Dashboard",
+          "id": ".devbook/tech/tooling.md#net-sdk",
+          "label": ".NET SDK",
           "type": "chapter",
-          "folder": "design",
-          "path": ".devbook/design/README.md",
-          "slug": "dashboard",
+          "folder": "tech",
+          "path": ".devbook/tech/tooling.md",
+          "slug": "net-sdk",
           "level": 2,
-          "line": 11,
+          "line": 118,
+          "kind": "runtime",
+          "rating": "trial",
+          "version": "10.0",
+          "date": "2026-11-26",
           "related": [
-            ".devbook/ai/02-deliver.md#flow-skills"
+            ".devbook/arc42/building-blocks/devbook.md#code-model",
+            ".devbook/arc42/adr/c4-model.md"
           ]
         }
       },
       {
         "data": {
-          "id": ".devbook/design/README.md#canvas",
-          "label": "Canvas",
+          "id": ".devbook/tech/tooling.md#roslyn",
+          "label": "Roslyn",
           "type": "chapter",
-          "folder": "design",
-          "path": ".devbook/design/README.md",
-          "slug": "canvas",
+          "folder": "tech",
+          "path": ".devbook/tech/tooling.md",
+          "slug": "roslyn",
           "level": 2,
-          "line": 35,
+          "line": 136,
+          "kind": "package",
+          "rating": "trial",
+          "version": "5.0.0",
+          "alternatives": [
+            "a syntax-only parse of the .cs files",
+            "Microsoft.CodeAnalysis.Workspaces.MSBuild 4.14.0"
+          ],
+          "date": "2026-11-26",
+          "depends-on": [
+            ".devbook/tech/tooling.md#net-sdk"
+          ],
           "related": [
-            ".devbook/arc42/08-crosscutting-concepts.md#surface",
-            ".devbook/arc42/05-building-block-view.md#plugin-folder"
+            ".devbook/arc42/building-blocks/devbook.md#code-model"
+          ]
+        }
+      },
+      {
+        "data": {
+          "id": ".devbook/tech/tooling.md#aspire-cli",
+          "label": "Aspire CLI",
+          "type": "chapter",
+          "folder": "tech",
+          "path": ".devbook/tech/tooling.md",
+          "slug": "aspire-cli",
+          "level": 2,
+          "line": 153,
+          "kind": "tool",
+          "rating": "trial",
+          "version": "17.0",
+          "date": "2026-11-24",
+          "related": [
+            ".devbook/arc42/building-blocks/devbook-procedures.md#procedure"
           ]
         }
       },
@@ -8807,12 +9026,40 @@
       },
       {
         "data": {
+          "id": "c4:marketplace.devbook.code-model",
+          "label": "Code Model",
+          "type": "element",
+          "folder": "arc42",
+          "path": ".devbook/arc42/workspace.dsl",
+          "line": 23,
+          "kind": "component",
+          "element": "marketplace.devbook.code-model",
+          "description": "Reads a solution with Roslyn and writes the C4 code level: a class diagram per component and its image view.",
+          "technology": ".NET console"
+        }
+      },
+      {
+        "data": {
+          "id": "c4:marketplace.devbook.c4-generators",
+          "label": "C4 Generators",
+          "type": "element",
+          "folder": "arc42",
+          "path": ".devbook/arc42/workspace.dsl",
+          "line": 24,
+          "kind": "component",
+          "element": "marketplace.devbook.c4-generators",
+          "description": "Scripts that write the container and component levels of a workspace from an AppHost's description and the .NET project graph.",
+          "technology": "Node.js"
+        }
+      },
+      {
+        "data": {
           "id": "c4:marketplace.devbook.scenario-tools",
           "label": "Scenario Tools",
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 23,
+          "line": 25,
           "kind": "component",
           "element": "marketplace.devbook.scenario-tools",
           "description": "The signature, shot helper, reporter, coverage check, and demo sync that point end-to-end specs at journeys.",
@@ -8826,7 +9073,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 26,
+          "line": 28,
           "kind": "component",
           "element": "marketplace.devbook.unit-lister",
           "description": "Lists every sync unit and group with its effective sync direction.",
@@ -8840,7 +9087,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 27,
+          "line": 29,
           "kind": "component",
           "element": "marketplace.devbook.spec-converter",
           "description": "The capture, apply, and verify skills, one service between a chapter and its code.",
@@ -8854,7 +9101,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 31,
+          "line": 33,
           "kind": "component",
           "element": "marketplace.devbook.procedure",
           "description": "One of the five repository-owned skills run, capture, diagnose, estimate, and prototype.",
@@ -8868,7 +9115,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 32,
+          "line": 34,
           "kind": "component",
           "element": "marketplace.devbook.goal",
           "description": "The one sentence a procedure must satisfy, rendered into its wrappers.",
@@ -8882,7 +9129,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 33,
+          "line": 35,
           "kind": "component",
           "element": "marketplace.devbook.demo-template",
           "description": "The starting HTML template with a managed region every demo is built on.",
@@ -8896,7 +9143,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 37,
+          "line": 39,
           "kind": "container",
           "element": "marketplace.delivery",
           "description": "The delivery engine: one unit of work carried from request to review-ready change inside one session.",
@@ -8910,7 +9157,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 38,
+          "line": 40,
           "kind": "component",
           "element": "marketplace.delivery.run",
           "description": "One execution of one flow over one unit of work, with its stages, gate decisions, and outcome."
@@ -8923,7 +9170,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 39,
+          "line": 41,
           "kind": "component",
           "element": "marketplace.delivery.flow",
           "description": "A staged procedure named for what it changes, running a fixed phase order in one session.",
@@ -8937,7 +9184,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 40,
+          "line": 42,
           "kind": "component",
           "element": "marketplace.delivery.stack-config",
           "description": "The engine-owned keys of the repository's config: bindings, phases, policy, gates, and areas.",
@@ -8951,7 +9198,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 41,
+          "line": 43,
           "kind": "component",
           "element": "marketplace.delivery.flow-runner",
           "description": "The agent that sequences a flow's phases, resolves each phase entry, tracks the run, and holds every gate.",
@@ -8965,7 +9212,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 44,
+          "line": 46,
           "kind": "component",
           "element": "marketplace.delivery.phase",
           "description": "The unit a repository configures: one stable id, one phase skill, and one entry per flow.",
@@ -8979,7 +9226,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 45,
+          "line": 47,
           "kind": "component",
           "element": "marketplace.delivery.gate",
           "description": "A human checkpoint on a phase that a person answers with approve, revise, or decline."
@@ -8992,7 +9239,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 49,
+          "line": 51,
           "kind": "component",
           "element": "marketplace.delivery.pull-request-lane",
           "description": "Pushes, updates, fixes the checks of, and scores a finished pull request until it is merge-ready.",
@@ -9006,7 +9253,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 53,
+          "line": 55,
           "kind": "container",
           "element": "marketplace.devbook-config",
           "description": "What this stack is, what this machine has, and how this repository is wired.",
@@ -9020,7 +9267,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 54,
+          "line": 56,
           "kind": "component",
           "element": "marketplace.devbook-config.stack-report",
           "description": "Reads what is on disk and gives every fact with the source it came from.",
@@ -9034,7 +9281,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 55,
+          "line": 57,
           "kind": "component",
           "element": "marketplace.devbook-config.engine-configuration",
           "description": "The engine keys this block alone writes into the stack config.",
@@ -9048,7 +9295,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 56,
+          "line": 58,
           "kind": "component",
           "element": "marketplace.devbook-config.init-service",
           "description": "Writes a repository's engine keys the first time, then runs each component's own init.",
@@ -9062,7 +9309,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 57,
+          "line": 59,
           "kind": "component",
           "element": "marketplace.devbook-config.update-service",
           "description": "Moves the configured stack forward by running each adopted component's own update.",
@@ -9076,7 +9323,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 58,
+          "line": 60,
           "kind": "component",
           "element": "marketplace.devbook-config.ask-service",
           "description": "Answers questions about the marketplace from what is on disk, writing nothing.",
@@ -9090,7 +9337,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 59,
+          "line": 61,
           "kind": "component",
           "element": "marketplace.devbook-config.adoption-drift",
           "description": "Reports where the ai/ adoption record has drifted from what is installed and wired.",
@@ -9104,7 +9351,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 62,
+          "line": 64,
           "kind": "container",
           "element": "marketplace.devbook-skills",
           "description": "Reusable guidance any plugin names and none depends on.",
@@ -9118,7 +9365,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 63,
+          "line": 65,
           "kind": "component",
           "element": "marketplace.devbook-skills.show-me",
           "description": "Pairs each kind of content with the picture that shows it.",
@@ -9132,7 +9379,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 64,
+          "line": 66,
           "kind": "component",
           "element": "marketplace.devbook-skills.research-brief",
           "description": "A question answered from primary sources, each claim cited with its confidence.",
@@ -9146,7 +9393,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 65,
+          "line": 67,
           "kind": "component",
           "element": "marketplace.devbook-skills.pr-body",
           "description": "A pull request description in Summary, Evidence, and Merge Danger.",
@@ -9160,7 +9407,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 66,
+          "line": 68,
           "kind": "component",
           "element": "marketplace.devbook-skills.retro",
           "description": "Ten lenses, each pairing what to look for with the change it calls for.",
@@ -9174,7 +9421,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 67,
+          "line": 69,
           "kind": "component",
           "element": "marketplace.devbook-skills.wayfinder",
           "description": "An effort too big for one session planned as a map of decision tickets.",
@@ -9188,7 +9435,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 72,
+          "line": 74,
           "kind": "container",
           "element": "marketplace.devbook-derived",
           "description": "The committed _meta/ index, its refresh paths, the rendered C4 views, and the graph canvas.",
@@ -9202,10 +9449,10 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 73,
+          "line": 75,
           "kind": "component",
           "element": "marketplace.devbook-derived.refresh-paths",
-          "description": "The skill, script, and workflows that rewrite the committed _meta/ indexes.",
+          "description": "The skill, script, and workflows that rewrite the committed _meta/ indexes, and the pull-request job that compares the generated C4 model with the code.",
           "technology": "PowerShell, GitHub Actions"
         }
       },
@@ -9216,7 +9463,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 74,
+          "line": 76,
           "kind": "component",
           "element": "marketplace.devbook-derived.view-renderer",
           "description": "Draws every C4 view of the workspace as a committed SVG.",
@@ -9230,7 +9477,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 75,
+          "line": 77,
           "kind": "component",
           "element": "marketplace.devbook-derived.canvas",
           "description": "Two Copilot canvases drawing the reference graph and one chapter live.",
@@ -9244,7 +9491,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 78,
+          "line": 80,
           "kind": "container",
           "element": "marketplace.devbook-openspec",
           "description": "The change lane: OpenSpec installed and configured so a change is a set of deltas against the chapters.",
@@ -9258,7 +9505,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 79,
+          "line": 81,
           "kind": "component",
           "element": "marketplace.devbook-openspec.schema",
           "description": "The project schema defining a change's artifacts from proposal through deltas to tasks.",
@@ -9272,7 +9519,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 80,
+          "line": 82,
           "kind": "component",
           "element": "marketplace.devbook-openspec.config",
           "description": "The seeded OpenSpec config with context, per-artifact rules, and apply and archive routing.",
@@ -9286,7 +9533,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 81,
+          "line": 83,
           "kind": "component",
           "element": "marketplace.devbook-openspec.change-rule",
           "description": "The host rule that keeps OpenSpec's skills to devbook's change shape inside a change folder.",
@@ -9300,7 +9547,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 82,
+          "line": 84,
           "kind": "component",
           "element": "marketplace.devbook-openspec.step-state",
           "description": "Works out each step's state from the ticked tasks file, never from a branch.",
@@ -9314,7 +9561,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 83,
+          "line": 85,
           "kind": "component",
           "element": "marketplace.devbook-openspec.landing",
           "description": "Checks the gates, merges the deltas, and has OpenSpec move the change.",
@@ -9328,7 +9575,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 84,
+          "line": 86,
           "kind": "component",
           "element": "marketplace.devbook-openspec.stamp",
           "description": "Records the plugin version, the CLI range, and the materialized files.",
@@ -9342,7 +9589,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 87,
+          "line": 89,
           "kind": "container",
           "element": "marketplace.delivery-schedule",
           "description": "Work that runs with nobody watching, and the catalog of triggers that fires it.",
@@ -9356,7 +9603,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 88,
+          "line": 90,
           "kind": "component",
           "element": "marketplace.delivery-schedule.schedule",
           "description": "One trigger pairing a cadence, a target, the plugins it needs, and a self-contained prompt.",
@@ -9370,7 +9617,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 89,
+          "line": 91,
           "kind": "component",
           "element": "marketplace.delivery-schedule.schedule-selection",
           "description": "The schedules a repository chose and the cadence overrides it set.",
@@ -9384,7 +9631,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 90,
+          "line": 92,
           "kind": "component",
           "element": "marketplace.delivery-schedule.scheduler-resolution",
           "description": "Finds the host's scheduler in the live session and creates, updates, disables, reads, or fires entries through it.",
@@ -9398,7 +9645,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 91,
+          "line": 93,
           "kind": "component",
           "element": "marketplace.delivery-schedule.catalog-check",
           "description": "Rejects a malformed catalog entry, a cadence above hourly, a flow target, and an unnamed placeholder.",
@@ -9412,7 +9659,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 94,
+          "line": 96,
           "kind": "component",
           "element": "marketplace.delivery-schedule.entry-point",
           "description": "A schedule-* skill that picks its own input and runs unattended without passing a gate.",
@@ -9426,7 +9673,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 100,
+          "line": 102,
           "kind": "container",
           "element": "marketplace.delivery-surface-dashboard",
           "description": "The live view of a run, measured by hooks rather than told.",
@@ -9440,7 +9687,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 101,
+          "line": 103,
           "kind": "component",
           "element": "marketplace.delivery-surface-dashboard.run-record",
           "description": "One run with its stages, prompts, evidence, gate decisions, telemetry, and handoff marker, kept per worktree.",
@@ -9454,7 +9701,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 102,
+          "line": 104,
           "kind": "component",
           "element": "marketplace.delivery-surface-dashboard.viewer",
           "description": "The run timeline, diagram viewer, and document viewer pages, inline or on a loopback origin.",
@@ -9468,7 +9715,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 103,
+          "line": 105,
           "kind": "component",
           "element": "marketplace.delivery-surface-dashboard.report-export",
           "description": "Writes the run's report from the recorded data as Markdown or self-contained HTML.",
@@ -9482,7 +9729,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 104,
+          "line": 106,
           "kind": "component",
           "element": "marketplace.delivery-surface-dashboard.telemetry-capture",
           "description": "A hook on the host's tool events folding tool calls, sub-agents, and tokens into the run record.",
@@ -9496,7 +9743,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 107,
+          "line": 109,
           "kind": "container",
           "element": "marketplace.delivery-surface-collector",
           "description": "A run recorded to disk rather than watched, for unattended sessions.",
@@ -9510,7 +9757,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 108,
+          "line": 110,
           "kind": "component",
           "element": "marketplace.delivery-surface-collector.run-record",
           "description": "One unattended run kept on disk with stages, gate decisions, evidence paths, and a handoff marker.",
@@ -9524,7 +9771,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 109,
+          "line": 111,
           "kind": "component",
           "element": "marketplace.delivery-surface-collector.report-export",
           "description": "Writes the run's report from the recorded data, in Markdown only.",
@@ -9538,7 +9785,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 112,
+          "line": 114,
           "kind": "container",
           "element": "marketplace.delivery-surface-backlog",
           "description": "A run shown in the Backlog desktop app, where its work item already lives.",
@@ -9552,7 +9799,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 113,
+          "line": 115,
           "kind": "component",
           "element": "marketplace.delivery-surface-backlog.proxy-server",
           "description": "The stdio server that forwards lifecycle and export calls to the endpoint inside the running Backlog app.",
@@ -9566,10 +9813,10 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 114,
+          "line": 116,
           "kind": "component",
           "element": "marketplace.delivery-surface-backlog.endpoint",
-          "description": "The Backlog address and bearer token, from the environment, then settings, then the default port.",
+          "description": "The Backlog address, from the environment, then settings, then the default port, and the delivery grant's token from the app's broker.",
           "technology": "Node.js"
         }
       },
@@ -9580,7 +9827,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 115,
+          "line": 117,
           "kind": "component",
           "element": "marketplace.delivery-surface-backlog.declared-tools",
           "description": "The tool names this server lists and forwards, export only while Backlog lists it.",
@@ -9594,7 +9841,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 118,
+          "line": 120,
           "kind": "container",
           "element": "marketplace.delivery-surface-canvas",
           "description": "Mermaid and Markdown rendered live beside the files they came from, on one host and with no marketplace entry.",
@@ -9608,7 +9855,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 119,
+          "line": 121,
           "kind": "component",
           "element": "marketplace.delivery-surface-canvas.view",
           "description": "The diagram or document a canvas shows, with its breadcrumb history and nothing persisted.",
@@ -9622,7 +9869,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 120,
+          "line": 122,
           "kind": "component",
           "element": "marketplace.delivery-surface-canvas.canvas-transport",
           "description": "Registers the two canvases, serves their pages on a loopback port with a token, and pushes view changes.",
@@ -9636,7 +9883,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 125,
+          "line": 127,
           "kind": "container",
           "element": "marketplace.delivery-run-view",
           "description": "A run drawn inside Claude Code from the files the surfaces write; not a surface.",
@@ -9650,7 +9897,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 126,
+          "line": 128,
           "kind": "component",
           "element": "marketplace.delivery-run-view.register-module",
           "description": "Polls the run files, infers what they leave out, and draws the pane, band, rows, status line, and gate alerts.",
@@ -9664,7 +9911,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 127,
+          "line": 129,
           "kind": "component",
           "element": "marketplace.delivery-run-view.state-contract",
           "description": "The type declarations of the state the module keeps.",
@@ -9678,7 +9925,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 128,
+          "line": 130,
           "kind": "component",
           "element": "marketplace.delivery-run-view.gate-sound",
           "description": "The clip played when a run reaches a gate or blocks.",
@@ -9692,7 +9939,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 131,
+          "line": 133,
           "kind": "container",
           "element": "marketplace.devbook-config-view",
           "description": "Every repository on this machine, its stamps against the newest and its phase maps, drawn inside Claude Code.",
@@ -9706,7 +9953,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 132,
+          "line": 134,
           "kind": "component",
           "element": "marketplace.devbook-config-view.register-module",
           "description": "Finds the repositories, reads their configs, and draws the rollout pane.",
@@ -9720,7 +9967,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 133,
+          "line": 135,
           "kind": "component",
           "element": "marketplace.devbook-config-view.state-contract",
           "description": "The type contract of the rollout state the module keeps.",
@@ -9734,7 +9981,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 138,
+          "line": 140,
           "kind": "softwareSystem",
           "element": "claude-code",
           "description": "The authoring host that loads manifests, skills, agents, hooks, and MCP servers, and runs scheduled routines.",
@@ -9750,7 +9997,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 139,
+          "line": 141,
           "kind": "softwareSystem",
           "element": "copilot",
           "description": "The second host, loading the same manifest, skill, and hook files and its own extensions.",
@@ -9766,7 +10013,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 140,
+          "line": 142,
           "kind": "softwareSystem",
           "element": "repository",
           "description": "A repository that installs a component and keeps its stamp in .devbook/config.json.",
@@ -9782,7 +10029,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 141,
+          "line": 143,
           "kind": "softwareSystem",
           "element": "github",
           "description": "Runs the checks on every pull request, refreshes the index on a schedule, and is the tracker a flow reports to.",
@@ -9798,7 +10045,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 142,
+          "line": 144,
           "kind": "softwareSystem",
           "element": "routine",
           "description": "Starts a session in a fresh worktree of a repository on the maintainer's machine, with nobody watching.",
@@ -9814,7 +10061,7 @@
           "type": "element",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 143,
+          "line": 145,
           "kind": "softwareSystem",
           "element": "backlog",
           "description": "Holds the work items, reads the committed _meta/ index off disk, and answers as a surface.",
@@ -9830,7 +10077,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 297,
+          "line": 303,
           "kind": "systemContext",
           "key": "context",
           "scope": "marketplace",
@@ -9844,7 +10091,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 302,
+          "line": 308,
           "kind": "container",
           "key": "plugins",
           "scope": "marketplace",
@@ -9858,7 +10105,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 307,
+          "line": 313,
           "kind": "component",
           "key": "devbook",
           "scope": "marketplace.devbook",
@@ -9872,7 +10119,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 312,
+          "line": 318,
           "kind": "component",
           "key": "devbook-code-sync",
           "scope": "marketplace.devbook",
@@ -9886,7 +10133,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 317,
+          "line": 323,
           "kind": "component",
           "key": "devbook-procedures",
           "scope": "marketplace.devbook",
@@ -9900,7 +10147,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 322,
+          "line": 328,
           "kind": "component",
           "key": "devbook-derived",
           "scope": "marketplace.devbook-derived",
@@ -9914,7 +10161,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 327,
+          "line": 333,
           "kind": "component",
           "key": "devbook-openspec",
           "scope": "marketplace.devbook-openspec",
@@ -9928,7 +10175,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 332,
+          "line": 338,
           "kind": "component",
           "key": "devbook-config",
           "scope": "marketplace.devbook-config",
@@ -9942,7 +10189,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 337,
+          "line": 343,
           "kind": "component",
           "key": "devbook-config-view",
           "scope": "marketplace.devbook-config-view",
@@ -9956,7 +10203,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 342,
+          "line": 348,
           "kind": "component",
           "key": "devbook-skills",
           "scope": "marketplace.devbook-skills",
@@ -9970,7 +10217,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 347,
+          "line": 353,
           "kind": "container",
           "key": "devbook-skills-dependencies",
           "scope": "marketplace",
@@ -9984,7 +10231,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 352,
+          "line": 358,
           "kind": "component",
           "key": "delivery",
           "scope": "marketplace.delivery",
@@ -9998,7 +10245,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 357,
+          "line": 363,
           "kind": "component",
           "key": "delivery-phases",
           "scope": "marketplace.delivery",
@@ -10012,7 +10259,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 362,
+          "line": 368,
           "kind": "component",
           "key": "delivery-pr-lane",
           "scope": "marketplace.delivery",
@@ -10026,7 +10273,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 367,
+          "line": 373,
           "kind": "component",
           "key": "delivery-schedule",
           "scope": "marketplace.delivery-schedule",
@@ -10040,7 +10287,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 372,
+          "line": 378,
           "kind": "component",
           "key": "delivery-schedule-entry-points",
           "scope": "marketplace.delivery-schedule",
@@ -10054,7 +10301,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 377,
+          "line": 383,
           "kind": "component",
           "key": "delivery-surface-dashboard",
           "scope": "marketplace.delivery-surface-dashboard",
@@ -10068,7 +10315,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 382,
+          "line": 388,
           "kind": "component",
           "key": "delivery-surface-collector",
           "scope": "marketplace.delivery-surface-collector",
@@ -10082,7 +10329,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 387,
+          "line": 393,
           "kind": "component",
           "key": "delivery-surface-backlog",
           "scope": "marketplace.delivery-surface-backlog",
@@ -10096,7 +10343,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 392,
+          "line": 398,
           "kind": "component",
           "key": "delivery-surface-canvas",
           "scope": "marketplace.delivery-surface-canvas",
@@ -10110,7 +10357,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 397,
+          "line": 403,
           "kind": "component",
           "key": "delivery-run-view",
           "scope": "marketplace.delivery-run-view",
@@ -10124,7 +10371,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 402,
+          "line": 408,
           "kind": "dynamic",
           "key": "authoring-an-asset",
           "scope": "*",
@@ -10138,7 +10385,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 408,
+          "line": 414,
           "kind": "dynamic",
           "key": "materializing-a-component",
           "scope": "marketplace",
@@ -10152,7 +10399,7 @@
           "type": "view",
           "folder": "arc42",
           "path": ".devbook/arc42/workspace.dsl",
-          "line": 421,
+          "line": 427,
           "kind": "dynamic",
           "key": "a-flow-run",
           "scope": "marketplace",
@@ -10915,6 +11162,14 @@
       },
       {
         "data": {
+          "id": "contains:.devbook/arc42/adr/chapter-schema.md->.devbook/arc42/adr/chapter-schema.md#folder-priority",
+          "source": ".devbook/arc42/adr/chapter-schema.md",
+          "target": ".devbook/arc42/adr/chapter-schema.md#folder-priority",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
           "id": "contains:.devbook/arc42/adr/chapter-schema.md->.devbook/arc42/adr/chapter-schema.md#branch-true-devbook",
           "source": ".devbook/arc42/adr/chapter-schema.md",
           "target": ".devbook/arc42/adr/chapter-schema.md#branch-true-devbook",
@@ -11630,6 +11885,14 @@
           "id": "contains:.devbook/arc42/building-blocks/delivery-schedule-entry-points.md#interfaces->.devbook/arc42/building-blocks/delivery-schedule-entry-points.md#in-a-bundle",
           "source": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#interfaces",
           "target": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#in-a-bundle",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/arc42/building-blocks/delivery-schedule-entry-points.md#interfaces->.devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-c4-update",
+          "source": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#interfaces",
+          "target": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-c4-update",
           "type": "contains"
         }
       },
@@ -13379,6 +13642,14 @@
       },
       {
         "data": {
+          "id": "contains:.devbook/arc42/building-blocks/devbook.md#interfaces->.devbook/arc42/building-blocks/devbook.md#c4-update",
+          "source": ".devbook/arc42/building-blocks/devbook.md#interfaces",
+          "target": ".devbook/arc42/building-blocks/devbook.md#c4-update",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
           "id": "contains:.devbook/arc42/building-blocks/devbook.md#interfaces->.devbook/arc42/building-blocks/devbook.md#prose-check",
           "source": ".devbook/arc42/building-blocks/devbook.md#interfaces",
           "target": ".devbook/arc42/building-blocks/devbook.md#prose-check",
@@ -13486,6 +13757,22 @@
           "id": "contains:.devbook/arc42/building-blocks/devbook.md#structure->.devbook/arc42/building-blocks/devbook.md#tech-inventory",
           "source": ".devbook/arc42/building-blocks/devbook.md#structure",
           "target": ".devbook/arc42/building-blocks/devbook.md#tech-inventory",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/arc42/building-blocks/devbook.md#structure->.devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "source": ".devbook/arc42/building-blocks/devbook.md#structure",
+          "target": ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/arc42/building-blocks/devbook.md#structure->.devbook/arc42/building-blocks/devbook.md#code-model",
+          "source": ".devbook/arc42/building-blocks/devbook.md#structure",
+          "target": ".devbook/arc42/building-blocks/devbook.md#code-model",
           "type": "contains"
         }
       },
@@ -13638,6 +13925,46 @@
           "id": "contains:.devbook/arc42/tdr/10-the-c4-rules-run-ahead-of-this-devbook.md->.devbook/arc42/tdr/10-the-c4-rules-run-ahead-of-this-devbook.md#resolution",
           "source": ".devbook/arc42/tdr/10-the-c4-rules-run-ahead-of-this-devbook.md",
           "target": ".devbook/arc42/tdr/10-the-c4-rules-run-ahead-of-this-devbook.md#resolution",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#the-debt",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#the-debt",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#origin",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#origin",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#impact",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#impact",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#affected-components",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#affected-components",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#remediation-options",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md#remediation-options",
           "type": "contains"
         }
       },
@@ -14027,6 +14354,14 @@
       },
       {
         "data": {
+          "id": "contains:.devbook/tech/hosts.md->.devbook/tech/hosts.md#claude-code-function-hook-api",
+          "source": ".devbook/tech/hosts.md",
+          "target": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
           "id": "contains:.devbook/tech/hosts.md->.devbook/tech/hosts.md#copilot-plugin-api",
           "source": ".devbook/tech/hosts.md",
           "target": ".devbook/tech/hosts.md#copilot-plugin-api",
@@ -14091,17 +14426,25 @@
       },
       {
         "data": {
-          "id": "contains:.devbook/design/README.md->.devbook/design/README.md#dashboard",
-          "source": ".devbook/design/README.md",
-          "target": ".devbook/design/README.md#dashboard",
+          "id": "contains:.devbook/tech/tooling.md->.devbook/tech/tooling.md#net-sdk",
+          "source": ".devbook/tech/tooling.md",
+          "target": ".devbook/tech/tooling.md#net-sdk",
           "type": "contains"
         }
       },
       {
         "data": {
-          "id": "contains:.devbook/design/README.md->.devbook/design/README.md#canvas",
-          "source": ".devbook/design/README.md",
-          "target": ".devbook/design/README.md#canvas",
+          "id": "contains:.devbook/tech/tooling.md->.devbook/tech/tooling.md#roslyn",
+          "source": ".devbook/tech/tooling.md",
+          "target": ".devbook/tech/tooling.md#roslyn",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:.devbook/tech/tooling.md->.devbook/tech/tooling.md#aspire-cli",
+          "source": ".devbook/tech/tooling.md",
+          "target": ".devbook/tech/tooling.md#aspire-cli",
           "type": "contains"
         }
       },
@@ -16259,6 +16602,38 @@
       },
       {
         "data": {
+          "id": "related:.devbook/arc42/adr/chapter-schema.md#folder-priority->.devbook/arc42/08-crosscutting-concepts.md#devbook-folder",
+          "source": ".devbook/arc42/adr/chapter-schema.md#folder-priority",
+          "target": ".devbook/arc42/08-crosscutting-concepts.md#devbook-folder",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/adr/chapter-schema.md#folder-priority->.devbook/arc42/building-blocks/devbook.md#devbook-folder",
+          "source": ".devbook/arc42/adr/chapter-schema.md#folder-priority",
+          "target": ".devbook/arc42/building-blocks/devbook.md#devbook-folder",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/adr/chapter-schema.md#folder-priority->.devbook/arc42/adr/c4-model.md",
+          "source": ".devbook/arc42/adr/chapter-schema.md#folder-priority",
+          "target": ".devbook/arc42/adr/c4-model.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/adr/chapter-schema.md#folder-priority->.devbook/arc42/12-glossary.md",
+          "source": ".devbook/arc42/adr/chapter-schema.md#folder-priority",
+          "target": ".devbook/arc42/12-glossary.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
           "id": "related:.devbook/arc42/adr/chapter-schema.md#branch-true-devbook->.devbook/arc42/adr/annotations.md",
           "source": ".devbook/arc42/adr/chapter-schema.md#branch-true-devbook",
           "target": ".devbook/arc42/adr/annotations.md",
@@ -17534,6 +17909,30 @@
           "id": "related:.devbook/arc42/building-blocks/delivery-schedule-entry-points.md#in-a-bundle->.devbook/arc42/adr/plugin-boundaries.md",
           "source": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#in-a-bundle",
           "target": ".devbook/arc42/adr/plugin-boundaries.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-c4-update->.devbook/arc42/building-blocks/devbook.md#c4-update",
+          "source": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-c4-update",
+          "target": ".devbook/arc42/building-blocks/devbook.md#c4-update",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-c4-update->.devbook/arc42/building-blocks/devbook-derived.md#refresh-paths",
+          "source": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-c4-update",
+          "target": ".devbook/arc42/building-blocks/devbook-derived.md#refresh-paths",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-c4-update->.devbook/arc42/adr/c4-model.md",
+          "source": ".devbook/arc42/building-blocks/delivery-schedule-entry-points.md#schedule-c4-update",
+          "target": ".devbook/arc42/adr/c4-model.md",
           "type": "related"
         }
       },
@@ -20115,6 +20514,30 @@
       },
       {
         "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#c4-update->.devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "source": ".devbook/arc42/building-blocks/devbook.md#c4-update",
+          "target": ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#c4-update->.devbook/arc42/building-blocks/devbook.md#code-model",
+          "source": ".devbook/arc42/building-blocks/devbook.md#c4-update",
+          "target": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#c4-update->.devbook/arc42/adr/c4-model.md",
+          "source": ".devbook/arc42/building-blocks/devbook.md#c4-update",
+          "target": ".devbook/arc42/adr/c4-model.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
           "id": "related:.devbook/arc42/building-blocks/devbook.md#prose-check->.devbook/arc42/building-blocks/devbook.md#validate",
           "source": ".devbook/arc42/building-blocks/devbook.md#prose-check",
           "target": ".devbook/arc42/building-blocks/devbook.md#validate",
@@ -20355,6 +20778,62 @@
       },
       {
         "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#c4-generators->.devbook/arc42/building-blocks/devbook.md#c4-update",
+          "source": ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "target": ".devbook/arc42/building-blocks/devbook.md#c4-update",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#c4-generators->.devbook/arc42/building-blocks/devbook.md#c4-model",
+          "source": ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "target": ".devbook/arc42/building-blocks/devbook.md#c4-model",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#c4-generators->.devbook/arc42/adr/c4-model.md",
+          "source": ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "target": ".devbook/arc42/adr/c4-model.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#code-model->.devbook/arc42/building-blocks/devbook.md#c4-update",
+          "source": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "target": ".devbook/arc42/building-blocks/devbook.md#c4-update",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#code-model->.devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "source": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "target": ".devbook/arc42/building-blocks/devbook.md#c4-generators",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#code-model->.devbook/arc42/building-blocks/devbook.md#c4-model",
+          "source": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "target": ".devbook/arc42/building-blocks/devbook.md#c4-model",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/building-blocks/devbook.md#code-model->.devbook/arc42/adr/c4-model.md",
+          "source": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "target": ".devbook/arc42/adr/c4-model.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
           "id": "related:.devbook/arc42/building-blocks/devbook.md#scenario-tools->.devbook/arc42/building-blocks/devbook.md#reconciler",
           "source": ".devbook/arc42/building-blocks/devbook.md#scenario-tools",
           "target": ".devbook/arc42/building-blocks/devbook.md#reconciler",
@@ -20534,6 +21013,46 @@
           "id": "related:.devbook/arc42/tdr/10-the-c4-rules-run-ahead-of-this-devbook.md->.devbook/arc42/06-runtime-view.md#authoring-an-asset",
           "source": ".devbook/arc42/tdr/10-the-c4-rules-run-ahead-of-this-devbook.md",
           "target": ".devbook/arc42/06-runtime-view.md#authoring-an-asset",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/11-risks-and-technical-debt.md",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/11-risks-and-technical-debt.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/tdr/README.md",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/tdr/README.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/building-blocks/delivery-surface-dashboard.md#viewer",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/building-blocks/delivery-surface-dashboard.md#viewer",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/building-blocks/delivery-surface-canvas.md#view",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/building-blocks/delivery-surface-canvas.md#view",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->.devbook/arc42/08-crosscutting-concepts.md#surface",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": ".devbook/arc42/08-crosscutting-concepts.md#surface",
           "type": "related"
         }
       },
@@ -20843,6 +21362,38 @@
       },
       {
         "data": {
+          "id": "depends-on:.devbook/tech/hosts.md#claude-code-function-hook-api->.devbook/tech/hosts.md#claude-code-plugin-api",
+          "source": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "target": ".devbook/tech/hosts.md#claude-code-plugin-api",
+          "type": "depends-on"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/hosts.md#claude-code-function-hook-api->.devbook/arc42/05-building-block-view.md#plugin-folder",
+          "source": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "target": ".devbook/arc42/05-building-block-view.md#plugin-folder",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/hosts.md#claude-code-function-hook-api->.devbook/arc42/building-blocks/delivery-run-view.md",
+          "source": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "target": ".devbook/arc42/building-blocks/delivery-run-view.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/hosts.md#claude-code-function-hook-api->.devbook/arc42/building-blocks/devbook-config-view.md",
+          "source": ".devbook/tech/hosts.md#claude-code-function-hook-api",
+          "target": ".devbook/arc42/building-blocks/devbook-config-view.md",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
           "id": "related:.devbook/tech/hosts.md#copilot-plugin-api->.devbook/arc42/adr/hosts.md",
           "source": ".devbook/tech/hosts.md#copilot-plugin-api",
           "target": ".devbook/arc42/adr/hosts.md",
@@ -20947,25 +21498,41 @@
       },
       {
         "data": {
-          "id": "related:.devbook/design/README.md#dashboard->.devbook/ai/02-deliver.md#flow-skills",
-          "source": ".devbook/design/README.md#dashboard",
-          "target": ".devbook/ai/02-deliver.md#flow-skills",
+          "id": "related:.devbook/tech/tooling.md#net-sdk->.devbook/arc42/building-blocks/devbook.md#code-model",
+          "source": ".devbook/tech/tooling.md#net-sdk",
+          "target": ".devbook/arc42/building-blocks/devbook.md#code-model",
           "type": "related"
         }
       },
       {
         "data": {
-          "id": "related:.devbook/design/README.md#canvas->.devbook/arc42/08-crosscutting-concepts.md#surface",
-          "source": ".devbook/design/README.md#canvas",
-          "target": ".devbook/arc42/08-crosscutting-concepts.md#surface",
+          "id": "related:.devbook/tech/tooling.md#net-sdk->.devbook/arc42/adr/c4-model.md",
+          "source": ".devbook/tech/tooling.md#net-sdk",
+          "target": ".devbook/arc42/adr/c4-model.md",
           "type": "related"
         }
       },
       {
         "data": {
-          "id": "related:.devbook/design/README.md#canvas->.devbook/arc42/05-building-block-view.md#plugin-folder",
-          "source": ".devbook/design/README.md#canvas",
-          "target": ".devbook/arc42/05-building-block-view.md#plugin-folder",
+          "id": "depends-on:.devbook/tech/tooling.md#roslyn->.devbook/tech/tooling.md#net-sdk",
+          "source": ".devbook/tech/tooling.md#roslyn",
+          "target": ".devbook/tech/tooling.md#net-sdk",
+          "type": "depends-on"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/tooling.md#roslyn->.devbook/arc42/building-blocks/devbook.md#code-model",
+          "source": ".devbook/tech/tooling.md#roslyn",
+          "target": ".devbook/arc42/building-blocks/devbook.md#code-model",
+          "type": "related"
+        }
+      },
+      {
+        "data": {
+          "id": "related:.devbook/tech/tooling.md#aspire-cli->.devbook/arc42/building-blocks/devbook-procedures.md#procedure",
+          "source": ".devbook/tech/tooling.md#aspire-cli",
+          "target": ".devbook/arc42/building-blocks/devbook-procedures.md#procedure",
           "type": "related"
         }
       },
@@ -21142,6 +21709,22 @@
           "id": "contains:c4:marketplace.devbook->c4:marketplace.devbook.tech-inventory",
           "source": "c4:marketplace.devbook",
           "target": "c4:marketplace.devbook.tech-inventory",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:c4:marketplace.devbook->c4:marketplace.devbook.code-model",
+          "source": "c4:marketplace.devbook",
+          "target": "c4:marketplace.devbook.code-model",
+          "type": "contains"
+        }
+      },
+      {
+        "data": {
+          "id": "contains:c4:marketplace.devbook->c4:marketplace.devbook.c4-generators",
+          "source": "c4:marketplace.devbook",
+          "target": "c4:marketplace.devbook.c4-generators",
           "type": "contains"
         }
       },
@@ -21840,6 +22423,26 @@
       },
       {
         "data": {
+          "id": "relationship:c4:marketplace.devbook-derived.refresh-paths->c4:marketplace.devbook.c4-generators",
+          "source": "c4:marketplace.devbook-derived.refresh-paths",
+          "target": "c4:marketplace.devbook.c4-generators",
+          "type": "relationship",
+          "description": "Compares the component level with, on a pull request",
+          "technology": "--check"
+        }
+      },
+      {
+        "data": {
+          "id": "relationship:c4:marketplace.devbook-derived.refresh-paths->c4:marketplace.devbook.code-model",
+          "source": "c4:marketplace.devbook-derived.refresh-paths",
+          "target": "c4:marketplace.devbook.code-model",
+          "type": "relationship",
+          "description": "Compares the code level with, on a pull request",
+          "technology": "--check"
+        }
+      },
+      {
+        "data": {
           "id": "relationship:c4:marketplace.devbook-derived->c4:marketplace.devbook",
           "source": "c4:marketplace.devbook-derived",
           "target": "c4:marketplace.devbook",
@@ -22276,6 +22879,24 @@
           "target": "c4:marketplace.devbook.tech-inventory",
           "type": "relationship",
           "description": "Materializes"
+        }
+      },
+      {
+        "data": {
+          "id": "relationship:c4:marketplace.devbook.code-model->c4:marketplace.devbook.c4-model",
+          "source": "c4:marketplace.devbook.code-model",
+          "target": "c4:marketplace.devbook.c4-model",
+          "type": "relationship",
+          "description": "Writes the code level of, under c4/generated/"
+        }
+      },
+      {
+        "data": {
+          "id": "relationship:c4:marketplace.devbook.c4-generators->c4:marketplace.devbook.c4-model",
+          "source": "c4:marketplace.devbook.c4-generators",
+          "target": "c4:marketplace.devbook.c4-model",
+          "type": "relationship",
+          "description": "Writes the generated includes of"
         }
       },
       {
@@ -23608,6 +24229,22 @@
           "id": "c4:.devbook/arc42/tdr/10-the-c4-rules-run-ahead-of-this-devbook.md->c4:marketplace.devbook.c4-model",
           "source": ".devbook/arc42/tdr/10-the-c4-rules-run-ahead-of-this-devbook.md",
           "target": "c4:marketplace.devbook.c4-model",
+          "type": "c4"
+        }
+      },
+      {
+        "data": {
+          "id": "c4:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->c4:marketplace.delivery-surface-dashboard",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": "c4:marketplace.delivery-surface-dashboard",
+          "type": "c4"
+        }
+      },
+      {
+        "data": {
+          "id": "c4:.devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md->c4:marketplace.delivery-surface-canvas",
+          "source": ".devbook/arc42/tdr/11-the-viewers-are-hard-coded-dark.md",
+          "target": "c4:marketplace.delivery-surface-canvas",
           "type": "c4"
         }
       },
