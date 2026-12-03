@@ -138,7 +138,7 @@ and runs one subagent per repository and job from the prompt that job's own sche
 with `Mode: bundle` added. The issue sweep and the weekly retro run in the bundle's own session
 instead, one repository at a time, because their skills call tools a subagent is not given:
 `Workflow` for the sweep, `Agent` and the plan's limits for the retro. At most four run at once and two of them write, never two jobs in one
-repository — across bundles too, by a lock in the checkout's git directory — and a repository's jobs start in the bundle's order; at the plan's usage limit nothing new starts. Every change is a draft pull
+repository — and no two writers across bundles either, by a lock in the checkout's git directory that a job writing nothing ignores — and a repository's jobs start in the bundle's order; at the plan's usage limit nothing new starts. Every change is a draft pull
 request and no job opens an issue. A weekend job writes nothing else; a weekday job — issue
 sweep, merge review — makes the writes its own routine makes. The one report has a row per
 repository and a column per job. The planning is

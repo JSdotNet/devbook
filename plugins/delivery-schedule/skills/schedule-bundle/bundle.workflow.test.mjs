@@ -350,17 +350,30 @@ const lockedBy = (busy) => {
   };
 };
 
-test("every job's prompt checks the cross-bundle lock before rule 1 and holds it while it runs", async () => {
-  const { seen } = await weekday("merge-review", { checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] });
-  const prompt = seen.prompts["merge-review:o/a"];
+test("a writer's prompt checks the cross-bundle lock before rule 1 and holds it while it runs", async () => {
+  const { seen } = await saturday({ checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] });
+  const prompt = seen.prompts["package-update:o/a"];
   assert.match(prompt, /Before rule 1, check the cross-bundle lock\. Its path is `<common>\/schedule-bundle\.lock`/);
   assert.ok(prompt.includes('`git -C "D:/a" rev-parse --path-format=absolute --git-common-dir`'));
-  assert.match(prompt, /names a bundle other than `weekday-merge-review`, and started less than 12 hours ago/);
+  assert.match(prompt, /names a bundle other than `saturday-code-health`, and started less than 12 hours ago/);
   assert.match(prompt, /return the outcome `busy`/);
-  assert.match(prompt, /write it as `weekday-merge-review merge-review <now, ISO UTC>`/);
-  assert.match(prompt, /before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names `weekday-merge-review merge-review`/);
+  assert.match(prompt, /write it as `saturday-code-health package-update <now, ISO UTC>`/);
+  assert.match(prompt, /before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names `saturday-code-health package-update`/);
   assert.match(prompt, /delete the lock, then return the outcome `usage-limit`/);
   assert.ok(prompt.indexOf("cross-bundle lock") < prompt.indexOf("In rule 1, take the `worktree add` branch"));
+});
+
+test("a reader neither waits on nor takes the cross-bundle lock, and every job retries git's own lock files", async () => {
+  const { seen } = await saturday({ checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] });
+  const reader = seen.prompts["security-review:o/a"];
+  assert.match(reader, /This job lands no change, so it takes no cross-bundle lock: neither read nor write `<common>\/schedule-bundle\.lock`/);
+  assert.ok(!/check the cross-bundle lock|outcome `busy`|delete the lock/.test(reader));
+  assert.match(reader, /If the plan's usage limit stops you, return the outcome `usage-limit` at once/);
+  const merge = (await weekday("merge-review", { checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] })).seen.prompts["merge-review:o/a"];
+  assert.match(merge, /takes no cross-bundle lock/);
+  for (const prompt of [reader, merge, seen.prompts["package-update:o/a"]]) {
+    assert.match(prompt, /fails because a `\.lock` file under the common git dir already exists[^]*at most three times/);
+  }
 });
 
 test("a busy repository goes to the back of the queue and runs once another job has settled", async () => {
@@ -379,16 +392,17 @@ test("a busy repository goes to the back of the queue and runs once another job 
 
 test("a repository still busy when nothing else is left is reported not run, and is not asked in a loop", async () => {
   const names = ["a", "b", "c", "d"];
-  const { result, seen } = await weekday("merge-review", {
+  const { result, seen } = await run({
+    jobs: ["devbook-validate"],
     checkouts: names.map((n) => `D:/${n}`),
     reports: names.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`)),
-    onJob: lockedBy({ "merge-review:o/b": 99 }),
+    onJob: lockedBy({ "devbook-validate:o/b": 99 }),
   });
-  const b = cell(result, "o/b", "merge-review");
+  const b = cell(result, "o/b", "devbook-validate");
   assert.equal(b.state, "not-run");
   assert.match(b.reason, /^another bundle's job was still running there: weekday-issue-sweep issue-sweep/);
-  assert.ok(seen.asked["merge-review:o/b"] <= names.length, `asked ${seen.asked["merge-review:o/b"]} times`);
-  for (const n of ["a", "c", "d"]) assert.equal(cell(result, `o/${n}`, "merge-review").state, "done");
+  assert.ok(seen.asked["devbook-validate:o/b"] <= names.length, `asked ${seen.asked["devbook-validate:o/b"]} times`);
+  for (const n of ["a", "c", "d"]) assert.equal(cell(result, `o/${n}`, "devbook-validate").state, "done");
   assert.equal(result.stoppedBy, null);
 });
 
@@ -477,7 +491,7 @@ test("a busy repository waiting at the back is reported not run with the rest wh
     checkouts: names.map((n) => `D:/${n}`),
     reports: names.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`)),
     onJob: (label) => {
-      if (label.endsWith(":o/a")) return { outcome: "busy", pullRequest: "", summary: "weekday-merge-review merge-review 2026-11-18T07:00:00Z", report: "" };
+      if (label.endsWith(":o/a")) return { outcome: "busy", pullRequest: "", summary: "saturday-code-health package-update 2026-11-18T07:00:00Z", report: "" };
       return { outcome: "usage-limit", pullRequest: "", summary: "usage limit", report: "" };
     },
   });

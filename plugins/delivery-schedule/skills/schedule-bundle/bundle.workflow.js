@@ -35,8 +35,20 @@ const MAX_WRITERS = 2
 // over), is stale and replaced. The common git dir is shared by the checkout and every worktree
 // of it, and is in no tree and no diff. A worktree is no such signal: a job that landed a branch
 // leaves its worktree behind for the owner, so a finished job would read as running.
+//
+// Only a job that writes takes the lock or waits on it. A reader lands no change, so it cannot
+// collide with another bundle's work; what two jobs in one checkout can collide on is git's own
+// lock files during a fetch or a `worktree add`, and every job retries those instead. A reader
+// held off by a lock waited on an issue sweep that legitimately ran past two hours in one
+// repository, and the merge review behind it never ran.
+//
+// LOCK_HOURS stays long on purpose. An issue sweep resolves its issues one after another, each
+// near an hour, so a shorter limit reads a live writer's lock as stale and lets a second writer
+// in. Liveness is no better signal: the holder is a subagent or the bundle's own session, with
+// no process of its own to look for, and listing sessions is a host tool, not a host-neutral one.
 const LOCK_FILE = 'schedule-bundle.lock'
 const LOCK_HOURS = 12
+const GIT_RETRY = 'When a `git fetch` or `git worktree add` fails because a `.lock` file under the common git dir already exists, another job in this checkout holds it: wait a minute and try again, at most three times.'
 
 // A subagent of this script is not given the `Workflow` tool, so a job whose skill starts its own
 // scripts through it cannot run here: every issue sweep cell failed so on its first runs. Such a
@@ -132,17 +144,24 @@ function writeRule(job) {
   return `${drafts} Make the writes this job's own routine makes, and no others: ${own}.`
 }
 
+// A writer takes the cross-bundle lock and waits on another bundle's; a reader does neither.
+function lockLine(job) {
+  if (!traits(job).writes) return `- This job lands no change, so it takes no cross-bundle lock: neither read nor write \`<common>/${LOCK_FILE}\`, even when another bundle's job runs in {{repo}}.`
+  return `- Before rule 1, check the cross-bundle lock. Its path is \`<common>/${LOCK_FILE}\`, \`<common>\` being \`git -C "{{checkout}}" rev-parse --path-format=absolute --git-common-dir\`, and it holds one line: \`<bundle> <job> <ISO UTC start>\`. When it exists, names a bundle other than \`${bundle.name}\`, and started less than ${LOCK_HOURS} hours ago, another bundle's job still runs in {{repo}}: do nothing else, and return the outcome \`busy\` with that line as the summary. Otherwise write it as \`${bundle.name} {{name}} <now, ISO UTC>\`, replacing what was there — the one file this job writes outside its worktree — and before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names \`${bundle.name} {{name}}\`.`
+}
+
 const bundleLines = (job) => `This run is the job \`{{name}}\` of the bundle "All repos · ${bundle.title}": ${traits(job).session ? 'run in that bundle\'s own session, one repository at a time,' : 'a subagent of that bundle\'s session,'} not a routine of its own.
 
 Mode: bundle
 
-- Before rule 1, check the cross-bundle lock. Its path is \`<common>/${LOCK_FILE}\`, \`<common>\` being \`git -C "{{checkout}}" rev-parse --path-format=absolute --git-common-dir\`, and it holds one line: \`<bundle> <job> <ISO UTC start>\`. When it exists, names a bundle other than \`${bundle.name}\`, and started less than ${LOCK_HOURS} hours ago, another bundle's job still runs in {{repo}}: do nothing else, and return the outcome \`busy\` with that line as the summary. Otherwise write it as \`${bundle.name} {{name}} <now, ISO UTC>\`, replacing what was there — the one file this job writes outside its worktree — and before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names \`${bundle.name} {{name}}\`.
+${lockLine(job)}
+- ${GIT_RETRY}
 - In rule 1, take the \`worktree add\` branch: this session did not start in a worktree of {{repo}}.
 - The instruction files this session loaded at its start belong to the folder the bundle started in, not to {{repo}}. Once your worktree exists, read its own \`AGENTS.md\` and \`CLAUDE.md\` and follow those as this repository's rules.
 - ${writeRule(job)}
 ${traits(job).session ? `${SESSION[traits(job).session]}
 ` : ''}- End with the report rule 6 asks for, and return it as your structured result with the outcome, the pull request's URL when you opened or updated one, and at most eight words saying what happened.
-- If the plan's usage limit stops you, delete the lock, then return the outcome \`usage-limit\` at once.`
+- If the plan's usage limit stops you, ${traits(job).writes ? 'delete the lock, then ' : ''}return the outcome \`usage-limit\` at once.`
 
 // `{{maxResolve}}` by the rule the repository's own routine is synced with: the stamp's override
 // in `components.schedule.overrides` when it is a whole number, else the schedule's field. An
