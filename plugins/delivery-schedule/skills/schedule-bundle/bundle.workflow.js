@@ -45,16 +45,31 @@ const LOCK_HOURS = 12
 // the same-session fallback in the plugin boundaries record.
 const NO_WORKFLOW_SUMMARY = 'no Workflow in the bundle session'
 
+// The weekly retro runs in the session too, for the same reason with another tool: it delegates
+// its review to a fresh-context agent through `Agent`, and reads the plan's limits from a tool of
+// the live session, neither of which a subagent of this script can count on. In the session the
+// retros also run one repository at a time, so each credit gate reads what the earlier spent.
+const NO_AGENT_SUMMARY = 'no Agent in the bundle session'
+
+// Why a `session` job runs there, keyed by its `session` value: the lines its prompt carries.
+const SESSION = {
+  workflow: `- This job's skill starts its own scripts through the \`Workflow\` tool, so it runs here, in the bundle's own session, where that call is a top-level one: invoke the skill and let it make those calls itself. When the tool is refused or errors, stop there, before any label, comment, close, or branch, and record the outcome \`failed\` with the summary \`${NO_WORKFLOW_SUMMARY}\`.
+- Carry nothing from a repository this session swept earlier into this one: its issues, labels, and findings are its own.`,
+  agent: `- This job's skill delegates its review to a fresh-context agent through the \`Agent\` tool and reads the plan's limits from a tool of the live session, so it runs here, in the bundle's own session, where both are top-level calls: invoke the skill and let it make those calls itself. When the \`Agent\` tool is refused or errors, stop there, before any branch, and record the outcome \`failed\` with the summary \`${NO_AGENT_SUMMARY}\`.
+- A run its credit gate stops, or this week's earlier retro, is no failure: record the outcome \`skipped\`, with the window or the retro that stopped it as the summary.
+- Carry nothing from a repository this session ran earlier into this one: its sessions, runs, and findings are its own.`,
+}
+
 // What each job needs before a subagent starts, and whether it writes. A job missing here is
 // treated as a writer with no precondition — the slower reading, never the unsafe one.
 // `ownWrites` is the GitHub writes a weekday job's own routine makes and the bundle lets it
 // keep; a job without it lands drafts only and writes nothing to an issue. `session` marks a
-// job whose skill starts its own scripts through the `Workflow` tool: it runs in the session.
+// job that runs in the bundle's session rather than as a subagent, keyed into `SESSION`.
 const JOBS = {
   'issue-sweep': {
     writes: true,
     needs: [],
-    session: true,
+    session: 'workflow',
     ownWrites:
       'the classification and marker labels the skill writes, its comments asking a reporter for what is missing or naming a likely duplicate, the closes its own procedure makes on high-confidence evidence with that evidence in the comment, and each resolution as a draft pull request, with the claim, outcome, and failure-marker comments and labels `draft-pr-contract.md` puts on the issue it resolves',
   },
@@ -73,6 +88,7 @@ const JOBS = {
   'devbook-update': { writes: true, needs: [] },
   'package-update': { writes: true, needs: ['nuget'] },
   'security-review': { writes: false, needs: [], detail: true },
+  'weekly-retro': { writes: true, needs: [], session: 'agent' },
 }
 
 // The facts the plan agent reads per checkout, and the reason a job that needs one is skipped.
@@ -124,8 +140,7 @@ Mode: bundle
 - In rule 1, take the \`worktree add\` branch: this session did not start in a worktree of {{repo}}.
 - The instruction files this session loaded at its start belong to the folder the bundle started in, not to {{repo}}. Once your worktree exists, read its own \`AGENTS.md\` and \`CLAUDE.md\` and follow those as this repository's rules.
 - ${writeRule(job)}
-${traits(job).session ? `- This job's skill starts its own scripts through the \`Workflow\` tool, so it runs here, in the bundle's own session, where that call is a top-level one: invoke the skill and let it make those calls itself. When the tool is refused or errors, stop there, before any label, comment, close, or branch, and record the outcome \`failed\` with the summary \`${NO_WORKFLOW_SUMMARY}\`.
-- Carry nothing from a repository this session swept earlier into this one: its issues, labels, and findings are its own.
+${traits(job).session ? `${SESSION[traits(job).session]}
 ` : ''}- End with the report rule 6 asks for, and return it as your structured result with the outcome, the pull request's URL when you opened or updated one, and at most eight words saying what happened.
 - If the plan's usage limit stops you, delete the lock, then return the outcome \`usage-limit\` at once.`
 

@@ -420,6 +420,27 @@ test("a bundle mixing a session job with fanned-out ones runs the others as suba
   assert.equal(result.verdict, "session-pending", "the skill reaches the verdict once the sweep has run");
 });
 
+test("Weekly retro: every cell goes back to the session, a writer of drafts alone, its prompt keeping the Agent and credit-gate lines", async () => {
+  const scheds = { ...schedules, "weekly-retro": { title: "Weekly retro", body: "Run `schedule-weekly-retro` for {{repo}} on {{base}} with threshold `75`." } };
+  const reports = six.map((n) => checkout(`D:/${n}`, `https://github.com/o/${n}`, { enabled: ["weekly-retro"] }));
+  const { result, seen } = await run({ jobs: ["weekly-retro"], name: "weekend-retro", title: "Weekly retro", scheds, checkouts: sixRepos.checkouts, reports });
+  assert.deepEqual(result.jobs.map((j) => [j.name, j.writes]), [["weekly-retro", true]]);
+  assert.deepEqual(seen.starts, [], "a retro never runs as a Workflow subagent: it delegates through Agent");
+  assert.deepEqual(result.session.map((s) => s.repo), six.map((n) => `o/${n}`), "one repository at a time, in checkout order");
+  assert.equal(result.verdict, "session-pending");
+  const prompt = sessionPrompt(result, "o/a", "weekly-retro");
+  assert.match(prompt, /Run `schedule-weekly-retro` for o\/a on main with threshold `75`\./);
+  assert.match(prompt, /"All repos · Weekly retro"/);
+  assert.match(prompt, /run in that bundle's own session, one repository at a time, not a routine of its own/);
+  assert.match(prompt, /delegates its review to a fresh-context agent through the `Agent` tool/);
+  assert.match(prompt, /record the outcome `failed` with the summary `no Agent in the bundle session`/);
+  assert.match(prompt, /A run its credit gate stops, or this week's earlier retro, is no failure: record the outcome `skipped`/);
+  assert.match(prompt, /Carry nothing from a repository this session ran earlier/);
+  assert.match(prompt, /names a bundle other than `weekend-retro`/);
+  assert.match(prompt, /Comment on, label, reopen, or close no issue/);
+  assert.ok(!prompt.includes("`Workflow` tool"), "the retro carries the Agent line, not the sweep's");
+});
+
 test("a run where every cell failed or was not run reads nothing-ran, never a plain success", async () => {
   const failed = await run({
     jobs: ["merge-review"], name: "weekday-merge-review", title: "Merge review",
