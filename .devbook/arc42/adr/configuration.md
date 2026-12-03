@@ -1,8 +1,8 @@
 # Configuration
 
 ```meta
-date: 2026-10-06
-related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#stack-config", ".devbook/arc42/08-crosscutting-concepts.md#stamp", ".devbook/arc42/08-crosscutting-concepts.md#phase", ".devbook/arc42/building-blocks/devbook-config.md#engine-configuration", ".devbook/arc42/adr/flow-engine.md", ".devbook/arc42/adr/install.md", ".devbook/arc42/adr/releases.md"]
+date: 2026-12-03
+related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/adr/sequencer.md", ".devbook/arc42/05-building-block-view.md#stack-config", ".devbook/arc42/08-crosscutting-concepts.md#stamp", ".devbook/arc42/08-crosscutting-concepts.md#phase", ".devbook/arc42/building-blocks/devbook-config.md#engine-configuration", ".devbook/arc42/adr/flow-engine.md", ".devbook/arc42/adr/install.md", ".devbook/arc42/adr/releases.md"]
 c4: ["marketplace.delivery.stack-config", "marketplace.devbook-config.engine-configuration"]
 c4-touches: ["repository"]
 ```
@@ -92,7 +92,7 @@ names the old file while it exists.
 
 **The overlay may only tighten.** A file no reviewer sees may not weaken what a reviewer sees:
 `gates` append, `policy.pr.required`, `policy.qa.ceiling`, `policy.gate.personalValidation`,
-`policy.openspec.scenarios` and `components` are refused, and the check validates the overlay
+`policy.openspec.scenarios`, `policy.autonomy.ceiling` and `components` are refused, and the check validates the overlay
 alone and the merged result. A model or an effort is a cost choice, not a guard, so the overlay
 overrides it. Trusting the overlay because its author could edit the committed file fails on
 visibility, not capability — the committed edit shows in review and the overlay never does.
@@ -157,6 +157,7 @@ makes two developers' session lists readable to each other.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | `policy["autonomy.ceiling"]`: `manual`, `assisted`, `factory`, or `dark`, absent meaning `assisted`, refused in every overlay. It caps the autonomy level a [sequencer](sequencer.md)'s host may run the repository at. The factory configuration itself is not configuration here: its host keeps it per person, and `phases` stays required as the built-in order's wiring. No migration: an added key with a safe default. | Taking a person out of Personal Validation is the one thing the Factory loosens, so a reviewer must see it in a pull request. |
 | 2026-10-06 | The config templates leave `phase-scope`, `phase-implement`, and `phase-review` empty. A model on a fork phase still delegates it. An unconfigured phase runs as the engine contract's *Runs by default* says, not inline. | A model set there delegated the three fork phases, so copying a template as shipped changed how they ran. |
 | 2026-10-06 | `policy.validate.retryBudget` retired. `policy.phases.verification` and `phases.workItemUpdate` become `phases.specCheck` and `phases.reportBack`, after the phase each switches, and a gate's `unattended: skip-point` becomes `skip-phase`. Each old spelling is refused by name and rewritten by delivery's `001-phase-maps`. A `phases` map under a flow the engine does not declare is accepted only when the repository ships that `flow-*` skill; `check.mjs` looks in `.claude/skills/`, `.agents/skills/`, and `.github/skills/` beside `.devbook/`. | Nothing read it once the review and ready budgets bounded the only loops. A misspelt flow is refused rather than read as one nobody runs. |
 | 2026-10-05 | The engine keys become `bindings`, `phases`, `policy`, `gates`, and the optional `areas`. `phases` holds one complete map per flow, keyed by skill name; `extensions`, `bindings["delivery.roles"]`, `bindings["delivery.mcp"]`, and the personal `model-selection.md` fold into it, with no aliases. Model and effort are legal in the committed file as team defaults the overlay overrides, replacing the rule that a model is personal only. Gates attach to phase ids. `policy.review.retryBudget`, `policy.ready.retryBudget`, and `policy.phases.review` join the policy enums. Per [Flow Engine](flow-engine.md). | — |
