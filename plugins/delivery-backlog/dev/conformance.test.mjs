@@ -55,8 +55,6 @@ const FACT_GATES = ["dependencies", "no-impediment", "pr-checks", "in-iteration"
 const WHO_AND_HOW = ["agent", "skill", "model", "effort", "mcp", "before", "after"];
 const PROMPT_KEYS = ["prompt", "instructions", "brief", "text"];
 const GATE_KEYS = ["kind", "purpose", "prompt", "show", "mode", "text", "timeout", "approvingReview", "appliesWhen"];
-const DURATION = /^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/;
-const ID = /^[a-z][a-z0-9-]{0,39}$/;
 
 // ---------------------------------------------------------------------------
 // The checker
@@ -83,30 +81,62 @@ function targetsOf(step) {
     return Object.values(step.next);
 }
 
-function shapeIsValid(config) {
-    if (!isObject(config) || !Array.isArray(config.start) || !isObject(config.lanes)) return false;
-    if (Object.keys(config.lanes).length === 0) return false;
-    for (const [laneId, lane] of Object.entries(config.lanes)) {
-        if (!ID.test(laneId) || !isObject(lane) || !KINDS[lane.flow]) return false;
-        if (!Array.isArray(lane.kinds) || lane.kinds.length === 0 || !lane.kinds.every((k) => KINDS[lane.flow].includes(k))) return false;
-        if (typeof lane.first !== "string" || !isObject(lane.steps) || Object.keys(lane.steps).length === 0) return false;
-        for (const [stepId, step] of Object.entries(lane.steps)) {
-            if (!ID.test(stepId) || !isObject(step) || !("next" in step)) return false;
-            if (["phase", "check", "gate"].filter((k) => k in step).length !== 1) return false;
-            if ("phase" in step && !/^phase-[a-z-]+(:[a-z0-9-]+)?$/.test(step.phase)) return false;
-            if ("check" in step && step.check !== "ready") return false;
-            if ("gate" in step && step.gate !== "personal-validation") {
-                const gate = step.gate;
-                if (!isObject(gate) || !["approval", "notification", ...FACT_GATES].includes(gate.kind)) return false;
-                if (gate.kind === "notification" && !["inform", "ask"].includes(gate.mode)) return false;
-                if ("timeout" in gate && !DURATION.test(gate.timeout)) return false;
+// The subset of JSON Schema 2020-12 factory.schema.json uses, so the schema itself is what
+// decides `shape` here and a keyword it gets wrong fails a vector.
+const SCHEMA = json(path.join(RESOURCES, "factory.schema.json"));
+
+function typeOf(v) {
+    if (v === null) return "null";
+    if (Array.isArray(v)) return "array";
+    if (Number.isInteger(v)) return "integer";
+    return typeof v;
+}
+
+function valid(v, s) {
+    if (s.$ref) return valid(v, s.$ref.split("/").slice(1).reduce((node, key) => node[key], SCHEMA));
+    if (s.type) {
+        const types = [].concat(s.type);
+        if (!types.includes(typeOf(v)) && !(types.includes("number") && typeOf(v) === "integer")) return false;
+    }
+    if ("const" in s && JSON.stringify(v) !== JSON.stringify(s.const)) return false;
+    if (s.enum && !s.enum.some((e) => JSON.stringify(e) === JSON.stringify(v))) return false;
+    if (typeof v === "string") {
+        if (s.pattern && !new RegExp(s.pattern, "u").test(v)) return false;
+        if (s.minLength !== undefined && v.length < s.minLength) return false;
+    }
+    if (typeof v === "number") {
+        if (s.minimum !== undefined && v < s.minimum) return false;
+        if (s.maximum !== undefined && v > s.maximum) return false;
+    }
+    if (Array.isArray(v)) {
+        if (s.minItems !== undefined && v.length < s.minItems) return false;
+        if (s.uniqueItems && new Set(v.map((x) => JSON.stringify(x))).size !== v.length) return false;
+        if (s.items && !v.every((x) => valid(x, s.items))) return false;
+    }
+    if (isObject(v)) {
+        const keys = Object.keys(v);
+        if (s.required && !s.required.every((k) => k in v)) return false;
+        if (s.minProperties !== undefined && keys.length < s.minProperties) return false;
+        if (s.propertyNames && !keys.every((k) => valid(k, s.propertyNames))) return false;
+        for (const k of keys) {
+            if (s.properties && k in s.properties) {
+                if (!valid(v[k], s.properties[k])) return false;
+            } else if (s.additionalProperties === false) {
+                return false;
+            } else if (isObject(s.additionalProperties) && !valid(v[k], s.additionalProperties)) {
+                return false;
             }
-            if ("budget" in step && !(Number.isInteger(step.budget) && step.budget >= 1)) return false;
-            if (!(step.next === null || typeof step.next === "string" || (isObject(step.next) && Object.keys(step.next).length > 0))) return false;
         }
     }
+    if (s.allOf && !s.allOf.every((sub) => valid(v, sub))) return false;
+    if (s.anyOf && !s.anyOf.some((sub) => valid(v, sub))) return false;
+    if (s.oneOf && s.oneOf.filter((sub) => valid(v, sub)).length !== 1) return false;
+    if (s.not && valid(v, s.not)) return false;
+    if (s.if && (valid(v, s.if) ? s.then && !valid(v, s.then) : s.else && !valid(v, s.else))) return false;
     return true;
 }
+
+const shapeIsValid = (config) => valid(config, SCHEMA);
 
 /** Every step id reachable from `from` without passing through a step for which `stop` holds. */
 function reachable(steps, from, stop) {
@@ -287,6 +317,26 @@ test("the schema's step fields are the contract's: who-and-how, structure, nothi
     assert.deepEqual(fields, expected);
     assert.deepEqual(schema.$defs.gate.properties.kind.enum, ["approval", "notification", ...FACT_GATES]);
     assert.deepEqual(Object.keys(schema.$defs.condition.properties), ["target", "paths"]);
+});
+
+test("the schema refuses a bad enum, a bad id, or a stray key anywhere, not only in a lane", () => {
+    const base = () => structuredClone(json(path.join(RESOURCES, "defaults", "lanes.json")));
+    const cases = [
+        (c) => (c.autonomy = { level: "bogus" }),
+        (c) => (c.ship = { checks: { skill: "delivery:fix-pr-checks" } }),
+        (c) => (c.start = ["update-base", 2]),
+        (c) => (c.extra = true),
+        (c) => (c.lanes.bug.steps.implement.effort = "huge"),
+        (c) => (c.lanes.bug.steps.review.next.clean = "Build Test"),
+        (c) => (c.lanes.bug.steps.dependencies = { gate: { kind: "dependencies", timeout: "3 days" }, next: "implement" }),
+        (c) => (c.lanes.bug.steps.hold = { gate: { kind: "approval", purpose: "vibes" }, next: "implement" }),
+        (c) => (c.lanes.bug.steps.both = { phase: "phase-verify", check: "ready", next: "summary" }),
+    ];
+    for (const mutate of cases) {
+        const c = base();
+        mutate(c);
+        assert.deepEqual(check(c), ["shape"], String(mutate));
+    }
 });
 
 for (const vector of vectors) {

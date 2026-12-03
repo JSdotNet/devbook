@@ -14,7 +14,8 @@ is the single source its checker, its seed, and its vectors point at.
 
 - **`start`** is the shared start, `["update-base", "scope"]`. Scope derives the kind, and the
   kind picks the one lane that claims it.
-- **`lanes`**, keyed by id. A lane has a `flow`, the `kinds` it claims — `flow-code`'s change
+- **`entry.onStart`**, optional, is the status a run moves its Backlog entry to when it starts.
+- **`lanes`**, keyed by id. A lane has a display `name`, a `flow`, the `kinds` it claims — `flow-code`'s change
   kinds, or `flow-spec`'s folders `arc42`, `domain`, `tech`, `design`, `ai` — the step it begins
   at in `first`, and its `steps`, keyed by id.
 - **A step is one block:** `phase` (a `phase-*` id, qualifier allowed), `check: "ready"`, or
@@ -24,6 +25,8 @@ is the single source its checker, its seed, and its vectors point at.
 - **`next`** is one step id for every outcome, an object keyed by the block's outcomes, `scope`
   to go back to the shared start, or `null` to end. A step with `when` takes its `skipped` edge
   for any other kind. Any block may end `blocked`, which stops the run and is never an edge.
+- **`budget`** bounds how often a run passes its step within one unit of work — Review's rounds
+  per slice, the ready check's returns. Spent, the run goes to the next gate with the open items.
 - **`withReview`** is `in-turns`, a slice built and then reviewed, or `together`, Review reading
   a snapshot of a finished slice while Implement builds the next.
 - **A gate** is `"personal-validation"` or `{ kind, … }`: `approval` with `purpose`, `prompt`,
@@ -56,11 +59,11 @@ runs keep the last valid version. A checker reports every refusal it finds, each
 | `personal-validation-condition` | A condition on Personal Validation other than `target: "default-branch"` | Nothing reaches the default branch without it |
 | `gate-inside-together` | Implement and Review `together` that do not edge straight to each other | They overlap, so there is no moment to hold at |
 | `unbounded-cycle` | A cycle with no `budget` on any of its steps | Every loop needs a bound |
-| `unknown-outcome` | A `next` key the block never reports, or `skipped` without `when` | The edge could never be taken |
+| `unknown-outcome` | A `next` key the block never reports — `skipped` included, unless the step has `when` | The edge could never be taken |
 | `unknown-field` | A key outside the step's fields: `app` off Verify, who-and-how on the ready check | A step chooses only what `config.json` could |
 | `personal-validation-field` | Any key on Personal Validation but `gate`, `next`, `appliesWhen` | It takes no agent, model, or budget |
 | `fact-gate-timeout` | A fact gate without a `timeout` | A wait must end |
-| `pr-checks-before-validation` | A `pr-checks` gate reachable before `personal-validation` | The draft pull request opens there |
+| `pr-checks-before-validation` | A `pr-checks` gate reachable before `personal-validation` | Personal Validation's handoff opens the draft pull request |
 | `unknown-step` | A `first` or `next` naming no step of the lane, other than `scope` | The edge leads nowhere |
 | `missing-edge` | An object `next` without an edge for an outcome the block reports | The run would stop at an answer it was given |
 
