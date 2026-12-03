@@ -80,6 +80,14 @@ workspace "jsdotnet-devbook" {
                     stamp = component "Stamp" "Records the plugin version, the CLI range, and the materialized files." "JSON"
                 }
 
+                devbook-changes = container "devbook-changes" "The change lane without OpenSpec: a change is whole copies of the chapters it will change, kept current and landed by a three-way merge." "Claude Code plugin" {
+                    change-tool = component "Change Tool" "Creates, checks, rebases, and lands a change, and imports an OpenSpec one." "Node script"
+                    lane-rule = component "Lane Rule" "The host rule that states the change folder's shape and its plan." "Markdown"
+                    proposing = component "Proposing a Change" "Writes the copies, the change, the solution, and the plan." "Skill"
+                    landing = component "Landing a Change" "Rebases, lands, and checks a change in the last step's pull request." "Skill"
+                    adoption = component "Adoption" "Vendors the tool, installs the rule, stamps the repository, and retires OpenSpec." "Skill"
+                }
+
                 delivery-schedule = container "delivery-schedule" "Work that runs with nobody watching, and the catalog of triggers that fires it." "Claude Code plugin" {
                     schedule = component "Schedule" "One trigger pairing a cadence, a target, the plugins it needs, and a self-contained prompt." "Markdown"
                     schedule-selection = component "Schedule Selection" "The schedules a repository chose and the cadence overrides it set." "JSON"
@@ -159,6 +167,8 @@ workspace "jsdotnet-devbook" {
 
         # Between plugins, in the direction of the coupling
         marketplace.devbook-openspec -> marketplace.devbook "Lands a change as deltas against the chapters" "dependencies: devbook >=1.32.0 <2.0.0"
+        marketplace.devbook-changes -> marketplace.devbook "Lints a copy and imports a delta with its tools" "dependencies: devbook >=1.38.0 <2.0.0"
+        marketplace.devbook-changes -> marketplace.devbook-openspec "Imports its open changes and retires it from a repository" "undeclared"
         marketplace.delivery-schedule -> marketplace.delivery "Targets the engine's skills and never a flow" "dependencies: delivery >=1.0.0 <2.0.0"
         marketplace.delivery-schedule -> marketplace.devbook "Wraps prose-check and the devbook checks" "undeclared"
         marketplace.delivery -> marketplace.devbook "Drafts devbook folders with flow-spec and checks chapters at spec-check" "undeclared, TDR 4"
@@ -220,6 +230,13 @@ workspace "jsdotnet-devbook" {
         marketplace.devbook-openspec.landing -> marketplace.devbook-openspec.step-state "Checks the gates through"
         marketplace.devbook-openspec.change-rule -> marketplace.devbook.change "Keeps OpenSpec's skills to the shape of"
         marketplace.devbook-openspec.landing -> marketplace.devbook.change "Merges the deltas of"
+
+        # devbook-changes
+        marketplace.devbook-changes.proposing -> marketplace.devbook-changes.change-tool "Creates and checks a change with"
+        marketplace.devbook-changes.landing -> marketplace.devbook-changes.change-tool "Rebases and lands a change with"
+        marketplace.devbook-changes.adoption -> marketplace.devbook-changes.change-tool "Vendors, and imports OpenSpec changes with"
+        marketplace.devbook-changes.adoption -> marketplace.devbook-changes.lane-rule "Installs"
+        marketplace.devbook-changes.change-tool -> marketplace.devbook.change "Imports the deltas of"
 
         # devbook-config
         marketplace.devbook-config.init-service -> marketplace.devbook-config.stack-report "Starts from"
@@ -311,7 +328,12 @@ workspace "jsdotnet-devbook" {
             autolayout lr
         }
 
-        component marketplace.devbook-config "devbook-config" "The stack report, the engine configuration, and the services over them." {
+        component marketplace.devbook-changes "devbook-changes" "The change tool, the lane rule, and how a change is proposed, landed, and adopted." {
+            include *
+            autolayout lr
+        }
+
+        component marketplace.devbook-config "devbook-config""The stack report, the engine configuration, and the services over them." {
             include *
             autolayout lr
         }

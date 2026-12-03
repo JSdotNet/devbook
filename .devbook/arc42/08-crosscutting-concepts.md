@@ -552,7 +552,7 @@ plugins it may name. A lower layer never names a higher one.
 | Layer | Depends on | Example |
 | --- | --- | --- |
 | L0 foundation | Nothing. Works with only itself installed | `devbook` |
-| L1 extension | One foundation | `devbook-openspec` |
+| L1 extension | One foundation | `devbook-openspec`, `devbook-changes` |
 | L2b bridge | Two stacks at once, deliberately | none |
 | L3 surface | Neither direction, and never declared: resolved from the live tool list | the four `delivery-surface-*` plugins |
 
@@ -650,6 +650,7 @@ supporting.
 | --- | --- | --- | --- |
 | This chapter | every block | Shared Kernel | No — it is the vocabulary, not a plugin |
 | [devbook](building-blocks/devbook.md) | [devbook-openspec](building-blocks/devbook-openspec.md) | Customer/Supplier | Yes, `devbook >=1.32.0 <2.0.0` |
+| [devbook](building-blocks/devbook.md) | [devbook-changes](building-blocks/devbook-changes.md) | Customer/Supplier | Yes, `devbook >=1.38.0 <2.0.0` |
 | [devbook-openspec](building-blocks/devbook-openspec.md) | [delivery](building-blocks/delivery.md) | Separate Ways | No — a repository binds its `spec` and `tracker` providers by name; unbound, OpenSpec's `openspec-apply-change` builds the step |
 | [devbook](building-blocks/devbook-procedures.md#procedure), for the procedures | [delivery](building-blocks/delivery.md) | Separate Ways | No — the engine names the skills `run` and `capture` and their paths, never the plugin; absent, a flow does without |
 | [delivery](building-blocks/delivery.md) | [delivery-schedule](building-blocks/delivery-schedule.md) | Customer/Supplier | Yes, `delivery >=1.0.0 <2.0.0` |

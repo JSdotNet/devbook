@@ -45,6 +45,7 @@ Backlog's map for this repository, per the [chapter schema record](../adr/chapte
 | [devbook-code-sync](devbook-code-sync.md) | Inside devbook | A chapter and the code implementing it brought back into agreement, in whichever direction is behind |
 | [devbook-procedures](devbook-procedures.md) | Inside devbook | The five things a repository knows how to do and no plugin can write |
 | [devbook-openspec](devbook-openspec.md) | L1 on devbook | The change lane: OpenSpec installed and configured so a change is chapter deltas, proposed, agreed, built step by step, and archived |
+| [devbook-changes](devbook-changes.md) | L1 on devbook | The change lane without OpenSpec: a change is whole chapter copies, rebased and landed by a three-way merge, with a plan Backlog imports |
 | [devbook-skills](devbook-skills.md) | L0 foundation | Reusable guidance any plugin names and none depends on |
 | [devbook-config](devbook-config.md) | L0 foundation | What this stack is, what this machine has, and how this repository is wired |
 | [delivery](delivery.md) | L0 foundation | One unit of work carried from request to review-ready change inside one session |
