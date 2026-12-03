@@ -342,26 +342,36 @@ Weekly retro and every job not about the repositories stay one routine each. The
 what the first weekday run must prove, are in
 [the plugin boundaries record](../adr/plugin-boundaries.md).
 
-A bundle tells whether another bundle's job still runs in a repository by a lock file,
-`schedule-bundle.lock` in that checkout's common git directory. A job's first step reads it:
-another bundle's lock younger than twelve hours sends the job back at once as busy, and anything
-else is replaced with the job's own line — bundle, job, start time — which its last step
-deletes. The common git directory is shared by the checkout and every worktree of it, and is in
+A bundle tells whether another bundle's job that writes still runs in a repository by a lock
+file, `schedule-bundle.lock` in that checkout's common git directory. A writing job's first step
+reads it: another bundle's lock younger than twelve hours sends the job back at once as busy,
+and anything else is replaced with the job's own line — bundle, job, start time — which its last
+step deletes. A job that writes nothing, such as merge review, security review, drift
+verification, or a digest, neither reads nor writes the lock. It lands no change, so it cannot
+collide with another bundle's work. On 3 December 2026 an issue sweep held Backlog's lock for
+just over two hours while it resolved two issues one after the other, and the merge review that
+fired behind it skipped that repository. What two jobs in one checkout can still collide on is
+git's own lock files during a fetch or a `worktree add`, so every job retries one of those up to
+three times rather than failing. The common git directory is shared by the checkout and every worktree of it, and is in
 no tree and no diff. A worktree is not the signal, because a job that landed a branch leaves its
 worktree for the owner, so a finished job would read as running. A lock a crashed job left
 behind holds another bundle off for twelve hours at most, and never its own bundle, which runs
-one job per repository and so reads its own lock as stale. The script puts a busy repository at
+one job per repository and so reads its own lock as stale. Twelve hours is long on purpose. An
+issue sweep resolves its issues one at a time, each close to an hour, so a shorter limit would
+read a live writer's lock as stale and let a second writer in. Whether the holder still runs is
+no better signal: the holder is a subagent or the bundle's own session, with no process of its
+own to look for, and listing sessions is a tool one host offers and the other does not. The script puts a busy repository at
 the back of the queue, asks it again once another job has settled, and reports it not run when
 nothing else is left. Reading and writing the lock are two steps, so two bundles starting in one
-repository in the same moment could both pass; the two hours between the weekday bundles are
-what rule that out. The lock is the prompt's protocol, followed by the job: the tests prove the
+repository in the same moment could both pass; the calendar rules that out, since the issue
+sweep is the only weekday bundle that writes and the two weekend bundles fire a day apart. The lock is the prompt's protocol, followed by the job: the tests prove the
 queue around a busy job and the lines that ask for it, not a model's reading of the file.
 
 | Invariant | Enforced at | Evidence |
 | --- | --- | --- |
 | At most four subagents run at once, at most two of them jobs that write | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | No two jobs run in the same repository at once, reader or writer | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
-| No bundle starts a job in a repository where another bundle's job still runs; one still busy at the end is reported not run | bundle skill, the lock its prompt holds | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
+| No bundle starts a job that writes in a repository where another bundle's writing job still runs; one still busy at the end is reported not run. A job that writes nothing never waits on the lock | bundle skill, the lock a writer's prompt holds | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | Issue sweep in a bundle resolves the repository's own `maxResolve`, the stamp's override included | prompt assembly | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | An issue sweep in a bundle never runs as a workflow subagent: the script hands each sweep back with its prompt, in checkout order, for the bundle's own session to run one at a time | bundle skill, `session` in `JOBS` | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | A run where cells were set to run and none landed a draft or finished reads *Nothing ran*, never a plain success; a precondition's skip is not a failure | bundle skill, `verdict` in its result | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
