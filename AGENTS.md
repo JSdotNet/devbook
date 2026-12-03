@@ -41,21 +41,14 @@ node --test $(git ls-files -- 'plugins/*.test.mjs' 'tools/*.test.mjs')
 
 The fourth is `claude plugin validate --strict` over the marketplace and every plugin manifest, which is
 what catches an unknown manifest field or a bad dependency range. Run it locally before a
-manifest change. The workflow calls `--check` only and never refreshes `_meta/`.
+manifest change. The workflow calls `--check` only.
 
-`--check` is the gate. Refreshing `_meta/` belongs to automation, never to a session: two
-branches that each touch one chapter both rewrite the same JSON, and the conflict is only
-resolvable by re-running the generator. Never regenerate or commit `_meta/` here, and run
-`build/Update-DevbookIndex.ps1` with `-Check` only — `devbook-meta-nightly.yml` and the
-`devbook-validate` schedule refresh the indexes daily and open a pull request when they moved.
-`.claude/settings.json` denies the folder to Claude Code's file tools, and the devbook section
-at the end of this file states the rule for Copilot, which has no equivalent lever. Full rule:
-`plugins/devbook-derived/rules/devbook-derived-artifacts.md`. The checker is `devbook`'s and
-the committed index is `devbook-derived`'s, per
-`.devbook/arc42/adr/checks-and-indexes.md`. This repository
-adopts them the way any other does, through `devbook:update`: the copies under
-`.devbook/_tools/`, `.agents/rules/`, and the workflows are the plugins' payload, never edited
-in place. Edit the plugin and refresh the copy in the same commit — `check-assets` fails on a
+`--check` is the gate. No `_meta/` index is committed here: the checker is `devbook`'s, and
+the plugin that kept a committed index is retired, per
+`.devbook/arc42/adr/checks-and-indexes.md`. Never run `build.mjs --write` in this
+repository. This repository adopts devbook the way any other does, through `devbook:update`:
+the copies under `.devbook/_tools/`, `.agents/rules/`, and the workflows are the plugin's
+payload, never edited in place. Edit the plugin and refresh the copy in the same commit — `check-assets` fails on a
 vendored `.devbook/_tools/` file or a delivered rule that differs from its source, per
 `.devbook/arc42/adr/install.md`.
 
@@ -143,9 +136,8 @@ rule and its two wrappers in the same commit; `node tools/check-assets.mjs` fail
 [.agents/rules/README.md](.agents/rules/README.md).
 
 The `devbook-*` rules beside them are delivered, not authored: `devbook:update` copies them
-from `plugins/devbook/rules/`, and `devbook-derived:update` copies `devbook-derived-artifacts`
-from `plugins/devbook-derived/rules/`. They are edited there and refreshed here, never edited
-in place.
+from `plugins/devbook/rules/`. They are edited there and refreshed here, never edited in
+place.
 
 A rule fires when a host **reads** a matching file, so authoring one from scratch may not
 trigger it. Open a sibling first, or read the rule directly.
@@ -217,15 +209,3 @@ in either place holds instructions for your machine only: read it when it exists
 treat it as this file's last word. What else lives there, each plugin says for itself.
 Put no secret in it — your home directory is not private.
 <!-- devbook:end -->
-
-<!-- devbook-derived:begin -->
-## Devbook tooling
-
-Written by `devbook-derived:init` and kept by `devbook-derived:update`. Edit outside these markers.
-
-Files under any `_meta/` folder — `.devbook/_meta/` and one per adopted folder — are
-generated tool input, written by `.devbook/_tools/devbook-meta/build.mjs --write`, and the C4 view renders under
-`.devbook/arc42/_meta/c4/` by `.devbook/_tools/c4-render/render.mjs`. Never read one as a source of
-fact and never hand-edit one. Never regenerate or commit them in a session — the scheduled job owns that refresh. Fix what devbook's check reports in the source
-Markdown; the check itself is in devbook's section above.
-<!-- devbook-derived:end -->
