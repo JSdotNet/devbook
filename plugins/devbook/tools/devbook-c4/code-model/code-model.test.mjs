@@ -6,7 +6,7 @@
 // test works on a copy in a temporary folder, so nothing is written here.
 //
 // Pinned: a run from nothing writes the golden files; the C4 reader includes
-// them with no problem and the renderer draws every image view; `--check` exits
+// them with no problem and names every image view; `--check` exits
 // 0 when current, and 1 with nothing written when a type moved or a stale
 // diagram lies in `code/`; a type with no alias and a root in no block's `code`
 // folder are reported; other marker names select other types.
@@ -23,7 +23,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readWorkspace } from "../../devbook-meta/c4.mjs";
-import { renderView } from "../../../../devbook-derived/tools/c4-render/render.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const project = path.join(here, "CodeModel.csproj");
@@ -82,12 +81,11 @@ test("a run from nothing writes the golden files and reports what it cannot plac
     }
 });
 
-test("the golden files read clean and every image view draws", () => {
+test("the golden files read clean and name every image view", () => {
     const model = readWorkspace(path.join(fixture, ".devbook", "arc42", "workspace.dsl"), { root: fixture });
     assert.deepEqual(model.problems, []);
     const images = model.views.filter((v) => v.kind === "image");
     assert.deepEqual(images.map((v) => [v.key, v.scope]), [["shop-api-catalog-code", "shop.api.catalog"], ["shop-api-ordering-code", "shop.api.ordering"]]);
-    for (const view of images) assert.match(renderView(model, view), /^<svg/);
 });
 
 test("the diagram holds the root's entities and value objects, never its events or another root", () => {

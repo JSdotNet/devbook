@@ -33,7 +33,7 @@ hand it one. Every one of them is also runnable by hand.
 | Skill | Does | Lands as |
 |---|---|---|
 | `schedule-c4-update` | Runs `devbook:c4-update` and lands what moved in the generated C4 model; the only run that refreshes and compares level 2, since it can start the AppHost | A draft pull request |
-| `schedule-devbook-validate` | Runs `devbook:validate` over every adopted folder, fixes what it reports, refreshes the committed indexes where `devbook-derived` keeps them | A pull request, and a report naming what `devbook-config:doctor` finds needs a person |
+| `schedule-devbook-validate` | Runs `devbook:validate` over every adopted folder, fixes what it reports | A pull request, and a report naming what `devbook-config:doctor` finds needs a person |
 | `schedule-devbook-update` | Runs `devbook-config:update` with the safe answer at every question, so outstanding migrations run and stale copies are refreshed; never touches the scheduler | A draft pull request, or a report naming the person's step that is left |
 | `schedule-devbook-verify` | Runs `devbook:verify-change` over every sync unit, with no direction, and opens an issue per unit with a `code-ahead` or `conflict` row nothing already covers; writes no chapter and plans no capture | One `devbook-drift` issue per such unit, and a report with the whole table; run by a bundle with `bundle` set, the table alone, in the bundle report |
 | `schedule-instruction-review` | Cuts what changes nothing in the instruction assets a model loads, per `resources/instruction-tightening.md` | A draft pull request, one commit per file |

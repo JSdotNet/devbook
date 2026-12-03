@@ -66,7 +66,7 @@ related: [".devbook/arc42/building-blocks/delivery.md#change-kind"]
 - **Escalates:** a new decision or bounded context to `flow-spec`.
 - **Never:** implements anything or writes a chapter.
 - **Reads:** chapters from the corpus the devbook checker prints from the Markdown, never from a
-  committed `_meta/` index, and never a folder whole.
+  `_meta/` index, and never a folder whole.
 
 It also lists the [journeys](devbook.md#scenario-tools) the item references, which `implement`,
 `verify`, and `spec-check` work from. It reads them from the journey register in the same printed

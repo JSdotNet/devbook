@@ -11,9 +11,9 @@ Runs under *Running an Entry Point* in `../../resources/report-contract.md`.
 
 ## Purpose
 
-Keep the generated part of the C4 model level with the code on a cadence. Levels 3 and 4 are
-also compared in CI, by `devbook-derived`'s drift workflow; level 2 is refreshed and compared
-only here, because only a local routine can start the AppHost.
+Keep the generated part of the C4 model level with the code on a cadence. Every level is
+refreshed and compared here, and level 2 only here, because only a local routine can start the
+AppHost.
 
 ## Inputs
 
@@ -38,4 +38,4 @@ only here, because only a local routine can start the AppHost.
 - Do not edit `aspire-map.json`, a `<Description>`, or a `domain/` alias to silence a report:
   each is a person's call, and the run lists it under *Needs you*.
 - Do not commit the `aspire describe` output or leave the AppHost instance running.
-- Do not refresh `_meta/` or the rendered views here; their scheduled job owns that refresh.
+- Do not write a `_meta/` folder: no index or view render is committed.

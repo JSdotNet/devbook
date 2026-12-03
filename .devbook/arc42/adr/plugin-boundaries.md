@@ -1,7 +1,7 @@
 # Plugin Boundaries
 
 ```meta
-date: 2026-12-01
+date: 2026-12-03
 related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/05-building-block-view.md#config-plugin", ".devbook/arc42/05-building-block-view.md#schedule-plugin", ".devbook/arc42/building-blocks/README.md", ".devbook/arc42/building-blocks/devbook-skills.md", ".devbook/arc42/08-crosscutting-concepts.md#plugin", ".devbook/arc42/08-crosscutting-concepts.md#layer", ".devbook/arc42/08-crosscutting-concepts.md#role", ".devbook/arc42/08-crosscutting-concepts.md#schedule", ".devbook/arc42/tdr/4-delivery-depends-on-devbook.md", ".devbook/arc42/adr/flow-engine.md", ".devbook/arc42/adr/surfaces.md"]
 c4: ["marketplace"]
 ```
@@ -10,8 +10,8 @@ Every plugin is self-contained under `plugins/<name>/` and either works alone or
 what it needs. There are three ways to couple — a declared dependency on a lower layer, a
 bridge plugin depending on both sides, a surface capability resolved from the live tool list —
 and a lower layer never names a higher one. What the marketplace ships is the convention
-(`devbook`), the engine (`delivery`), one extension each for review, the committed index, the
-change lane, and unattended work, an L0 plugin of guidance callers name by skill and of planning a person runs, four surfaces,
+(`devbook`), the engine (`delivery`), one extension each for the
+change lane and unattended work, an L0 plugin of guidance callers name by skill and of planning a person runs, four surfaces,
 and a guide that names every plugin and depends on none. The repository's procedures are part of
 the convention: a repository adopts them in `devbook`'s stamp the way it adopts a folder. An
 extension owns procedure, never schema or state. The specialists are published
@@ -75,6 +75,7 @@ weekend and two on weekdays, and every other schedule stays one routine per repo
 
 | Bundle | Fires, local time | Jobs, in order |
 | --- | --- | --- |
+| 2026-12-03 | `devbook-derived` leaves the marketplace; no plugin keeps a committed index. | It was adopted nowhere but here. |
 | Saturday code health | Saturday 05:00 | Devbook stack update, then package update and security review |
 | Sunday devbook review | Sunday 04:00 | Devbook validate, technology graph refresh, devbook verify, prose check, instruction review, then the weekly update and change report as the digest |
 | Issue sweep | Monday to Friday 06:00 | Issue sweep |
@@ -235,8 +236,8 @@ stop at the engine keys and invoke `devbook:init` or `devbook:update` for the st
 plugin directories on purpose: where a plugin is installed is a fact about a host and nothing
 else, and no slot exists for it.
 
-**The committed index is an extension.** A repository that wants `_meta/` committed enables
-`devbook-derived` and runs its `init`; one that does not never sees a derived file
+**The committed index was an extension, and is retired.** `devbook-derived` kept `_meta/`
+committed where a repository enabled it; none did but this one, so it left the marketplace
 ([checks and indexes](checks-and-indexes.md)). The review plugin had no rule, no install, and
 no stamp, and once contract 38 moved review state to the hosts it had nothing left to write:
 it is removed, and `chapter-review` is `devbook`'s ([annotations](annotations.md)).
@@ -406,6 +407,7 @@ belongs to a person's map.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | `devbook-derived` leaves the marketplace; no plugin keeps a committed index. | It was adopted nowhere but here. |
 | 2026-11-18 | Merge review and issue sweep become weekday bundles, `All repos · Merge review` and `All repos · Issue sweep`, replacing nine per-repository routines once each first run passes and a person says yes. Issue sweep fires at 06:00 and merge review at 08:00, and no bundle starts a job in a repository where another bundle's job still runs. A weekday job makes the writes its own routine makes, verdict comments or labels, evidence-backed closes, and drafts, while the weekend bundles stay drafts only. The cap stays, with merge review a reader. Issue sweep keeps each repository's `maxResolve`. The first run proves a sweep can call `Workflow` from a bundle subagent; if it cannot, the sweep bundle runs its jobs one at a time in its own session. | Both weekend bundles passed their first runs, and these two jobs had stayed out for their cadence alone. |
 | 2026-11-10 | Saturday code health ships: a repository's jobs start in the bundle's order, package update takes only majors where Dependabot covers NuGet and skips a repository with no .NET package manifest, and security review's findings go into the bundle report instead of issues. | A reader filling a free slot could start security review before the stack update, whose finding explains a later failure; Dependabot already proposes the minor and patch bumps where it covers NuGet; a bundle opens no issue. |
 | 2026-11-10 | A bundle runs no two jobs in one repository, read-only ones included. | Every job fetches into its repository's checkout and adds a worktree there, so two readers race on the same refs as two writers do. |

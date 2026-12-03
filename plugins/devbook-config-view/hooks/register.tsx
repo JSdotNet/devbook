@@ -17,14 +17,13 @@ const SELECTED = { plugin: 'devbook-config-view', key: 'selected' } as const
 /** Stamp key → the plugin whose marketplace version it is measured against, in reconcile order. */
 const COMPONENTS: Record<string, string> = {
   devbook: 'devbook',
-  derived: 'devbook-derived',
   openspec: 'devbook-openspec',
   delivery: 'delivery',
   schedule: 'delivery-schedule',
 }
 
-/** A stamp whose plugin folded into another; present at all, it is retired. */
-const FOLDED_STAMPS = ['devbook-procedures']
+/** A stamp whose plugin folded into another or left the marketplace; present at all, it is retired. */
+const FOLDED_STAMPS = ['devbook-procedures', 'derived']
 
 const RETIRED_BINDINGS = ['delivery.roles', 'delivery.mcp']
 const RETIRED_FLOWS = ['flow-update-packages', 'flow-project']

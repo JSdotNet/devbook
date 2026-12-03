@@ -5,8 +5,8 @@
 // Cytoscape.js `elements` JSON, which most graph libraries consume natively or
 // map from trivially.
 //
-// Consumed by the `build.mjs` CLI and by the devbook-graph canvas, so
-// the CLI output and the live view can never disagree.
+// Consumed by the `build.mjs` CLI and by any viewer that imports it, so
+// the CLI output and a live view can never disagree.
 
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
@@ -1135,7 +1135,7 @@ export function projectScope(graph, scope) {
 
 /**
  * Build the serializable index document for one scope, following the
- * derived-artifacts convention.
+ * `_meta/` layout.
  *
  * Pass a pre-built graph to project several scopes without re-reading disk.
  * `folders` is the set of devbook folders this repository actually adopts,
