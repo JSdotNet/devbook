@@ -33,7 +33,7 @@ user to run something themselves.
 
 | Situation | Route to |
 |---|---|
-| The change requires a new architectural decision | `flow-spec`, which records it in `arc42/` |
+| The change requires a new architectural decision, or reverses the architecture choice a record holds | `flow-spec`, which records it in `arc42/` |
 | The change requires a new bounded context or service boundary | `flow-spec` for the boundary decision, then `flow-code`'s create kind |
 | The change reshapes the **documented** domain model — a new aggregate root, a changed aggregate invariant, or a renamed concept in the ubiquitous language | `flow-spec`, which owns `domain/`; skip this row when the repository keeps no `domain/` folder |
 | The change requires a cross-cutting redesign | `flow-spec`, as a proposed decision first |
@@ -42,7 +42,11 @@ user to run something themselves.
 Everything else — an unwritten specification, absent acceptance criteria, a bug with no
 reproduction, a request that arrived as one sentence — is derived in Scope, not escalated.
 Adding a field, an entity, or a method inside an existing aggregate is ordinary
-implementation work: only a change to the documented model itself escalates. A later phase
+implementation work: only a change to the documented model itself escalates. A change
+that contradicts only layout, interaction, or a business rule written into an existing
+decision record is no new architectural decision: it updates the `design/` or `domain/`
+chapter (through `flow-spec`, or in Scope when the repository keeps neither) and moves the
+stale text out of the record. Only reversing the architecture choice itself escalates. A later phase
 that hits a spec problem returns `revise: phase-scope` rather than redesigning inline.
 
 Scope searches in a sub-agent and decides in the owner session — see **Scope Searches,

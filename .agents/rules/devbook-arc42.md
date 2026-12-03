@@ -169,8 +169,12 @@ contested term the model now depends on. The test is what reversing it would
 cost. A choice a reader could reverse with a find-and-replace is not a record.
 Naming, folder layout, process rules, who owns what, and how a document is
 written are not architecture: the rule, chapter, or bounded context that states
-them carries the reason in a sentence, and no record is opened. A decision an
-organization already records elsewhere is linked, not copied.
+them carries the reason in a sentence, and no record is opened. Screen layout,
+interaction, and business rules are not architecture either: layout and interaction
+live in `design/` or the context's `features.md`, and a business rule in the
+context's `requirements.md` or an invariants subpage. A record that depends on one
+links that chapter and never restates it. A decision an organization already
+records elsewhere is linked, not copied.
 
 For a technology, the test reads: could a dependency-update pull request reverse the
 choice inside one building block, without migrating data or changing a contract
