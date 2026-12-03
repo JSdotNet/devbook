@@ -77,9 +77,9 @@ Owned by [delivery-schedule](building-blocks/delivery-schedule.md).
 
 Also called: schedule catalog, trigger files.
 
-The set of schedule files the plugin ships: the defaults, readable as defaults. A repository
-selects from it and overrides a cadence or a `maxResolve` in its own stamp rather than by editing
-the file. An upgrade can therefore move a shipped default without silently reverting or silently keeping somebody's
+The set of schedule and job files the plugin ships: the defaults, readable as defaults. A
+repository selects from it and overrides a cadence or a `maxResolve` in its own stamp rather than
+by editing the file. An upgrade can therefore move a shipped default without silently reverting or silently keeping somebody's
 choice.
 
 ## Change

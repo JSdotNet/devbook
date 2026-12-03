@@ -110,7 +110,8 @@ classDiagram
   associations: a target that resolves to nothing degrades one stage rather than failing a
   load.
 - A stamp lives in the consuming repository, not in the plugin, and is written only by the
-  plugin's own install skill. It relates to migrations by id presence in its ledger, never by
+  plugin's own install skill. `components.schedule` carries no `pluginVersion`: it is the
+  repository's opt-in alone, and nothing reads which release wrote it. It relates to migrations by id presence in its ledger, never by
   comparing versions.
 
 ## Marketplace
@@ -318,9 +319,11 @@ Five words carry the shape:
 
 - **Entry point:** a `schedule-*` skill that picks its own input, so it needs no person to hand
   it one.
-- **Bundle:** one schedule that runs several catalog jobs across every repository on the
-  machine, one subagent per repository and job.
-- **Catalog:** the set of schedule files a plugin ships.
+- **Bundle:** one schedule that runs several jobs across every repository on the machine that
+  opted in to them, one subagent per repository and job.
+- **Job:** a target and a prompt with no cadence of its own, fired only by a bundle. A
+  repository opts in by naming it in `components.schedule.enabled`.
+- **Catalog:** the set of schedule and job files a plugin ships.
 - **Preamble:** the unattended rules every prompt starts with, stated once.
 - **Scheduler:** whatever the live session exposes that turns a name, a cron expression, a
   repository, and a prompt into a scheduled session. It is resolved by capability, and absent is
