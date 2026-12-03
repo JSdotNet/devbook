@@ -6,7 +6,6 @@ cron: "0 12 * * 0,6"
 target: delivery-schedule:schedule-bundle
 requires: [delivery-schedule]
 tools: [Bash, Read, Write, Edit, Glob, Grep, Skill, Workflow, Agent]
-result: github
 jobs: [weekly-retro]
 ---
 

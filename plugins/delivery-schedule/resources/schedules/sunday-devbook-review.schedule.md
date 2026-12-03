@@ -6,7 +6,6 @@ cron: "0 4 * * 0"
 target: delivery-schedule:schedule-bundle
 requires: [delivery-schedule]
 tools: [Bash, Read, Write, Edit, Glob, Grep, Skill, Workflow, Agent]
-result: github
 jobs: [devbook-validate, c4-update, tech-update, devbook-verify, prose-check, instruction-review, weekly-update, change-report]
 ---
 

@@ -19,7 +19,6 @@ export const meta = {
 //   preamble:  'the text of resources/schedule-preamble.md'
 //   checkouts: ['D:/Repos/devbook', ...]   ext.delivery-schedule.checkouts, user layer only
 // }
-// The pickup gate is never passed: a bundle has no pickup check.
 
 if (!args || !args.bundle || !Array.isArray(args.bundle.jobs) || !args.schedules || typeof args.preamble !== 'string' || !Array.isArray(args.checkouts)) {
   throw new Error('bundle.workflow.js requires args.bundle.jobs[], args.schedules, args.preamble, and args.checkouts[]. Invoke it through the schedule-bundle skill.')
@@ -162,7 +161,6 @@ Mode: bundle
 
 ${lockLine(job)}
 - ${GIT_RETRY}
-- In rule 1, take the \`worktree add\` branch: this session did not start in a worktree of {{repo}}.
 - The instruction files this session loaded at its start belong to the folder the bundle started in, not to {{repo}}. Once your worktree exists, read its own \`AGENTS.md\` and \`CLAUDE.md\` and follow those as this repository's rules.
 - ${writeRule(job)}
 ${traits(job).session ? `${SESSION[traits(job).session]}

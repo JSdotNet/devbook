@@ -110,13 +110,8 @@ renamed — are exactly the ones a per-folder split would not see.
 enabled is reported and skipped, never scheduled.
 
 A report is the run's last message in its own session, never an issue, per
-`resources/report-contract.md`. A report whose earlier runs were skipped reaches its window
-back to the last run that was not, so nothing between two runs is lost.
-
-A report-only schedule would wait for you: while an earlier run of a `result: session`
-schedule is still unarchived, the next run replies `Skipped: …` and stops. No schedule in the
-catalog carries that gate today: every report-only job reports into its bundle's one report. The rule is in `resources/schedule-catalog-contract.md` under
-*The Pickup Gate*.
+`resources/report-contract.md`. A report-only job reports into its bundle's one report, and
+no run waits on the one before it.
 
 ## The four catalog skills
 
@@ -218,5 +213,5 @@ node plugins/delivery-schedule/tools/schedule-catalog/check.mjs
 ```
 
 Fails on a malformed entry, a cron that could fire more than hourly, a target that is a flow
-or does not exist, a schedule that is not a bundle, a `requires` list that omits the target's plugin, or a placeholder the
-contract does not name.
+or does not exist, a schedule that is not a bundle, a `maxResolve` on a schedule rather than a
+job, a `requires` list that omits the target's plugin, or a placeholder the contract does not name.

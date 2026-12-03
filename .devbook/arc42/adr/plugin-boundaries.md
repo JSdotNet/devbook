@@ -219,11 +219,12 @@ exist to remove. So the lines a bundle adds to each prompt state its own write r
 weekday rule extends the weekend one for these two jobs alone; nothing a weekend job may write
 changes.
 
-**A bundle has no pickup check.** Its changes wait on GitHub as drafts, and its report buries
-nothing, because the app now archives a session left inactive for seven days. The check had
-made every skipped run one more unarchived session, and 226 sat open on 2026-11-06. The weekday
-bundles have none either: merge review and issue sweep report to GitHub, and their routines
-never had one.
+**No run waits on the one before it.** A bundle's changes wait on GitHub as drafts, and its
+report buries nothing, because the app now archives a session left inactive for seven days. The
+pickup check that once held a report-only schedule until its last session was archived had made
+every skipped run one more unarchived session, and 226 sat open on 2026-11-06. It went with the
+last schedule that was not a bundle, together with the `result` field that chose it and the
+schedule-level `maxResolve`, which only a job uses.
 
 **A bundle finds its repositories on this machine, and that list is personal.** It reads each
 main checkout's `components.schedule` selection and deduplicates by `origin` remote, because one
@@ -447,6 +448,7 @@ belongs to a person's map.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-04 | The pickup gate, the schedule's `result` field, and its `maxResolve` are removed, and the preamble's rule 1 always adds the run's own worktree. No migration: the fields lived in shipped catalog files, never in a repository's stamp. | Once every schedule is a bundle, none of them was reachable. |
 | 2026-12-03 | `c4-update` becomes a job of Sunday devbook review, after `devbook-validate`, skipped where there is no `arc42/` folder or no `.csproj`. `004-c4-update-job` drops its `cron` override, and no schedule is left per repository. | A bundle subagent can start an isolated AppHost, no repository had selected the schedule, and it alone kept the per-repository path alive. |
 | 2026-12-03 | A bundle's job is never a per-repository schedule: the thirteen jobs move to `delivery-schedule`'s `resources/jobs/` with no cadence, `components.schedule.enabled` is a repository's opt-in that the bundle reads, no entry or no list is no job, and the entry drops `pluginVersion` through `003-bundled-jobs`. `c4-update` is the one per-repository schedule left. | Every routine a bundle covered had been deleted, a job selectable both ways could fire twice, and a version only per-repository routines read was noise. |
 | 2026-12-03 | The weekly retro ships as a weekend bundle, `All repos · Weekly retro`, at 12:00 local time on Saturday and Sunday: it runs in the bundle's own session one repository at a time, and a credit-gate stop is a skipped cell. | A hand-made bundle ran it across the machine with nothing to sync it; the retro delegates through `Agent` and reads the plan's limits, which a bundle subagent cannot count on. |
