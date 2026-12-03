@@ -13,8 +13,8 @@ installed. The [sequencer record](../adr/sequencer.md) holds the decision and it
 **Owns**
 
 - one stdio MCP server that forwards the sequencer's calls to the MCP endpoint inside the running app
-- the factory contract: the building blocks, required or optional, with each block's outcomes, the
-  lane shape, the gate kinds, and the rules a configuration must meet
+- the factory contract: the lane shape, the gate fields, and the rules a configuration must meet
+  over the blocks and outcomes [delivery](delivery.md) publishes, each rule with a refusal code
 - the default lanes Backlog seeds a repository's configuration from
 - the conformance vectors, valid and invalid configurations Backlog's own tests must agree with
 
