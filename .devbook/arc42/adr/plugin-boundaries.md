@@ -311,6 +311,15 @@ forking a dozen skills against a project that releases every few weeks, and it n
 only as the `spec` and `tracker` providers a repository binds, so a repository without an engine
 builds each step through OpenSpec's own `openspec-apply-change`.
 
+**A second lane keeps the idea and drops OpenSpec.** `devbook-changes`, another L1 over
+`devbook`, holds a change as whole copies of the chapters it will change, with the commit they
+were taken from, so `git merge-file` carries main's edits in and lands the copies with only a
+true overlap left for a person. Merging the change's pull request is the agreement, and
+`plan.md` is a Backlog import plan whose steps point at the copies. It sits beside
+`devbook-openspec` while repositories move: its `init` imports their open OpenSpec changes
+through devbook's own merge and retires OpenSpec. The trade-off is a full copy per touched
+chapter, against a delta's single section.
+
 **Showing before telling is a plugin of its own, named by skill and never by plugin.** A
 person takes in a diagram, a file tree, or a type signature faster than the paragraph that
 describes it. Three places want that: a devbook chapter, a pull request description, and the
@@ -437,6 +446,7 @@ belongs to a person's map.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | `devbook-changes` is a second change lane, an L1 over `devbook` beside `devbook-openspec`: a change is whole copies of the chapters it will change under `.devbook/changes/<name>/`, kept current and landed by `git merge-file` against the commit the copies were taken from, agreed by merging its pull request, and planned as a Backlog import plan. Its `init` imports a repository's open OpenSpec changes and retires OpenSpec. | Deltas copied whole sections with no record of their source, so every edit on main had to be repeated by hand in every open change; the OpenSpec CLI added a fixed root, a recurring `specs/` folder, and a validate that checked nothing of devbook's. |
 | 2026-12-03 | A bundle's job is never a per-repository schedule: the thirteen jobs move to `delivery-schedule`'s `resources/jobs/` with no cadence, `components.schedule.enabled` is a repository's opt-in that the bundle reads, no entry or no list is no job, and the entry drops `pluginVersion` through `003-bundled-jobs`. `c4-update` is the one per-repository schedule left. | Every routine a bundle covered had been deleted, a job selectable both ways could fire twice, and a version only per-repository routines read was noise. |
 | 2026-12-03 | The weekly retro ships as a weekend bundle, `All repos · Weekly retro`, at 12:00 local time on Saturday and Sunday: it runs in the bundle's own session one repository at a time, and a credit-gate stop is a skipped cell. | A hand-made bundle ran it across the machine with nothing to sync it; the retro delegates through `Agent` and reads the plan's limits, which a bundle subagent cannot count on. |
 | 2026-12-03 | `devbook-derived` leaves the marketplace; no plugin keeps a committed index. | It was adopted nowhere but here. |
