@@ -1,6 +1,6 @@
 ---
 name: schedule-run
-description: 'Fire one of this repository''s schedules now, outside its cadence, and report the run. Use when: running a routine or automation now, testing one after delivery-schedule:init or update, or re-running one that failed.'
+description: 'Fire one of this machine''s bundles now, outside its cadence, and report the run. Use when: running a routine or automation now, testing one after delivery-schedule:update, or re-running one that failed.'
 ---
 
 # schedule run
@@ -11,14 +11,13 @@ The scheduler and the identity rule are in `resources/schedule-catalog-contract.
 
 ## Steps
 
-1. **Take the schedule name.** Without one, list the selection from `components.schedule` and
-   ask. A job, a file under `../../resources/jobs/`, has no routine of its own: name the
+1. **Take the bundle name.** Without one, list the bundles under `../../resources/schedules/`
+   and ask. A job, a file under `../../resources/jobs/`, has no routine of its own: name the
    bundles that list it and fire one of those instead, or run its target skill by hand.
 2. **Resolve the local scheduler** from the live tool list, never a cloud one. None: say it is fired from the host's
    own page, and stop.
-3. **Find it**: `list`, matched on `<owner>/<repo> · <title>`, or `All repos · <title>` for a
-   bundle, which needs no stamp. Not found: say so and point at `delivery-schedule:init`, or
-   `delivery-schedule:update` where `components.schedule` exists or the name is a bundle.
+3. **Find it**: `list`, matched on `All repos · <title>`; it needs no stamp. Not found: say so
+   and point at `delivery-schedule:update` for the bundles.
 4. **Confirm before firing.** Show the name, the target skill, and what the run may open — a
    pull request on `schedule/<name>/`, an issue its skill opens for a finding — and wait for a yes.
    Then `run`.

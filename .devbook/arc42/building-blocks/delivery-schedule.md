@@ -46,8 +46,8 @@ proved before it is trusted.
 | `init` | skill | A person, or `devbook-config:init` during a fan-out |
 | `update` | skill | A person, or `devbook-config:update` during a fan-out |
 | `schedule-status`, `schedule-run` | skills | A person, from a session |
-| `resources/schedules/*.schedule.md` | catalog, the shipped trigger files: `c4-update` and the five bundles | `init` and `update`, reading a repository's selection against it |
-| `resources/jobs/*.job.md` | catalog, the thirteen jobs a bundle runs, each with a target and a prompt and no trigger | `schedule-bundle`, and `init` and `update` for the opt-in |
+| `resources/schedules/*.schedule.md` | catalog, the shipped trigger files: the five bundles | `init` and `update`, reading a repository's selection against it |
+| `resources/jobs/*.job.md` | catalog, the fourteen jobs a bundle runs, each with a target and a prompt and no trigger | `schedule-bundle`, and `init` and `update` for the opt-in |
 | Eight contracts, listed below | contracts | The skills, by path |
 | `scripts/resolve-issue.workflow.js` | work script | The issue sweep, and another plugin's sweep resolving an item the same way, per `draft-pr-contract.md` |
 | `skills/schedule-bundle/bundle.workflow.js` | work script | `schedule-bundle`, through the host's workflow tool |
@@ -55,6 +55,7 @@ proved before it is trusted.
 | `migrations/001-weekend-cadence/` | migration | `update`, in its first step: named the routines whose catalog default moved; inert since every name it moved became a job or was retired |
 | `migrations/002-retired-schedules/` | migration | `update`, in its first step: names the retired schedules a stamp still carries |
 | `migrations/003-bundled-jobs/` | migration | `update`, in its first step: removes `pluginVersion` and every job's `cron` override from the stamp |
+| `migrations/004-c4-update-job/` | migration | `update`, in its first step: removes `c4-update`'s `cron` override, now that a bundle runs it |
 | `SessionStart` hook | hook | Either host, at session start |
 | `components.schedule` | stamp in the stack config | Written by `init` and `update` alone, read by [devbook-config](devbook-config.md) |
 
@@ -83,26 +84,17 @@ entry point. The rest are below.
 ```meta
 ```
 
-- **Does:** `init` asks which jobs the repository takes part in and which per-repository
-  schedules to enable, and stamps the answer; `update` reads the selection from that stamp.
-  Both create or update the selected per-repository schedules through whatever scheduler the
-  live session exposes, disable the deselected, and record the selection under this
-  component's stamp: the [Schedule Selection](#schedule-selection) aggregate, drawn under
-  [From Catalog to Scheduler](#from-catalog-to-scheduler).
+- **Does:** `init` asks which jobs the repository takes part in and stamps the answer;
+  `update` runs the stamp's migrations, changes the selection on request, and rewrites it.
+  Both record the selection under this component's stamp: the
+  [Schedule Selection](#schedule-selection) aggregate, drawn under
+  [From Catalog to Scheduler](#from-catalog-to-scheduler). Neither creates a routine for a
+  repository: only a [bundle](#bundle) has one, synced by `update` at machine level.
 - **Refuses:** `init` where `components.schedule` exists, and `update` where it does not.
-- **Skips:** a schedule whose `requires` names a plugin the syncing session has not loaded, and
-  names the plugin, since a routine from the same checkout loads the same set.
-- **Stops:** a sync from a worktree, since the routine would keep a folder removed with it.
-- **Local routines only:** a routine runs on this machine, in the repository's main checkout,
-  with the plugins installed there. It works in a fresh worktree of its own: the one the host
-  starts it in, since the routine's worktree option is on by default, or one the run adds when
-  the option is off.
+- **Disables:** a routine `<owner>/<repo> · <title>` left for a job or a retired schedule, and
+  any enabled cloud copy carrying the repository's name, so nothing fires beside a bundle.
 - **Never:** creates a routine through a cloud scheduler, because a cloud session starts on a
-  clone without this marketplace's plugins and cannot reach its skill. Every sync disables an
-  enabled cloud copy carrying the repository's name, so a schedule never fires twice.
-- **Matches:** entries by `<owner>/<repo> · <title>`, so a second sync updates rather than
-  duplicates. No scheduler id has to be written into the repository, which keeps anything
-  personal out of it.
+  clone without this marketplace's plugins and cannot reach its skill.
 - **Bundles:** one routine for the whole machine, matched by `All repos · <title>`. `update`
   syncs them at machine level when a person asks for the bundles, from any folder that is not a
   worktree, and needs no stamp. It reads the checkouts and the enabled bundles from the user's
@@ -266,12 +258,11 @@ and why a trigger can be created, disabled, and re-created without touching what
 | A cron expression that could fire more than hourly is rejected | `check.mjs` | untested |
 | The `requires` list names the target's own plugin | `check.mjs` | untested |
 | Every prompt begins with the preamble, stated once and not restated per schedule | prompt assembly | untested |
-| A `result: session` run does no work while an earlier run of the same schedule is unarchived and did not skip; a `result: github` run never waits | pickup gate, prompt assembly | untested |
-| Every schedule declares `result` as `session` or `github` | `check.mjs` | untested |
+| Every schedule is a bundle and carries no `maxResolve` | `check.mjs` | untested |
 | A trigger whose target plugin the repository has not enabled is reported and skipped, never scheduled | `init`, `update` | untested |
 | Schedules are matched by name, so a second sync updates rather than duplicates | `init`, `update` | untested |
 | No placeholder the contract does not name appears in a prompt | `check.mjs` | untested |
-| A schedule's `maxResolve` is the default its README catalog row and its target skill state | `check.mjs` | untested |
+| A job's `maxResolve` is the default its README catalog row and its target skill state | `check.mjs` | untested |
 
 The value objects it holds:
 
@@ -286,11 +277,11 @@ The value objects it holds:
   admissible: an [entry point](delivery-schedule-entry-points.md#entry-point), a fan-out skill
   such as a [bundle](#bundle)'s, and a read-and-report skill. A flow is not, for the reason under [Model](#model).
 - **Prompt:** what the scheduled session is given, assembled from the shared
-  [preamble](../12-glossary.md#preamble) and the schedule's own task half. It has to be
+  [preamble](../12-glossary.md#preamble) and the job's own task half. It has to be
   self-contained: the session starts with nothing but the repository, so it cannot remember
-  anything the prompt does not say. The preamble's first rule puts the run on a fresh worktree
-  of the base branch, the host's own when the worktree option is on and one it adds otherwise.
-  The checkout the routine starts from is therefore never the one it edits.
+  anything the prompt does not say. The preamble's first rule has the run add a fresh worktree
+  of the base branch, so the checkout it starts from is never the one it edits; a bundle's
+  routine keeps the host's worktree option off.
 
 ### Schedule Selection
 
@@ -299,8 +290,7 @@ related: [".devbook/arc42/08-crosscutting-concepts.md#stamp", ".devbook/arc42/05
 ```
 
 It records the repository's opt-in under `components.schedule` in the stack config: the jobs it
-takes part in when a bundle runs them, the per-repository schedules it runs, and any cadence or
-`maxResolve` it overrode. This block's `init` and `update` alone write it. A repository with no
+takes part in when a bundle runs them, and any `maxResolve` it overrode. This block's `init` and `update` alone write it. A repository with no
 entry, or with no `enabled` list in it, takes part in no job: every job runs unattended and most
 of them write, so a bundle runs only what the repository named. The entry records no plugin
 version, since which release wrote it is no fact about the repository.
@@ -315,22 +305,16 @@ under the devbook config directory, beside the machine's choice of bundles.
 | --- | --- | --- |
 | Nothing personal is written into the repository | `init`, `update` | untested |
 | The selection is written by this block's `init` and `update` and by nothing else | `init`, `update` | untested |
-| A deselected schedule is disabled rather than deleted, so re-selecting it does not duplicate | `init`, `update` | untested |
-| A job is never created or updated as a per-repository routine, and a routine left for one is disabled | `update` | untested |
-| A job loses its `cron` override and keeps every other override field, and the entry carries no `pluginVersion` | `update`, `003-bundled-jobs` | `unit:node:plugins/delivery-schedule/migrations/003-bundled-jobs/migrate.test.mjs` |
+| No routine is created for a repository, and a routine left for a job is disabled | `init`, `update` | untested |
+| A job loses its `cron` override and keeps every other override field, and the entry carries no `pluginVersion` | `update`, `003-bundled-jobs`, `004-c4-update-job` | `unit:node:plugins/delivery-schedule/migrations/003-bundled-jobs/migrate.test.mjs`, `unit:node:plugins/delivery-schedule/migrations/004-c4-update-job/migrate.test.mjs` |
 | A bundle runs a job only in a repository whose selection names it; no entry or no `enabled` list is no job | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
-| A name is a job or a schedule, never both | `check.mjs` | untested |
+| A name is a job or a schedule, never both, and every schedule is a bundle | `check.mjs` | untested |
 | A retired name is dropped and its routine disabled, never a failure | `update` | `migrate.test.mjs`, the drop only |
 | A routine whose title is no catalog schedule, job, or retired schedule is left alone | `update` | untested |
-| A schedule that would start without its skill is refused rather than created | `init`, `update` | untested |
+| A job whose plugin this machine has not loaded is reported, never run as if it would reach its skill | `update` at machine level | untested |
 
-The value object it holds:
-
-- **Cadence Override:** a repository's replacement for a catalog cadence. It is a value in the
-  selection rather than an edit to the catalog file, so an upgrade can move the shipped default
-  without silently reverting or silently keeping somebody's choice. It applies to a
-  per-repository schedule alone: a job runs on its [bundle](#bundle)'s cadence, and `update`
-  removes a job's.
+A cadence is never a repository's choice: a job runs on its [bundle](#bundle)'s cadence, and
+`update` drops any `cron` override the entry still carries.
 
 ### Bundle
 
@@ -355,13 +339,16 @@ each checkout that the script decides on.
 | Bundle | Fires, local time | Jobs, in order |
 | --- | --- | --- |
 | Saturday code health | Saturday 05:00 | `devbook-update`, then `package-update` and `security-review` |
-| Sunday devbook review | Sunday 04:00 | `devbook-validate`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, then `weekly-update` and `change-report` as the digest |
+| Sunday devbook review | Sunday 04:00 | `devbook-validate`, `c4-update`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, then `weekly-update` and `change-report` as the digest |
 | Issue sweep | Monday to Friday 06:00 | `issue-sweep` |
 | Merge review | Monday to Friday 08:00 | `merge-review` |
 | Weekly retro | Saturday and Sunday 12:00 | `weekly-retro` |
 
-`c4-update` is the one per-repository schedule left, because it starts the AppHost and no
-bundle can. The reasons, and what the first weekday run must prove, are in
+No job has a routine of its own. `c4-update` follows `devbook-validate` so that the two jobs
+that write `arc42/` run back to back. Its place changes nothing else, because every job builds
+from the base branch and no later job reads the C4 model. It runs only where the repository has
+an `arc42/` folder and a `.csproj`, the source every C4 level is generated from. The reasons,
+and what the first weekday run must prove, are in
 [the plugin boundaries record](../adr/plugin-boundaries.md).
 
 A bundle tells whether another bundle's job that writes still runs in a repository by a lock
@@ -403,7 +390,7 @@ queue around a busy job and the lines that ask for it, not a model's reading of 
 | A weekend bundle's job comments on, labels, and closes no issue; a weekday bundle's job makes the writes its skill makes run by hand and no more | the prompt the bundle passes, from `ownWrites` in `JOBS` | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | A repository is run once, however many checkouts carry its selection, deduplicated by `origin` | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | A job's preconditions are checked before any subagent starts | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
-| No pickup check holds a bundle back | prompt assembly | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
+| No job's prompt waits on an earlier run | prompt assembly | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | The list of checkouts is never written into a repository | bundle skill, `update` | untested |
 | A routine left for a job is deleted only once a finished bundle run shows its job's cell there as a draft or done, and only after the person confirms | `update` at machine level | untested |
 
@@ -458,6 +445,7 @@ It checks the shipped catalog for:
 - a malformed entry
 - a cron that could fire more than hourly
 - a target that is a flow or does not exist
+- a schedule that is not a bundle, which nothing would sync
 - a `requires` list omitting the target's plugin
 - a placeholder the contract does not name
 
@@ -480,22 +468,14 @@ A trigger becomes a run below.
 
 ```mermaid
 flowchart TD
-    catalog["The shipped catalog, bundles aside: one trigger file, c4-update"] --> select["A repository selects and overrides cadences"]
-    select --> enabled{"Target's plugin enabled here?"}
-    enabled -->|no| skipped["Reported and skipped. Never scheduled"]
-    enabled -->|yes| loaded{"Has this session loaded every plugin it requires?"}
-    loaded -->|no| refused["Skipped: it would start without its skill"]
-    loaded -->|yes| assemble["Assemble the prompt: preamble + task half"]
-    assemble --> resolve["Resolve the scheduler from the live tool list"]
-    resolve -->|absent| noop["Report, change nothing"]
+    jobs["The shipped jobs"] --> select["A repository names the jobs it takes part in"]
+    select --> migrate["Run the stamp's migrations"]
+    migrate --> resolve["Resolve the scheduler from the live tool list"]
+    resolve -->|absent| stamp
     resolve -->|present| retire["Disable any cloud copy with this name"]
-    retire --> match{"A local entry with this name already?"}
-    match -->|yes| update["Update it"]
-    match -->|no| create["Create it"]
-    update --> jobs["Disable any routine still titled as a job's"]
-    create --> jobs
-    jobs --> stamp["Record the selection, jobs included, under components.schedule"]
-    stamp --> prove(["Fire one by hand and read it back"])
+    retire --> left["Disable any routine still titled as a job's or a retired schedule's"]
+    left --> stamp["Record the selection under components.schedule"]
+    stamp --> bundle(["A bundle runs each named job, synced at machine level"])
 ```
 
 Four skills read the catalog, and all four resolve the scheduler rather than naming one. No
@@ -577,7 +557,7 @@ one plugin here whose subject is a host capability, a divergence on purpose.
 | A machine's devbook config directory | Separate Ways | A bundle reads the list of checkouts from it | The directory's location, per `AGENTS.md` | Which folders a machine holds is personal. |
 | GitHub, through `gh` | A host fact, not a binding: the block consults no tracker binding | Pull requests from dated branches, and the issues a skill opens for a finding | The preamble's publishing rules | A change reaches a person as a pull request; the report stays in the run's session. |
 | [The plugin kernel](../08-crosscutting-concepts.md) | Shared Kernel | Plugin folder, two manifests, marketplace entry, `resources/` contracts, the `components.schedule` stamp | [Chapter 8](../08-crosscutting-concepts.md) | It is packaged, installed, and stamped like everything else here. |
-| A consuming repository | Customer-Supplier, this block supplying | `components.schedule` in the stack config: the selection and any cadence overrides | The stamp shape, and the schedule names | The selection is a repository fact; anything personal about a schedule stays in the scheduler or a machine's own overlay. |
+| A consuming repository | Customer-Supplier, this block supplying | `components.schedule` in the stack config: the selection and any `maxResolve` overrides | The stamp shape, and the job names | The selection is a repository fact; anything personal about a schedule stays in the scheduler or a machine's own overlay. |
 
 Without `pr-body`, the contract's body still states the door, and the review finds a one-way diff
 from the diff itself. Without `retro`, the weekly retro reads through its own three lenses. This

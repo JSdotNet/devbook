@@ -33,7 +33,7 @@ output nothing reads. So the whole plugin leaves, decided part by part:
 
 | Part | Decision | Why |
 | --- | --- | --- |
-| The refresh paths: `refresh`, `Update-DevbookIndex.ps1`, the nightly and drift workflows | Deleted | They exist only to rewrite committed files no repository commits any more. The drift workflow's `c4` job ran devbook's generators with `--check` in CI; `delivery-schedule`'s `c4-update` routine already compares every level locally. |
+| The refresh paths: `refresh`, `Update-DevbookIndex.ps1`, the nightly and drift workflows | Deleted | They exist only to rewrite committed files no repository commits any more. The drift workflow's `c4` job ran devbook's generators with `--check` in CI; `delivery-schedule`'s `c4-update` job already compares every level locally. |
 | The C4 view renderer, `c4-render` | Deleted | Its only caller was a refresh path, and its output was a committed SVG under `_meta/c4/`. `devbook:c4-update` writes the model and never rendered. The [C4 model record](c4-model.md) gives up the committed copy: an embed degrades to its alt text where no C4 viewer runs. |
 | The `devbook-graph` canvas | Deleted | A Copilot-only canvas inside a plugin no repository enabled; it read the Markdown through devbook's modules, so nothing it drew is lost to a reader that runs the checker. |
 | The `devbook-derived-artifacts` rule, the `AGENTS.md` section, the deny snippet | Deleted | Rules for a folder nothing writes. |

@@ -17,10 +17,10 @@ const SOURCE = (await readFile(path.join(HERE, "bundle.workflow.js"), "utf8")).r
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 const body = new AsyncFunction("args", "agent", "parallel", "pipeline", "phase", "log", SOURCE);
 
-const JOBS = ["devbook-validate", "tech-update", "devbook-verify", "prose-check", "instruction-review", "weekly-update", "change-report"];
+const JOBS = ["devbook-validate", "c4-update", "tech-update", "devbook-verify", "prose-check", "instruction-review", "weekly-update", "change-report"];
 const SATURDAY = ["devbook-update", "package-update", "security-review"];
 const WEEKDAY = ["issue-sweep", "merge-review"];
-const WRITERS = new Set(["devbook-validate", "tech-update", "prose-check", "instruction-review", "devbook-update", "package-update", "issue-sweep"]);
+const WRITERS = new Set(["devbook-validate", "c4-update", "tech-update", "prose-check", "instruction-review", "devbook-update", "package-update", "issue-sweep"]);
 const DIGEST = new Set(["weekly-update", "change-report"]);
 const PREAMBLE = 'You are the scheduled run "{{title}}" for {{repo}}, cloned at `{{checkout}}`, base {{base}}, branch schedule/{{name}}/.';
 
@@ -28,7 +28,7 @@ const schedules = Object.fromEntries([...JOBS, ...SATURDAY, ...WEEKDAY].map((j) 
 
 const checkout = (p, origin, extra = {}) => ({
   path: p, exists: true, toplevel: p, commonDirParent: p, origin, nameWithOwner: "", base: "main", stamped: true,
-  enabled: [...JOBS, ...SATURDAY, ...WEEKDAY], overrides: [], facts: { devbook: true, tech: true, units: true, nuget: true }, ...extra,
+  enabled: [...JOBS, ...SATURDAY, ...WEEKDAY], overrides: [], facts: { devbook: true, tech: true, arc42: true, c4: true, units: true, nuget: true }, ...extra,
 });
 
 const tick = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -81,7 +81,6 @@ test("runs only the jobs a repository selects, and assembles each prompt without
   assert.ok(prompt.startsWith('You are the scheduled run "Title of devbook-validate" for JSdotNet/devbook, cloned at `D:/Repos/devbook`, base main, branch schedule/devbook-validate/.'));
   assert.ok(prompt.includes("Run the devbook-validate skill for JSdotNet/devbook."));
   assert.match(prompt, /\nMode: bundle\n/);
-  assert.match(prompt, /take the `worktree add` branch/);
   assert.match(prompt, /draft pull request, never ready for review/);
   assert.match(prompt, /read its own `AGENTS\.md` and `CLAUDE\.md`/);
   assert.ok(!prompt.includes("{{"), "every placeholder is substituted");
@@ -149,6 +148,28 @@ test("checks each job's precondition before any subagent starts", async () => {
   assert.ok(!seen.starts.some((l) => l.startsWith("tech-update:")));
   assert.ok(!seen.starts.some((l) => l.endsWith(":o/b") && !["instruction-review", "weekly-update", "change-report"].includes(l.split(":")[0])));
   assert.equal(cell(result, "o/a", "devbook-verify").state, "done");
+});
+
+test("C4 update: skipped with no arc42/ folder or no .csproj, run as a writer after devbook validate otherwise", async () => {
+  const facts = (extra) => ({ devbook: true, tech: true, arc42: true, c4: true, units: true, nuget: true, ...extra });
+  const { result, seen } = await run({
+    checkouts: ["D:/a", "D:/b", "D:/c"],
+    reports: [
+      checkout("D:/a", "https://github.com/o/a", { facts: facts({ arc42: false }) }),
+      checkout("D:/b", "https://github.com/o/b", { facts: facts({ c4: false }) }),
+      checkout("D:/c", "https://github.com/o/c"),
+    ],
+  });
+  assert.equal(cell(result, "o/a", "c4-update").state, "skipped");
+  assert.equal(cell(result, "o/a", "c4-update").reason, "no `arc42/` folder");
+  assert.equal(cell(result, "o/b", "c4-update").reason, "no C4 source: no `.csproj`");
+  assert.ok(!seen.starts.includes("c4-update:o/a") && !seen.starts.includes("c4-update:o/b"));
+  assert.equal(cell(result, "o/c", "c4-update").state, "done");
+  const mine = seen.starts.filter((l) => l.endsWith(":o/c")).map((l) => l.split(":")[0]);
+  assert.deepEqual(mine.slice(0, 2), ["devbook-validate", "c4-update"]);
+  assert.deepEqual(result.jobs.find((j) => j.name === "c4-update"), { name: "c4-update", title: "Title of c4-update", writes: true, digest: false, detail: false });
+  assert.match(seen.prompts["c4-update:o/c"], /cross-bundle lock/);
+  assert.match(seen.prompts["c4-update:o/c"], /Comment on, label, reopen, or close no issue\./);
 });
 
 test("holds the cap: four at once, two writers, one job per repository, digest last", async () => {
@@ -370,7 +391,7 @@ test("a writer's prompt checks the cross-bundle lock before rule 1 and holds it 
   assert.match(prompt, /write it as `saturday-code-health package-update <now, ISO UTC>`/);
   assert.match(prompt, /before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names `saturday-code-health package-update`/);
   assert.match(prompt, /delete the lock, then return the outcome `usage-limit`/);
-  assert.ok(prompt.indexOf("cross-bundle lock") < prompt.indexOf("In rule 1, take the `worktree add` branch"));
+  assert.ok(prompt.indexOf("cross-bundle lock") < prompt.indexOf("read its own `AGENTS.md`"));
 });
 
 test("a reader neither waits on nor takes the cross-bundle lock, and every job retries git's own lock files", async () => {

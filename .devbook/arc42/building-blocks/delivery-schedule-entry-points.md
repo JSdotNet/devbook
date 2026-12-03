@@ -38,7 +38,7 @@ how a cadence gets proved before it is trusted. They share these contracts of
 - the tightening standard
 - the draft pull request contract
 
-A [bundle](delivery-schedule.md#bundle) runs every entry point but `schedule-c4-update`, each
+A [bundle](delivery-schedule.md#bundle) runs every entry point but `schedule-performance-review`, each
 from its job file's prompt, one
 subagent per repository and job, except the issue sweep, which runs in the bundle's own session
 one repository at a time. [In a Bundle](#in-a-bundle) lists what changes there.
@@ -64,7 +64,6 @@ related: [".devbook/arc42/building-blocks/delivery-schedule.md#bundle", ".devboo
   `schedule-issue-sweep` its labels, its comments, its evidence-backed closes, and its drafts.
 - **Reports:** `schedule-weekly-update` and `schedule-whats-new` write the digest that ends the
   Sunday devbook review, inside the bundle report.
-- **Skips:** the pickup check, since the host archives an inactive session after seven days.
 - **Fires:** from Saturday code health, Sunday devbook review, the weekday Issue sweep or
   Merge review bundle, or the weekend retro bundle, and from no routine of its own. A
   repository takes part only when its `components.schedule.enabled` names the job.
@@ -78,12 +77,13 @@ related: [".devbook/arc42/building-blocks/devbook.md#c4-update", ".devbook/arc42
 - **Does:** runs `devbook:c4-update` over every C4 level the repository has a source for and
   lands what moved under `.devbook/arc42/c4/generated/` as one draft pull request, the way
   `schedule-tech-update` lands its refresh.
-- **Every level:** refreshed and compared here alone. Only a local routine can start the
+- **Every level:** refreshed and compared here alone. Only a run on this machine can start the
   AppHost, so CI never sees the containers, and no workflow compares the lower levels.
 - **Never:** writes a mapping, a description, or an alias to silence a report. Each is a
   *Needs you* row, because each is a person's call.
-- **Trigger:** the weekly `c4-update`, on Sunday after the checks. No bundle runs it, so each
-  repository's own routine starts its AppHost in its own checkout.
+- **Trigger:** the `c4-update` job of Sunday devbook review, right after `devbook-validate`.
+  The bundle skips it where the repository has no `arc42/` folder or no `.csproj`. Each run
+  starts an isolated AppHost instance of its own, so two repositories never share one.
 
 ### schedule-devbook-validate
 
@@ -442,11 +442,7 @@ reaches the scheduler. This section shows what happens once it fires.
 
 ```mermaid
 flowchart TD
-    fire(["The scheduler fires: a local routine in the repository's checkout"]) --> kind{"Is the result the report in the session?"}
-    kind -->|"no: a pull request, an issue, or a comment"| worktree
-    kind -->|yes| pickup{"Is an earlier run still unarchived?"}
-    pickup -->|yes| skip(["Reply Skipped and stop"])
-    pickup -->|no| worktree["A fresh worktree of the base branch"]
+    fire(["A bundle starts the job for one repository"]) --> worktree["A fresh worktree of the base branch"]
     worktree --> preamble["Prompt: preamble, then the task half"]
     preamble --> entry["The schedule-* entry point picks its own input"]
     entry --> none{"Anything to do?"}
@@ -465,15 +461,10 @@ flowchart TD
 This is the same spine [delivery](delivery.md) draws, cut short at one place. Everything below
 the gate is what changes when nobody is in the session.
 
-- **A run that only reports waits for the owner, not the other way round.** Archiving a run's
-  session is how a person says they read it. While an earlier run of a `result: session`
-  schedule is unarchived, the next one skips, so a report nobody has read is never buried
-  under a newer one. It never archives itself, because the host marks a session archived
-  mid-run as failed. A schedule whose result lands on GitHub has no such check: the pull
-  request, issue, or comment waits there, and the run updates rather than duplicates it. A host
-  with no archived state leaves the check open. A [bundle](delivery-schedule.md#a-bundle-run)
-  has no check either: its changes wait as drafts, and the host archives its session after seven
-  days.
+- **No run waits on the one before it.** Every job runs inside a
+  [bundle](delivery-schedule.md#a-bundle-run), whose result waits on GitHub: a draft the next
+  run updates rather than duplicates, and a report folded into the bundle's one report, whose
+  session the host archives after seven days.
 - **The gate is never passed and never waited at.** The run parks at it with a brief. That is the
   whole reason a schedule may not target a flow, and why the catalog checker enforces it.
 - **Every run ends with a report, even an empty one.** Most weeks the security review finds

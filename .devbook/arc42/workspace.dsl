@@ -90,7 +90,7 @@ workspace "jsdotnet-devbook" {
 
                 delivery-schedule = container "delivery-schedule" "Work that runs with nobody watching, and the catalog of triggers that fires it." "Claude Code plugin" {
                     schedule = component "Schedule" "One trigger pairing a cadence, a target, the plugins it needs, and a self-contained prompt." "Markdown"
-                    schedule-selection = component "Schedule Selection" "The schedules a repository chose and the cadence overrides it set." "JSON"
+                    schedule-selection = component "Schedule Selection" "The jobs a repository takes part in and the maxResolve overrides it set." "JSON"
                     scheduler-resolution = component "Scheduler Resolution" "Finds the host's scheduler in the live session and creates, updates, disables, reads, or fires entries through it." "Skill"
                     catalog-check = component "Catalog Check" "Rejects a malformed catalog entry, a cadence above hourly, a flow target, and an unnamed placeholder." "Node.js"
 
