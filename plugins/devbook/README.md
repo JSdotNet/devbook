@@ -568,7 +568,9 @@ longer ships one; the eighteenth is `039-context-map-joins-c4`, which moves `dom
 context map into the C4 workspace — each context's deployment and relationships into
 `arc42/workspace.dsl`, its published languages and strategic rules into sections of
 `arc42/08-crosscutting-concepts.md` — sets `c4` on each `context.md`, rewrites every
-reference to the map, and deletes it.
+reference to the map, and deletes it; the nineteenth is `039-no-derived-index`, which deletes
+what the retired `devbook-derived` materialized and still hashes to what landed, the generated
+`_meta/` folders under `.devbook/`, and the `components.derived` stamp.
 `001-start-is-run`, `002-debug-is-diagnose`, `003-show-removed`, and
 `004-start-binding-is-run` shipped in `devbook-procedures` and moved here with it under their
 shipped ids, because a ledger id is never renamed: they rewrite the old entry, so ledger order

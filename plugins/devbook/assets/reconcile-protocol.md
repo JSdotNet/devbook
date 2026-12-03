@@ -217,4 +217,5 @@ are installed: with neither, it names nothing.
 - A customized file is never overwritten, in any phase, for any reason.
 - A migration id is never invented, renamed, or removed from the ledger.
 - devbook writes one component entry. Another component's entry, and the stamp's
-  own top-level keys, belong to whoever owns them.
+  own top-level keys, belong to whoever owns them — except the entry of a component
+  the marketplace retired, which a devbook migration removes because nothing else can.
