@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// build.mjs — devbook's checker; a layered plugin's refresh runs it with --write.
+// build.mjs — devbook's checker; --write is for a reader outside the marketplace.
 //
 //   node .devbook/_tools/devbook-meta/build.mjs           # check every adopted scope, write nothing
 //   node .devbook/_tools/devbook-meta/build.mjs --check   # the same, spelled out; CI runs this,
