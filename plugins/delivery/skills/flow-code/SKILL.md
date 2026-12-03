@@ -20,6 +20,10 @@ per `resources/phase-resolution.md`:
 `phase-ready` → `phase-personal-validation` → `phase-create-pr` → `phase-report-back` →
 `phase-summary`
 
+This is the built-in order. On Claude Code, a `delivery.sequencer@1` provider that answers a
+configuration sets the order instead — the lane its kind picks — and a run never falls back
+mid-run: **Under a Sequencer** in `agents/flow-runner.agent.md`.
+
 ## Kinds
 
 `phase-scope` derives the kind from this table and persists it as `changeKind`. The kind changes

@@ -22,7 +22,8 @@ so once, and continue. Nothing to submit is `skipped`.
 
 1. **Check the gate.** Run only when the persisted `approval` is `approved`, or a sequencer
    skipped Personal Validation by its default-branch condition — then list every skipped gate
-   in the description; a skip is never an approval. `policy.pr.required`
+   in the description; a skip is never an approval. An approval a stand-in gave says so in the
+   description, naming its provider and model. `policy.pr.required`
    says whether the flow must end in a pull request; `policy.pr.base` names its base.
 2. **Shut down what the run started**, before the run leaves your hands by any exit — this
    phase, a `blocked` or `cancelled` finish, or a gate the person stepped away from. Stop any
