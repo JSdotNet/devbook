@@ -174,8 +174,8 @@ plain report, and the per-repository sweeps had already been deleted as replaced
 repository was swept and nothing flagged it. A run where no cell landed a draft or finished is
 reported as *Nothing ran* and closes its surface run blocked. A per-repository routine is
 retired, and a job counted as covered by a bundle, only once a finished run shows that job's
-cell in that repository as a draft or done; until then a repository's own sync keeps creating
-it, so a routine retired too early comes back.
+cell in that repository as a draft or done; until then it is disabled, never deleted, so a
+person loses no run history to a job the bundle has not yet taken over.
 
 **A bundle fans out prompts the catalog already has, and carries no procedure of its own.** Its
 skill runs one subagent per repository and job through the `Workflow` tool, as the issue sweep

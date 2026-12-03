@@ -5,9 +5,10 @@ description: The schedule catalog contract — the schedule file, the preamble e
 
 # Schedule Catalog Contract
 
-A schedule is a trigger, never a procedure. It names a schedulable skill — a `schedule-*`
-entry point, or another plugin's skill that picks its own input and reports — gives it a cadence, and hands a local routine — a session the scheduler starts on this machine,
-with no memory and nobody watching — a prompt self-contained enough to run that skill
+A schedule is a trigger, never a procedure. Every schedule is a bundle: it names jobs, each a
+schedulable skill — a `schedule-*` entry point, or another plugin's skill that picks its own
+input and reports — gives them a cadence, and hands a local routine — a session the scheduler starts on this machine,
+with no memory and nobody watching — a prompt self-contained enough to run those skills
 unattended. Never a cloud session: *The Scheduler* says why. This file is the contract the catalog,
 `delivery-schedule:init`, `delivery-schedule:update`, `schedule-status`, and `schedule-run` all read; it is over the instruction
 budget because it is a contract, and a contract stated by half is wrong.
@@ -22,15 +23,15 @@ Copilot app — and one meaning. This plugin says *schedule* and records both as
 | Field | Means |
 | --- | --- |
 | `name` | The schedule's key. Equals the file stem, names the stamp entry, and prefixes every branch it opens: `schedule/<name>/<YYYY-MM-DD>`. |
-| `title` | What the scheduler shows, as `<owner>/<repo> · <title>`. |
+| `title` | What the scheduler shows, as `All repos · <title>`. |
 | `cadence` | The intent in words: `daily`, `weekdays`, `weekly`. |
-| `cron` | Five fields, UTC, minimum interval one hour — so the minute field is one number, never `*` or a step. |
+| `cron` | Five fields, local time, minimum interval one hour — so the minute field is one number, never `*` or a step. |
 | `target` | `<plugin>:<skill>` the prompt invokes. Any plugin's skill that runs unattended, never a `flow-*` one. |
 | `requires` | Plugins that must be enabled in the target repository: the target's own plugin and what the target delegates to. |
 | `tools` | What the target needs, and what the person approves on the routine's first run. `Skill` is what lets it reach the target; leave out what the target never needs. |
 | `result` | Where the run's result waits for the owner: `session` when the report in the run's own session is the result, `github` when it lands as a pull request, an issue, or a comment. Only a `session` schedule carries *The Pickup Gate*. |
 | `maxResolve` | Optional. How many items a resolving sweep carries in per run, a whole number. A schedule that sets it says `{{maxResolve}}` in its body. |
-| `jobs` | Optional. Makes the schedule a bundle: the job `name`s it runs across every repository on the machine, in order. Its `cron` is local time, the one exception to UTC, and only `update` at machine level syncs it, per `machine-sync.md`. See *A Bundle*. |
+| `jobs` | Required. Makes the schedule a bundle: the job `name`s it runs across every repository on the machine, in order. Only `update` at machine level syncs it, per `machine-sync.md`. See *A Bundle*. |
 
 The body is the task half of the prompt: which skill, with which inputs, and what to do with
 what it produces. It never restates the report's shape — the target's `report.md` owns that — and names
@@ -110,8 +111,8 @@ merged, approved, closed, or deleted by a scheduled run.
 ## The Scheduler
 
 **A schedule is a local routine, never a cloud session.** The scheduler runs the session on
-this machine, in the repository's main checkout, with the plugins this machine has installed
-and enabled there. A cloud session starts on a fresh clone with none of them: the committed
+this machine, from the folder its bundle was synced in, with the plugins this machine has
+installed and enabled. A cloud session starts on a fresh clone with none of them: the committed
 settings name the marketplace but install nothing, so the run cannot reach its skill and
 stops at the preamble's rule 2 — which is what the first cloud run of the Backlog issue
 sweep did on 2026-09-28. A schedule that cannot reach its skill has scheduled nothing.

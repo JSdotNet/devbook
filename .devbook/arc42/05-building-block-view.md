@@ -519,9 +519,8 @@ and skipped when the repository has not enabled it. It named a third until the s
 [left the marketplace](adr/plugin-boundaries.md). What a target delegates to is a binding the
 consuming repository makes, not a plugin the schedule can require.
 
-State splits by who it belongs to. The selection — the jobs a repository takes part in and its
-own schedules, none when it names none — and any cadence or `maxResolve` override are
-repository facts and go in `components.schedule` of the [stack config](#stack-config), written only
+State splits by who it belongs to. The selection — the jobs a repository takes part in, none
+when it names none — and any `maxResolve` override are repository facts and go in `components.schedule` of the [stack config](#stack-config), written only
 by `delivery-schedule:init` and `delivery-schedule:update`. The scheduler ids, the checkout's path,
 and the tools a routine was approved for are personal and live in the scheduler. Every schedule is a
 local routine on one machine, and matching by name makes writing them down unnecessary.

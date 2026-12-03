@@ -162,8 +162,8 @@ A routine keeps the cron it was created with, and a retired schedule's routine k
 so a catalog change reaches a repository only through `delivery-schedule:update`. A migration
 under `migrations/<nnn>-<slug>/` names the routines that still carry an old default or a
 retired name: `migrate.mjs --check` exits `1` while work remains, and `update` runs every one
-in step 1, re-times or disables what it names in step 6, and writes the stamp in step 7; one
-that only reshapes the stamp, like `003`, rewrites it itself when run without `--check`.
+in step 1, disables what it names in step 5, and writes the stamp in step 6; one that only
+reshapes the stamp, like `003` and `004`, rewrites it itself when run without `--check`.
 
 | Migration | Does |
 |---|---|
@@ -218,5 +218,5 @@ node plugins/delivery-schedule/tools/schedule-catalog/check.mjs
 ```
 
 Fails on a malformed entry, a cron that could fire more than hourly, a target that is a flow
-or does not exist, a `requires` list that omits the target's plugin, or a placeholder the
+or does not exist, a schedule that is not a bundle, a `requires` list that omits the target's plugin, or a placeholder the
 contract does not name.

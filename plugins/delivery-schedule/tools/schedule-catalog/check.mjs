@@ -166,7 +166,7 @@ for (const { dir, name, suffix, job } of entries) {
     if ("jobs" in fields && !job) await checkBundle(file, fields, body, targetPlugin);
     else checkPlaceholders(file, body, fields);
     // init and update create no per-repository routine, so a schedule that is not a bundle would never fire.
-    if (!job && !("jobs" in fields)) error(file, "a schedule carries jobs: only a bundle gets a routine, so a per-repository schedule would never be synced — make it a job under resources/jobs/");
+    if (!job && !("jobs" in fields)) error(file, "a schedule without jobs is never synced: only a bundle gets a routine — make it a job under resources/jobs/");
 }
 
 async function checkBundle(file, fields, body, targetPlugin) {

@@ -62,7 +62,7 @@ The schedules for `validate`, `tech-update`, `c4-update`, and `verify-change` re
 | `update` | skill | A person, or `devbook-config:update` during a fan-out |
 | `validate` | skill | A person, or the daily `devbook-validate` schedule |
 | `tech-update` | skill | A person, or the weekly `tech-update` schedule |
-| `c4-update` | skill | A person, or the weekly `c4-update` schedule, where `arc42/` is adopted |
+| `c4-update` | skill | A person, or the `c4-update` job of the Sunday devbook review, where `arc42/` is adopted |
 | `prose-check` | skill | A person, or `delivery-schedule`'s `schedule-prose-check` wrapper |
 | `chapter-review` | skill | A person, on one chapter or one change |
 | `scenario-write`, `scenario-derive`, `scenario-run` | skills | A person, where `domain/` is adopted, and delivery's [phases](delivery-phases.md#phase-implement); described under [Scenario Tools](#scenario-tools) |
