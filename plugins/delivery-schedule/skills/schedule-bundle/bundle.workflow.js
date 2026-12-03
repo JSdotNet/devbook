@@ -2,7 +2,7 @@ export const meta = {
   name: 'schedule-bundle',
   description: 'Run one bundle\'s catalog jobs in every repository this machine checks out: plan the repository-by-job matrix, then one subagent per cell under the cap, the digest last',
   whenToUse:
-    'Invoked by the schedule-bundle skill with the bundle, its jobs\' schedule files, the preamble, and the checkout list. Returns one cell per repository and job; it writes no report and decides nothing a job\'s own skill decides.',
+    'Invoked by the schedule-bundle skill with the bundle, its jobs\' files, the preamble, and the checkout list. Returns one cell per repository and job; it writes no report and decides nothing a job\'s own skill decides.',
   phases: [
     { title: 'Plan', detail: 'one read-only agent reads each checkout; selection, deduplication, and preconditions are decided in code' },
     { title: 'Jobs', detail: 'one subagent per repository and job: four at once, two writers, one job per repository' },
@@ -15,7 +15,7 @@ export const meta = {
 // ---------------------------------------------------------------------------
 // args = {
 //   bundle:    { name, title, jobs: ['devbook-validate', ...] }   the bundle's catalog file
-//   schedules: { '<job>': { title, body, maxResolve? } }           each job's catalog file
+//   schedules: { '<job>': { title, body, maxResolve? } }           each job's resources/jobs/<job>.job.md
 //   preamble:  'the text of resources/schedule-preamble.md'
 //   checkouts: ['D:/Repos/devbook', ...]   ext.delivery-schedule.checkouts, user layer only
 // }

@@ -13,9 +13,12 @@
 // {{maxResolve}}, the one placeholder a schedule carrying that field may add, or that the
 // plugin README's catalog row or the target skill's `maxResolve` input line does not restate.
 // A bundle — a schedule carrying `jobs` — also fails on an empty or repeated job list, a job
-// that is not a catalog name or is itself a bundle, a `result` other than github, a tool list
+// that is not a job file, a `result` other than github, a tool list
 // without Workflow, a body placeholder other than {{name}} and {{title}}, and a target with no
 // bundle.workflow.js beside it or one whose JOBS table leaves a job out.
+// A job file under resources/jobs/ is checked as a schedule is, bar the trigger: it fails on a
+// `cadence`, `cron`, `result`, or `jobs` field, since only a bundle fires it, and on a name
+// that is also a schedule's, which would give it a per-repository routine as well.
 //
 // Dependency-free ESM against node: built-ins, like everything else executable here.
 
@@ -27,11 +30,14 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..", "..");
 const ROOT = path.resolve(PLUGIN, "..", "..");
 const CATALOG = path.join(PLUGIN, "resources", "schedules");
+const JOBS = path.join(PLUGIN, "resources", "jobs");
 const PREAMBLE = path.join(PLUGIN, "resources", "schedule-preamble.md");
 const GATE = path.join(PLUGIN, "resources", "schedule-pickup-gate.md");
 const README = path.join(PLUGIN, "README.md");
 
 const REQUIRED = ["name", "title", "cadence", "cron", "target", "requires", "tools", "result"];
+const JOB_REQUIRED = ["name", "title", "target", "requires", "tools"];
+const TRIGGER_FIELDS = ["cadence", "cron", "result", "jobs"];
 const RESULTS = new Set(["session", "github"]);
 const CADENCES = new Set(["daily", "weekdays", "weekly"]);
 const PLACEHOLDER = /\{\{\s*([A-Za-z]+)\s*\}\}/g;
@@ -82,25 +88,34 @@ const readmeRows = (await exists(README)) ? (await readFile(README, "utf8")).spl
 
 const files = (await readdir(CATALOG)).filter((f) => f.endsWith(".schedule.md")).sort();
 if (files.length === 0) error(CATALOG, "the catalog is empty");
+const jobFiles = (await exists(JOBS)) ? (await readdir(JOBS)).filter((f) => f.endsWith(".job.md")).sort() : [];
 
-// Every entry's frontmatter up front, so a bundle can check the jobs it names.
-const catalog = new Map();
-for (const name of files) {
-    const parsed = frontmatter(await readFile(path.join(CATALOG, name), "utf8"));
-    if (parsed) catalog.set(name.replace(/\.schedule\.md$/, ""), parsed.fields);
+// Every job's frontmatter up front, so a bundle can check the jobs it names.
+const jobCatalog = new Map();
+for (const name of jobFiles) {
+    const parsed = frontmatter(await readFile(path.join(JOBS, name), "utf8"));
+    if (parsed) jobCatalog.set(name.replace(/\.job\.md$/, ""), parsed.fields);
 }
 const BUNDLE_PLACEHOLDERS = new Set(["name", "title"]);
 
-for (const name of files) {
-    const file = path.join(CATALOG, name);
+const entries = [
+    ...files.map((name) => ({ dir: CATALOG, name, suffix: ".schedule.md", job: false })),
+    ...jobFiles.map((name) => ({ dir: JOBS, name, suffix: ".job.md", job: true })),
+];
+for (const { dir, name, suffix, job } of entries) {
+    const file = path.join(dir, name);
     const parsed = frontmatter(await readFile(file, "utf8"));
     if (!parsed) { error(file, "no frontmatter"); continue; }
     const { fields, body } = parsed;
 
-    for (const key of REQUIRED) if (!(key in fields)) error(file, `missing field ${key}`);
+    for (const key of job ? JOB_REQUIRED : REQUIRED) if (!(key in fields)) error(file, `missing field ${key}`);
+    if (job) {
+        for (const key of TRIGGER_FIELDS) if (key in fields) error(file, `a job carries no ${key}: only a bundle fires it`);
+    }
 
-    const stem = name.replace(/\.schedule\.md$/, "");
+    const stem = name.slice(0, -suffix.length);
     if (fields.name && fields.name !== stem) error(file, `name ${fields.name} is not the file stem ${stem}`);
+    if (job && files.includes(`${stem}.schedule.md`)) error(file, `${stem} is also a schedule, so it would get a per-repository routine beside its bundle`);
     if (fields.result && !RESULTS.has(fields.result)) error(file, `result ${fields.result} is not session or github`);
     if (fields.cadence && !CADENCES.has(fields.cadence)) error(file, `cadence ${fields.cadence} is not daily, weekdays, or weekly`);
 
@@ -155,9 +170,7 @@ async function checkBundle(file, fields, body, targetPlugin) {
     if (!Array.isArray(jobs) || jobs.length === 0) { error(file, "jobs is not a non-empty list"); return; }
     if (new Set(jobs).size !== jobs.length) error(file, "jobs names a job twice");
     for (const job of jobs) {
-        const entry = catalog.get(job);
-        if (!entry) error(file, `job ${job} is not a catalog schedule`);
-        else if ("jobs" in entry) error(file, `job ${job} is itself a bundle`);
+        if (!jobCatalog.has(job)) error(file, `job ${job} has no file under resources/jobs/`);
     }
     if (fields.result && fields.result !== "github") error(file, "a bundle's result is github: its changes wait as drafts, and a bundle has no pickup check");
     if (Array.isArray(fields.tools) && !fields.tools.includes("Workflow")) error(file, "tools omits Workflow, so the bundle cannot fan out its jobs");
@@ -173,5 +186,5 @@ async function checkBundle(file, fields, body, targetPlugin) {
 }
 
 for (const e of errors) console.error(`error  ${e}`);
-console.log(`schedule catalog: ${files.length} schedule(s), ${errors.length} error(s).`);
+console.log(`schedule catalog: ${files.length} schedule(s), ${jobFiles.length} job(s), ${errors.length} error(s).`);
 process.exit(errors.length ? 1 : 0);

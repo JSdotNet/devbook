@@ -1,6 +1,6 @@
 ---
 name: schedule-bundle
-description: 'Run one bundle of catalog jobs across every repository this machine checks out: one subagent per repository and job, each fed the prompt its own schedule would carry, at most four at once and two writers, every change a draft pull request, ending in one report. A bundle schedule''s target. Use when: a bundle routine fires, or running a bundle by hand. DO NOT USE FOR: one repository''s schedule (schedule-run).'
+description: 'Run one bundle of catalog jobs across every repository this machine checks out that opted in to them: one subagent per repository and job, each fed its job file''s prompt, at most four at once and two writers, every change a draft pull request, ending in one report. A bundle schedule''s target. Use when: a bundle routine fires, or running a bundle by hand. DO NOT USE FOR: one repository''s schedule (schedule-run).'
 ---
 
 # Scheduled: Bundle
@@ -17,7 +17,8 @@ hand; it asks nothing. A bundle file's shape is *The Schedule File* in
 
 ## Phases
 
-1. **Read.** The bundle file; each job's file — `title`, body, `maxResolve` — read verbatim,
+1. **Read.** The bundle file; each job's file, `../../resources/jobs/<job>.job.md` — `title`,
+   body, `maxResolve` — read verbatim,
    the script resolving each repository's `maxResolve` override from its stamp;
    `../../resources/schedule-preamble.md`, and never the pickup gate: a bundle has none. Then the
    checkout list, per *The Machine Record* in `../../resources/machine-sync.md`, the user layer

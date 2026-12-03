@@ -655,7 +655,7 @@ for (const file of await walk(PLUGINS)) {
     // A delivered rule under rules/ and a contract under resources/ are the same kind of
     // prose and take the same budget. What else sits in resources/ — a prompt fragment, a
     // template copied into a repository — carries no name/description and is not guidance,
-    // so it is not budgeted; nor is a resources/schedules/ catalog entry, one folder down.
+    // so it is not budgeted; nor is a resources/schedules/ or resources/jobs/ catalog entry, one folder down.
     const isContract = parent === "resources" && scalar(fm, "name") !== null && scalar(fm, "description") !== null;
     const key = base === "SKILL.md" ? "SKILL.md"
         : parent === "rules" || isContract ? "rule"
