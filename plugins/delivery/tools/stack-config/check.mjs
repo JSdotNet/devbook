@@ -55,6 +55,7 @@ const LOCKED = [
     'policy.pr.required',
     'policy.qa.ceiling',
     'policy.openspec.scenarios',
+    'policy.autonomy.ceiling',
 ];
 
 /** Resolve a local `#/...` pointer against the schema root. */

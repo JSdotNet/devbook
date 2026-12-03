@@ -172,3 +172,5 @@ Then stop and wait for the gate.
 Report as the `Personal Validation` stage via the **Reporting Contract** in
 `resources/surface-contract.md`, passing `links` with the draft pull request first, then the
 started application and every review target. The flow-runner owns the `approval` values recorded with `set_run_context`.
+
+**Outcome.** None of its own: it presents. The gate after it reports `approve`, `revise`, or `decline` and nothing else — **Blocks** in `../../resources/engine-contract.md`.

@@ -37,8 +37,9 @@ need is not.
 update-base → scope → plan (`create` only) → implement ⇄ review, per slice → build-test →
 verify → spec-check → ready → personal-validation → create-pr → report-back → summary
 
-A kind changes what happens inside `implement` and how deep `verify` goes, never which phases
-run. A `config` change still gets review and Build & Test, because a broken workflow file or
+In the built-in order a kind changes what happens inside `implement` and how deep `verify`
+goes, never which phases run; under a sequencer the kind picks a lane, per **The Sequencer** in
+`engine-contract.md`. A `config` change still gets review and Build & Test, because a broken workflow file or
 script fails there.
 
 **`flow-spec`** runs its own, shorter tier:
@@ -49,6 +50,9 @@ report-back → summary
 It drafts and checks in place of implementing, building, verifying, and checking the spec:
 there is nothing runnable, and the chapter it writes is the specification.
 
+- **This is the built-in order.** A run bound to a `delivery.sequencer@1` provider asks it for
+  each next step instead, from the blocks and outcomes in **The Sequencer**
+  (`engine-contract.md`); everything below about what a phase does still holds.
 - **Two loops, both bounded.** `implement` and `review` alternate per slice within
   `policy.review.retryBudget`, and the ready check sends the run back to `implement` — or
   `drafting` — within `policy.ready.retryBudget`. Nothing else moves a run backwards except a
@@ -222,7 +226,11 @@ this one — `{ "at": "build-test", "when": "after", "purpose": "risk" }` is the
 shape — and that is the whole of what configuration may change here.
 
 - **Do not delegate to an agent and do not auto-approve.** Wait for the user's explicit
-  decision.
+  decision. The two exceptions are a sequencer's, in `engine-contract.md`: a configuration
+  may limit this gate to the default branch, so a run into another branch skips it — recorded
+  with its condition, `approval` left `pending`, **never an approval** — and at an effective
+  autonomy of `factory` or `dark` a stand-in may answer it, recorded as a stand-in. A skip
+  still commits and opens the draft.
 - **Commit the change set before handing back.** One commit per handback, on the run's working
   branch, with a message derived from the run's scope record. With `policy.commit.at: gate`
   this is the flow's only commit point — no earlier phase commits. Stage what the run changed;

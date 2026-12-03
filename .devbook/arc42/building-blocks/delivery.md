@@ -59,6 +59,7 @@ another block or a repository conforms to.
 | `runner-low`, `runner-medium`, `runner-high`, `runner-xhigh`, `runner-max` | agents in `runners/`, the effort runners, listed in the Claude manifest only | The flow-runner, when a phase's configured effort overrides its skill's own default |
 | `SessionStart` | hook, `hooks/hooks.json` and `hooks.json` | Either host, when a session opens |
 | `engine-contract.md`, `surface-contract.md`, `flow-phases.md`, `capture-contract.md`, `scenario-page-check.md`, `flow-execution-model.md`, `phase-resolution.md`, `smell-baseline.md`, `tdd-rules.md`, `implement-kinds.md`, `config.schema.json` | contracts under `resources/` | A surface, a repo-native `flow-*`, a bound agent or skill, and `devbook-config`, by path or by name |
+| `delivery.sequencer@1`, with the blocks it arranges and the closed outcome set each reports | capability named in `engine-contract.md`, answered by a provider | A provider such as [delivery-backlog](delivery-backlog.md), found by the flow-runner in the live tool list |
 
 Each phase skill is described in [delivery-phases](delivery-phases.md#interfaces), and each
 lane skill in [delivery-pr-lane](delivery-pr-lane.md#interfaces). The rest are below.
@@ -447,7 +448,7 @@ devbook folder present, which is why the file could move there at all.
 | A model or an effort in the committed file is a team default, and an overlay's value wins | `check.mjs --print` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
 | An overlay never carries the `id` that located it | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
 | A flow reads its effective configuration from `check.mjs --print`, never by merging layers itself; a refused layer prints nothing | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
-| An overlay may not weaken what the committed file requires: the pull request, the QA ceiling, Personal Validation, and the scenarios policy are locked | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
+| An overlay may not weaken what the committed file requires: the pull request, the QA ceiling, Personal Validation, the scenarios policy, and the autonomy ceiling are locked | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
 
 The config owns two value objects: Policy Switch, and the Binding that follows.
 
@@ -961,6 +962,7 @@ prose, cites each external fact itself or marks it open, and offers no retro.
 | [delivery-surface-canvas](delivery-surface-canvas.md#dependencies) | Conformist to a Published Language | Implements `.render@1` only | Same contract, one group | A caller resolves each group separately, so an unanswered group renders nowhere rather than finding a stub. |
 | [delivery-surface-collector](delivery-surface-collector.md#dependencies) | Conformist to a Published Language | Implements `.lifecycle@1` and `.export@1` | Same contract, two groups | The same. Its absent render group is a declaration, not an omission. |
 | [devbook-config](devbook-config.md#dependencies) | Conformist, read-only | Reads the engine keys, every phase entry, every binding, every gate, and the `skills/` folder on disk | The config schema and the skill naming convention | The engine keys keep their shape and the `flow-*` / `phase-*` prefixes keep their meaning. It writes the engine keys and nothing else. |
+| [delivery-backlog](delivery-backlog.md#dependencies) | Conformist to a Published Language | Answers `delivery.sequencer@1` from Backlog's Factory | `resources/engine-contract.md`, **The Sequencer** | The six operation names, the block ids, and each block's outcome set. A skipped gate is never an approval, and a stand-in answers Personal Validation only up to `policy["autonomy.ceiling"]`. |
 | A repo-native `flow-*` skill | Open Host Service | Declares its own phase ids and reads the phase contracts by name | `resources/flow-phases.md`, `resources/engine-contract.md`, `resources/surface-contract.md` | The phase vocabulary is stable, and a repo-native skill takes precedence for what it covers. |
 
 - **Every binding row is a dependency this block refused to declare, and each refusal has the

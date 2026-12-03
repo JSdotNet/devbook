@@ -175,6 +175,16 @@ test('openspec.scenarios takes advisory or linked and nothing else', () => {
     assert.equal(check({ policy: { 'openspec.scenarios': 'required' } }).length, 1);
 });
 
+test('autonomy.ceiling takes the four levels, and absent is valid', () => {
+    for (const level of ['manual', 'assisted', 'factory', 'dark']) {
+        assert.deepEqual(check({ policy: { 'autonomy.ceiling': level } }), [], level);
+    }
+    assert.deepEqual(check({ policy: {} }), []);
+    const errors = check({ policy: { 'autonomy.ceiling': 'autonomous' } });
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /not one of manual, assisted, factory, dark/);
+});
+
 test('personalValidation may only say required', () => {
     assert.deepEqual(check({ policy: { 'gate.personalValidation': 'required' } }), []);
     assert.equal(check({ policy: { 'gate.personalValidation': 'optional' } }).length, 1);
@@ -579,8 +589,9 @@ test('the overlay never carries an id — the id is what found it', () => {
 });
 
 test('the overlay may not touch what the repository produces', () => {
-    for (const key of ['pr.required', 'qa.ceiling', 'gate.personalValidation', 'openspec.scenarios']) {
-        const errors = checkLocalOverlay({ policy: { [key]: key === 'pr.required' ? false : 'full' } });
+    const values = { 'pr.required': false, 'autonomy.ceiling': 'dark' };
+    for (const key of ['pr.required', 'qa.ceiling', 'gate.personalValidation', 'openspec.scenarios', 'autonomy.ceiling']) {
+        const errors = checkLocalOverlay({ policy: { [key]: values[key] ?? 'full' } });
         assert.equal(errors.length, 1, key);
         assert.match(errors[0], /locked/);
     }

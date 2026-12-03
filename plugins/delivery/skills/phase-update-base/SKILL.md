@@ -40,3 +40,5 @@ Already current is `done`, saying so. Create no commit and never push.
 
 Report it as the first stage passed to `start_run`, per **Reporting Contract** in
 `resources/surface-contract.md`. Its place in the order: `resources/flow-phases.md`.
+
+**Outcome.** `updated` once the branch stands on the base. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

@@ -32,3 +32,5 @@ concludes without them.
 
 Describe what the run did, never what it cost: token, context, and timing figures are the
 surface's own telemetry. Its place in the order: `resources/flow-phases.md`.
+
+**Outcome.** `summarized` once `finish_run` is called. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

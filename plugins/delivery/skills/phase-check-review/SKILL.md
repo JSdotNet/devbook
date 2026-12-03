@@ -34,3 +34,5 @@ The check's result, the references updated, and the status-change list. Report a
 `Check & Review` stage — `done` when the check passes, `blocked` with the failing lines when it
 does not — per **Reporting Contract** in `resources/surface-contract.md`. Its place in the
 order: `resources/flow-phases.md`.
+
+**Outcome.** `passed` when the repository's check ends clean, else `failed`. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.
