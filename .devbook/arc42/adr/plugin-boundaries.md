@@ -71,7 +71,7 @@ repository on this machine.** One routine per repository and job had grown to 42
 routines and 115 runs a week over six repositories by 2026-11-06, a list nobody could scan.
 Grouping by job also fits how the reports are read: a week's results read best across every
 repository, which a single repository's routine cannot show. Five bundles ship, three on the
-weekend and two on weekdays, and every other schedule stays one routine per repository.
+weekend and two on weekdays, and `c4-update` is the one schedule left per repository.
 
 | Bundle | Fires, local time | Jobs, in order |
 | --- | --- | --- |
@@ -119,6 +119,23 @@ keeps each repository's `maxResolve`: the bundle assembles the job's prompt by t
 repository's own routine used, the stamp's override included, so a run resolves as many issues
 as before. Once each bundle's first run passes, its routines are retired by the rule below, a
 person's yes for each repository and job that ran.
+
+**A job a bundle runs is never a per-repository schedule, and each repository opts in.** By
+2026-12-03 the one person running the marketplace scheduled everything through the machine's
+bundles and had deleted every per-repository routine they covered. A job that was both a
+bundle's job and a catalog schedule could still be selected per repository and fire twice, and
+the rule that kept the two apart, *covered once the bundle has run it*, was the hardest part of
+`update` to read. So the thirteen bundle jobs leave the schedule catalog for
+`resources/jobs/`, each a target and a prompt with no cadence, and a name is a job or a
+schedule, never both, which the catalog checker enforces. The bundle still decides per
+repository from that repository's own `components.schedule.enabled`: it runs a job only where
+the list names it. A repository with no entry, or no list, takes part in no job. The other
+default, every job, would put the issue sweep's closes and the writers' drafts on a repository
+that never asked, the morning after someone adds a checkout. The entry records no plugin
+version: only per-repository routines read it, and each migration is idempotent by content.
+`003-bundled-jobs` removes it and every job's `cron` override, since a bundle keeps its own
+cadence. `c4-update` stays a per-repository schedule because it starts the AppHost, which no
+bundle can.
 
 **No two bundles run a job in the same repository at once.** Issue sweep fires at 06:00 and merge
 review at 08:00. The reason no bundle runs two jobs in one repository holds across bundles too:
@@ -419,6 +436,7 @@ belongs to a person's map.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | A bundle's job is never a per-repository schedule: the thirteen jobs move to `delivery-schedule`'s `resources/jobs/` with no cadence, `components.schedule.enabled` is a repository's opt-in that the bundle reads, no entry or no list is no job, and the entry drops `pluginVersion` through `003-bundled-jobs`. `c4-update` is the one per-repository schedule left. | Every routine a bundle covered had been deleted, a job selectable both ways could fire twice, and a version only per-repository routines read was noise. |
 | 2026-12-03 | The weekly retro ships as a weekend bundle, `All repos · Weekly retro`, at 12:00 local time on Saturday and Sunday: it runs in the bundle's own session one repository at a time, and a credit-gate stop is a skipped cell. | A hand-made bundle ran it across the machine with nothing to sync it; the retro delegates through `Agent` and reads the plan's limits, which a bundle subagent cannot count on. |
 | 2026-11-18 | Merge review and issue sweep become weekday bundles, `All repos · Merge review` and `All repos · Issue sweep`, replacing nine per-repository routines once each first run passes and a person says yes. Issue sweep fires at 06:00 and merge review at 08:00, and no bundle starts a job in a repository where another bundle's job still runs. A weekday job makes the writes its own routine makes, verdict comments or labels, evidence-backed closes, and drafts, while the weekend bundles stay drafts only. The cap stays, with merge review a reader. Issue sweep keeps each repository's `maxResolve`. The first run proves a sweep can call `Workflow` from a bundle subagent; if it cannot, the sweep bundle runs its jobs one at a time in its own session. | Both weekend bundles passed their first runs, and these two jobs had stayed out for their cadence alone. |
 | 2026-11-10 | Saturday code health ships: a repository's jobs start in the bundle's order, package update takes only majors where Dependabot covers NuGet and skips a repository with no .NET package manifest, and security review's findings go into the bundle report instead of issues. | A reader filling a free slot could start security review before the stack update, whose finding explains a later failure; Dependabot already proposes the minor and patch bumps where it covers NuGet; a bundle opens no issue. |

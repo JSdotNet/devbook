@@ -185,6 +185,7 @@ LF-normalized text, because the working tree is CRLF and the index LF.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | `delivery-schedule`'s `components.schedule` drops `pluginVersion`, and `003-bundled-jobs` removes it, idempotent by content like `002`. `001-weekend-cadence` stops reading the version: every name it moved is now a bundle job or retired, so it has no routine left to re-time. | Only per-repository routines read the version, and the jobs they ran now run in bundles alone. |
 | 2026-10-20 | A workflow `devbook-derived:init` edits on the way in owes no migration for a step a release adds, and `AGENTS.md` and the plugin's README say so. The C4 render step `1.28.0` added to both workflows ships that way; a change that leaves a stale copy failing still owes one. | `update` reports the shipped diff. |
 | 2026-10-13 | A newly materialized path ships its migration, per `AGENTS.md` under *When a change ships a migration*: the 2026-10-08 reasoning that `update` creates a new path and so owes none is withdrawn. `030-scenario-tools` materializes `.devbook/_tools/scenarios/` where `domain` is adopted and the folder is missing or still an older release's copy, and reports a customized copy. | Without one the ledger never records the path and `doctor` has no `--check` to report it missing. |
 | 2026-10-08 | `tools/scenarios/` materializes into `.devbook/_tools/scenarios/` where `domain` is adopted, and `check-assets` holds its vendored copy to the plugin like the other two. Shipped without a migration; corrected on 2026-10-13. | — |

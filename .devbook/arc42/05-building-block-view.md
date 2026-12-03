@@ -472,7 +472,8 @@ Five components stamp themselves, each through its own `init` and `update`:
 - `components.derived` from `devbook-derived`'s, for the refresh script, its workflows, and its rule.
 - `components.openspec` from `devbook-openspec`'s.
 - `components.delivery` from `delivery`'s: `pluginVersion` alone, since the engine materializes nothing.
-- `components.schedule` from `delivery-schedule`'s.
+- `components.schedule` from `delivery-schedule`'s: the repository's opt-in alone, with no
+  `pluginVersion`, since nothing reads which release wrote it.
 
 That puts `delivery` on both sides of the table at once, as schema owner for the engine keys and
 holder of one stamp. The boundary still holds, because the halves are different skills and neither
@@ -497,32 +498,30 @@ into. It has two halves in one folder:
 
 - Fifteen `schedule-*` entry points that pick their own input and run a flow, a review, a sweep,
   or a report.
-- Fourteen files under `resources/schedules/`, bundles aside, each a cadence, a target skill, the plugins that
-  target needs, and the task half of a prompt. One preamble carries the unattended rules
-  every prompt starts with.
+- Thirteen jobs under `resources/jobs/`, each a target skill, the plugins that target needs,
+  and the task half of a prompt, with no cadence: only a bundle fires one. Six schedules under
+  `resources/schedules/` add a cadence: `c4-update`, the one routine per repository, and five
+  bundles, one routine per machine each. One preamble carries the unattended rules every prompt
+  starts with.
 
-| Schedule | Target | Cadence |
-| --- | --- | --- |
-| `package-update` | `delivery-schedule:schedule-package-update` | weekly |
-| `merge-review` | `delivery-schedule:schedule-merge-review` | weekdays |
-| `issue-sweep` | `delivery-schedule:schedule-issue-sweep` | weekdays |
-| `change-report` | `delivery-schedule:schedule-whats-new` | weekly |
-| `devbook-validate` | `delivery-schedule:schedule-devbook-validate` | daily |
-| `devbook-verify` | `delivery-schedule:schedule-devbook-verify` | weekly |
-| `devbook-update` | `delivery-schedule:schedule-devbook-update` | weekly |
-| `security-review` | `delivery-schedule:schedule-security-review` | weekly |
-| `instruction-review` | `delivery-schedule:schedule-instruction-review` | weekly |
-| `tech-update` | `delivery-schedule:schedule-tech-update` | weekly |
-| `c4-update` | `delivery-schedule:schedule-c4-update` | weekly |
-| `weekly-update` | `delivery-schedule:schedule-weekly-update` | weekly |
-| `weekly-retro` | `delivery-schedule:schedule-weekly-retro` | weekly |
-| `prose-check` | `delivery-schedule:schedule-prose-check` | weekly |
+| Schedule | Target | Cadence | Jobs |
+| --- | --- | --- | --- |
+| `c4-update` | `delivery-schedule:schedule-c4-update` | weekly | — |
+| `saturday-code-health` | `delivery-schedule:schedule-bundle` | weekly | `devbook-update`, `package-update`, `security-review` |
+| `sunday-devbook-review` | `delivery-schedule:schedule-bundle` | weekly | `devbook-validate`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, `weekly-update`, `change-report` |
+| `weekday-issue-sweep` | `delivery-schedule:schedule-bundle` | weekdays | `issue-sweep` |
+| `weekday-merge-review` | `delivery-schedule:schedule-bundle` | weekdays | `merge-review` |
+| `weekend-retro` | `delivery-schedule:schedule-bundle` | weekly | `weekly-retro` |
+
+Each job's target is the `schedule-*` entry point of the same name, bar `change-report`, which
+runs `schedule-whats-new`.
 
 Four skills read the catalog. `delivery-schedule:init` and `delivery-schedule:update` build each
 prompt, resolve the scheduler from the live tool list, and create or update each entry matched by
 name (`<owner>/<repo> · <title>`). A second sync updates rather than duplicates. `schedule-status`
 reads runs and logs back, and `schedule-run` fires one. `tools/schedule-catalog/check.mjs` fails a
-malformed entry, a cron that could fire more than hourly, or a target that is a flow.
+malformed entry, a cron that could fire more than hourly, a target that is a flow, or a name that
+is both a job and a schedule.
 
 The plugin depends on `delivery` and names `devbook`, the L1 extension shape. The entry points call
 the engine's flows and phases, so the dependency is real. A target in another plugin is named
@@ -530,7 +529,8 @@ and skipped when the repository has not enabled it. It named a third until the s
 [left the marketplace](adr/plugin-boundaries.md). What a target delegates to is a binding the
 consuming repository makes, not a plugin the schedule can require.
 
-State splits by who it belongs to. The selection and any cadence or `maxResolve` override are
+State splits by who it belongs to. The selection — the jobs a repository takes part in and its
+own schedules, none when it names none — and any cadence or `maxResolve` override are
 repository facts and go in `components.schedule` of the [stack config](#stack-config), written only
 by `delivery-schedule:init` and `delivery-schedule:update`. The scheduler ids, the checkout's path,
 and the tools a routine was approved for are personal and live in the scheduler. Every schedule is a

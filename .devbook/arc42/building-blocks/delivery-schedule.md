@@ -12,10 +12,10 @@ merging anything, or carrying anything personal into the repository.
 
 **Owns**
 
-- The catalog of triggers that fires the entry points
+- The catalog of triggers that fires the entry points, and the jobs only a bundle fires
 - The preamble every unattended prompt starts with
 - The selection a repository records
-- The bundles that run catalog jobs across every repository on a machine
+- The bundles that run those jobs across every repository on a machine that opted in
 - How the entry points go through the scheduler
 
 **Nested blocks**
@@ -46,19 +46,21 @@ proved before it is trusted.
 | `init` | skill | A person, or `devbook-config:init` during a fan-out |
 | `update` | skill | A person, or `devbook-config:update` during a fan-out |
 | `schedule-status`, `schedule-run` | skills | A person, from a session |
-| `resources/schedules/*.schedule.md` | catalog, the shipped trigger files | `init` and `update`, reading a repository's selection against it |
+| `resources/schedules/*.schedule.md` | catalog, the shipped trigger files: `c4-update` and the five bundles | `init` and `update`, reading a repository's selection against it |
+| `resources/jobs/*.job.md` | catalog, the thirteen jobs a bundle runs, each with a target and a prompt and no trigger | `schedule-bundle`, and `init` and `update` for the opt-in |
 | Eight contracts, listed below | contracts | The skills, by path |
 | `scripts/resolve-issue.workflow.js` | work script | The issue sweep, and another plugin's sweep resolving an item the same way, per `draft-pr-contract.md` |
 | `skills/schedule-bundle/bundle.workflow.js` | work script | `schedule-bundle`, through the host's workflow tool |
 | `tools/schedule-catalog/check.mjs` | tool | Run before committing a catalog change |
 | `migrations/001-weekend-cadence/` | migration | `update`, in its first step: names the routines whose catalog default moved, which its step 6 re-times |
 | `migrations/002-retired-schedules/` | migration | `update`, in its first step: names the retired schedules a stamp still carries |
+| `migrations/003-bundled-jobs/` | migration | `update`, in its first step: removes `pluginVersion` and every job's `cron` override from the stamp |
 | `SessionStart` hook | hook | Either host, at session start |
 | `components.schedule` | stamp in the stack config | Written by `init` and `update` alone, read by [devbook-config](devbook-config.md) |
 
 The contracts hold:
 
-- `schedule-catalog-contract.md`: the schedule file and the stamp
+- `schedule-catalog-contract.md`: the schedule file, the job file, and the stamp
 - `machine-sync.md`: how `update` syncs the bundles at machine level, and the record it reads
 - `schedule-preamble.md`: the preamble every prompt opens with
 - `report-contract.md`: where a report goes, the frame every `report.md` fills, and how every entry point runs by hand or unattended and reports to a surface
@@ -69,7 +71,8 @@ The contracts hold:
 
 The work script runs a `flow-code` kind through the host's workflow tool: Scope; Implement, a
 failing test first; Build & Test with bounded repair; Review, two lenses. The weekend-cadence
-migration keys on the stamped `pluginVersion`, since the routine lives in the scheduler. The
+migration re-times only a name that still has a per-repository schedule, and since every name it
+moved became a job or was retired, it has nothing left to do. The
 hook's routing text sends recurring unattended work here and says never to schedule a flow.
 
 [delivery-schedule-entry-points](delivery-schedule-entry-points.md#interfaces) describes each
@@ -80,10 +83,11 @@ entry point. The rest are below.
 ```meta
 ```
 
-- **Does:** `init` asks which schedules to enable and stamps the answer; `update` reads the
-  selection from that stamp. Both create or update the selected schedules through whatever
-  scheduler the live session exposes, disable the deselected, and record the selection under
-  this component's stamp: the [Schedule Selection](#schedule-selection) aggregate, drawn under
+- **Does:** `init` asks which jobs the repository takes part in and which per-repository
+  schedules to enable, and stamps the answer; `update` reads the selection from that stamp.
+  Both create or update the selected per-repository schedules through whatever scheduler the
+  live session exposes, disable the deselected, and record the selection under this
+  component's stamp: the [Schedule Selection](#schedule-selection) aggregate, drawn under
   [From Catalog to Scheduler](#from-catalog-to-scheduler).
 - **Refuses:** `init` where `components.schedule` exists, and `update` where it does not.
 - **Skips:** a schedule whose `requires` names a plugin the syncing session has not loaded, and
@@ -103,14 +107,13 @@ entry point. The rest are below.
   syncs them at machine level when a person asks for the bundles, from any folder that is not a
   worktree, and needs no stamp. It reads the checkouts and the enabled bundles from the user's
   devbook config directory, so no sync writes a path into a repository.
-- **Retires:** once a finished bundle run shows a job's cell in a repository as a draft or
-  done, machine level deletes that repository's own routine for the job, after the person
-  confirms the list. A failed, not-run, or skipped cell retires nothing, and neither does a run
-  that ran nothing. From that first completed cell on, a repository's own sync leaves the
-  covered job alone; before it, the sync keeps the job's routine as for any other. It neither creates nor updates
-  that routine, and the job stays in the selection the bundle reads. The job's `cron` override
-  goes from the stamp, because a bundle keeps its own cadence and never reads one, while a
-  `maxResolve` override stays for the bundle to use.
+- **Never schedules a job per repository.** A job is fired by a bundle alone, so `update`
+  creates no routine for one and disables a routine still titled as a job's, left from before
+  jobs left the schedule catalog. Machine level deletes that routine, after the person confirms
+  the list, once a finished bundle run shows the job's cell in that repository as a draft or
+  done. A failed, not-run, or skipped cell retires nothing, and neither does a run that ran
+  nothing. A job's `cron` override goes from the stamp, because a bundle keeps its own cadence
+  and never reads one, while a `maxResolve` override stays for the bundle to use.
 
 ### schedule-status
 
@@ -174,6 +177,10 @@ classDiagram
         +name
         +selectsOwnInput
     }
+    class Job {
+        +name
+        +title
+    }
     class ScheduleSelection {
         +selected
     }
@@ -203,10 +210,13 @@ classDiagram
     Target ..> EntryPoint : may name
     Target ..> Flow : may never name
     EntryPoint --> Flow : calls
+    Job "1" --> "1" Target : names
+    Job "1" --> "1" Prompt : carries
     ScheduleSelection "1" --> "many" Schedule : selects
+    ScheduleSelection "1" --> "many" Job : opts in to
     ScheduleSelection "1" --> "many" CadenceOverride : overrides
+    Bundle "1" --> "many" Job : runs
     Bundle "1" --> "many" ScheduleSelection : reads, one per checkout
-    Bundle "1" --> "many" Prompt : fans out
     SchedulerResolution --> Scheduler : resolves, or reports absent
     SchedulerResolution --> Schedule : creates, updates, disables, fires
 ```
@@ -228,8 +238,10 @@ classDiagram
 - **The two halves share only `Target`.** The catalog is host-neutral data and the entry points
   are procedures. The plugin holds both because they are one subject, work that runs with nobody
   watching, not because either needs the other's internals.
-- **`Bundle` fans out `Prompt` and never reaches `EntryPoint` directly.** Each job runs from the
-  prompt its own schedule would carry, so a bundle adds no procedure to keep in step.
+- **`Job` has a target and a prompt but no cadence.** Only a `Bundle` fires it, so a job never
+  runs twice on one day from a bundle and a routine of its own.
+- **`Bundle` runs `Job` and never reaches `EntryPoint` directly.** Each job runs from its own
+  prompt, so a bundle adds no procedure to keep in step.
 
 ### Schedule
 
@@ -286,8 +298,12 @@ The value objects it holds:
 related: [".devbook/arc42/08-crosscutting-concepts.md#stamp", ".devbook/arc42/05-building-block-view.md#stack-config"]
 ```
 
-It records which schedules this repository chose and any cadence or `maxResolve` it overrode,
-under `components.schedule` in the stack config. This block's `init` and `update` alone write it.
+It records the repository's opt-in under `components.schedule` in the stack config: the jobs it
+takes part in when a bundle runs them, the per-repository schedules it runs, and any cadence or
+`maxResolve` it overrode. This block's `init` and `update` alone write it. A repository with no
+entry, or with no `enabled` list in it, takes part in no job: every job runs unattended and most
+of them write, so a bundle runs only what the repository named. The entry records no plugin
+version, since which release wrote it is no fact about the repository.
 
 The split is by who the fact belongs to. The selection and the overrides are repository facts
 and are committed. The checkout's path, the approved tools, and the scheduler's own ids are
@@ -300,18 +316,21 @@ under the devbook config directory, beside the machine's choice of bundles.
 | Nothing personal is written into the repository | `init`, `update` | untested |
 | The selection is written by this block's `init` and `update` and by nothing else | `init`, `update` | untested |
 | A deselected schedule is disabled rather than deleted, so re-selecting it does not duplicate | `init`, `update` | untested |
-| A job an enabled bundle covers keeps its place in the selection, and its routine is neither created nor updated | `update` | untested |
-| A job an enabled bundle covers loses its `cron` override and keeps every other override field | `update` | untested |
+| A job is never created or updated as a per-repository routine, and a routine left for one is disabled | `update` | untested |
+| A job loses its `cron` override and keeps every other override field, and the entry carries no `pluginVersion` | `update`, `003-bundled-jobs` | `unit:node:plugins/delivery-schedule/migrations/003-bundled-jobs/migrate.test.mjs` |
+| A bundle runs a job only in a repository whose selection names it; no entry or no `enabled` list is no job | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
+| A name is a job or a schedule, never both | `check.mjs` | untested |
 | A retired name is dropped and its routine disabled, never a failure | `update` | `migrate.test.mjs`, the drop only |
-| A routine whose title is no catalog or retired schedule is left alone | `update` | untested |
+| A routine whose title is no catalog schedule, job, or retired schedule is left alone | `update` | untested |
 | A schedule that would start without its skill is refused rather than created | `init`, `update` | untested |
 
 The value object it holds:
 
 - **Cadence Override:** a repository's replacement for a catalog cadence. It is a value in the
   selection rather than an edit to the catalog file, so an upgrade can move the shipped default
-  without silently reverting or silently keeping somebody's choice. It lapses where a
-  [bundle](#bundle) covers the job, and `update` removes it there.
+  without silently reverting or silently keeping somebody's choice. It applies to a
+  per-repository schedule alone: a job runs on its [bundle](#bundle)'s cadence, and `update`
+  removes a job's.
 
 ### Bundle
 
@@ -321,14 +340,14 @@ related: [".devbook/arc42/adr/plugin-boundaries.md", ".devbook/arc42/08-crosscut
 
 Also called: cross-repository routine.
 
-One schedule that runs several catalog jobs across every repository on this machine, one
-subagent per repository and job. Its skill runs them through the host's workflow tool and never
+One schedule that runs several jobs across every repository on this machine that opted in to
+them, one subagent per repository and job. It is the only trigger a job has. Its skill runs them through the host's workflow tool and never
 starts a session. A job whose own skill calls the workflow tool, the issue sweep, cannot run as
 such a subagent, which is not given that tool; it runs in the bundle's own session instead, one
 repository at a time, once the subagents are done. The weekly retro runs there too, because it
 delegates its review to a fresh agent and reads the plan's limits, which a subagent cannot count
-on; one repository at a time, each retro's credit gate also reads what the earlier ones spent. Each subagent gets the prompt `update` assembles for that repository and job,
-built by the same rule when the bundle runs, so the bundle carries no procedure of its own.
+on; one repository at a time, each retro's credit gate also reads what the earlier ones spent. Each subagent gets its job file's prompt, assembled for that repository by the
+rule *The Prompt* in the catalog contract states, so the bundle carries no procedure of its own.
 One skill, `schedule-bundle`, runs every bundle. Its workflow script names each job's
 precondition and whether the job writes, and one read-only plan agent gathers the facts about
 each checkout that the script decides on.
@@ -341,8 +360,8 @@ each checkout that the script decides on.
 | Merge review | Monday to Friday 08:00 | `merge-review` |
 | Weekly retro | Saturday and Sunday 12:00 | `weekly-retro` |
 
-Every job not about the repositories stays one routine each. The reasons, and
-what the first weekday run must prove, are in
+`c4-update` is the one per-repository schedule left, because it starts the AppHost and no
+bundle can. The reasons, and what the first weekday run must prove, are in
 [the plugin boundaries record](../adr/plugin-boundaries.md).
 
 A bundle tells whether another bundle's job that writes still runs in a repository by a lock
@@ -386,11 +405,11 @@ queue around a busy job and the lines that ask for it, not a model's reading of 
 | A job's preconditions are checked before any subagent starts | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | No pickup check holds a bundle back | prompt assembly | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | The list of checkouts is never written into a repository | bundle skill, `update` | untested |
-| A per-repository routine is deleted only once a finished bundle run shows its job's cell there as a draft or done, and only after the person confirms | `update` at machine level | untested |
+| A routine left for a job is deleted only once a finished bundle run shows its job's cell there as a draft or done, and only after the person confirms | `update` at machine level | untested |
 
 The value objects it holds:
 
-- **Job:** one catalog schedule run for one repository, from that schedule's own prompt. It
+- **Job:** one file under `resources/jobs/` run for one repository, from its own prompt. It
   succeeds or fails as one cell of the bundle's report.
 - **Checkout list:** the main checkouts on this machine, kept under
   `ext.delivery-schedule.checkouts` in the user's overlay in the devbook config directory. Each
@@ -401,9 +420,7 @@ The value objects it holds:
 Inside a bundle, `prose-check` runs
 [`schedule-prose-check`](delivery-schedule-entry-points.md#schedule-prose-check) in its bundle
 mode, which opens a draft pull request with its edits, one commit per chapter, and skips an edit
-an earlier closed pull request rejected. Its own catalog entry carries no editor, so the bundle
-is the one place prose check writes. Once a bundle's first run passes,
-the per-repository routines it replaces are deleted, so no job fires twice.
+an earlier closed pull request rejected.
 
 ### Scheduler Resolution
 
@@ -413,7 +430,7 @@ related: [".devbook/arc42/12-glossary.md#scheduler", ".devbook/tech/hosts.md#sch
 
 It finds the [scheduler](../12-glossary.md#scheduler) the live session exposes, and creates,
 updates, disables, reads, or fires an entry through it. It deletes one in a single case: a
-per-repository routine whose job a bundle has run in that repository.
+routine left for a job that a bundle has since run in that repository.
 
 Invocation semantics: command-invoked, by the four catalog skills. **No scheduler is a normal
 outcome:** the operation reports it and stops without failing anything, the same shape a surface
@@ -463,22 +480,21 @@ A trigger becomes a run below.
 
 ```mermaid
 flowchart TD
-    catalog["The shipped catalog, bundles aside: fourteen trigger files"] --> select["A repository selects and overrides cadences"]
+    catalog["The shipped catalog, bundles aside: one trigger file, c4-update"] --> select["A repository selects and overrides cadences"]
     select --> enabled{"Target's plugin enabled here?"}
     enabled -->|no| skipped["Reported and skipped. Never scheduled"]
     enabled -->|yes| loaded{"Has this session loaded every plugin it requires?"}
     loaded -->|no| refused["Skipped: it would start without its skill"]
-    loaded -->|yes| covered{"Does an enabled bundle run it here?"}
-    covered -->|yes| left["Left alone: the bundle runs it"]
-    covered -->|no| assemble["Assemble the prompt: preamble + task half"]
+    loaded -->|yes| assemble["Assemble the prompt: preamble + task half"]
     assemble --> resolve["Resolve the scheduler from the live tool list"]
     resolve -->|absent| noop["Report, change nothing"]
     resolve -->|present| retire["Disable any cloud copy with this name"]
     retire --> match{"A local entry with this name already?"}
     match -->|yes| update["Update it"]
     match -->|no| create["Create it"]
-    update --> stamp["Record the selection under components.schedule"]
-    create --> stamp
+    update --> jobs["Disable any routine still titled as a job's"]
+    create --> jobs
+    jobs --> stamp["Record the selection, jobs included, under components.schedule"]
     stamp --> prove(["Fire one by hand and read it back"])
 ```
 
@@ -501,7 +517,7 @@ flowchart TD
     read --> sync["Create or update each enabled bundle, disable a catalog bundle not enabled"]
     sync --> passed{"Did its last run finish a job in a repository?"}
     passed -->|no| wait["Delete nothing: waiting for its first run"]
-    passed -->|yes| list["List that repository's own routine for each finished job"]
+    passed -->|yes| list["List the routine left for each finished job in that repository"]
     list --> confirm{"Does the person confirm the list?"}
     confirm -->|yes| delete["Delete them"]
     confirm -->|no| keep["Delete nothing"]
@@ -509,8 +525,8 @@ flowchart TD
 
 The sync writes nothing into any repository, because every fact it reads belongs to the
 machine. A deleted routine cannot be restored, so the list waits for the person's answer.
-Retiring is judged per repository and job, so a job that failed or never started inside the
-bundle keeps its own routine until the bundle has run it.
+Retiring is judged per repository and job, so a routine left for a job that failed or never
+started inside the bundle stays disabled, with its history, until the bundle has run it.
 
 ### A Bundle Run
 

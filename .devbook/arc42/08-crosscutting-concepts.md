@@ -320,9 +320,11 @@ Five words carry the shape:
 
 - **Entry point:** a `schedule-*` skill that picks its own input, so it needs no person to hand
   it one.
-- **Bundle:** one schedule that runs several catalog jobs across every repository on the
-  machine, one subagent per repository and job.
-- **Catalog:** the set of schedule files a plugin ships.
+- **Bundle:** one schedule that runs several jobs across every repository on the machine that
+  opted in to them, one subagent per repository and job.
+- **Job:** a target and a prompt with no cadence of its own, fired only by a bundle. A
+  repository opts in by naming it in `components.schedule.enabled`.
+- **Catalog:** the set of schedule and job files a plugin ships.
 - **Preamble:** the unattended rules every prompt starts with, stated once.
 - **Scheduler:** whatever the live session exposes that turns a name, a cron expression, a
   repository, and a prompt into a scheduled session. It is resolved by capability, and absent is
