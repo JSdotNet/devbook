@@ -50,3 +50,5 @@ Return the changed files with one line each on what changed, and every status th
 Make no surface calls: the flow-runner reports the `Drafting` stage and renders the draft, per
 **Reporting Contract** in `resources/surface-contract.md`. Its place in the order:
 `resources/flow-phases.md`.
+
+**Outcome.** `drafted` with the chapters written, or `revise-scope` when the scope record cannot be drafted as it stands. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

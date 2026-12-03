@@ -49,3 +49,5 @@ On top of **Context**, for its area only: the `domain/` chapters and guideline A
 ## Output
 
 Write `implement.md` in the run folder: the slice plan — id, area, seams, `after`, `parallel-with` — then per slice the tests added, the scenario specs derived with each journey's signature and its `fixme` steps, files touched, inner-loop result, and for a backend slice its interface summary. Return its path, the slice done, its round — `1` for its first build, one more per fix brief — and the next, never file contents; the flow-runner sends the round as `execution.round` on the Implement stage, per **Stage Counts** in `../../resources/surface-contract.md`. The flow-runner resolves `phase-implement:<area>` per slice and runs `phase-review` on it. Phase order: `../../resources/flow-phases.md`.
+
+**Outcome.** `built` when the slice or the slice plan is done, or `revise-scope` per step 5. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

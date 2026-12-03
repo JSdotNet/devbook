@@ -20,7 +20,9 @@ Both flows, inline, after Personal Validation. Open the change under whatever th
 slot resolves to; with none, write the change set and the description as file artifacts, say
 so once, and continue. Nothing to submit is `skipped`.
 
-1. **Check the gate.** Run only when the persisted `approval` is `approved`. `policy.pr.required`
+1. **Check the gate.** Run only when the persisted `approval` is `approved`, or a sequencer
+   skipped Personal Validation by its default-branch condition — then list every skipped gate
+   in the description; a skip is never an approval. `policy.pr.required`
    says whether the flow must end in a pull request; `policy.pr.base` names its base.
 2. **Shut down what the run started**, before the run leaves your hands by any exit — this
    phase, a `blocked` or `cancelled` finish, or a gate the person stepped away from. Stop any
@@ -47,3 +49,5 @@ so once, and continue. Nothing to submit is `skipped`.
 Pass the pull request URL in `links` on this stage, per **Reporting Contract** in
 `resources/surface-contract.md`. A host's own Create PR button is the gate's approval:
 `resources/flow-phases.md`, **Host create-PR instruction**.
+
+**Outcome.** `opened` when the draft is ready for review or the file artifacts are written, `skipped` when there is nothing to submit. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.
