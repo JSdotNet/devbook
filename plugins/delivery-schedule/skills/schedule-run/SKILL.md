@@ -12,7 +12,8 @@ The scheduler and the identity rule are in `resources/schedule-catalog-contract.
 ## Steps
 
 1. **Take the schedule name.** Without one, list the selection from `components.schedule` and
-   ask.
+   ask. A job, a file under `../../resources/jobs/`, has no routine of its own: name the
+   bundles that list it and fire one of those instead, or run its target skill by hand.
 2. **Resolve the local scheduler** from the live tool list, never a cloud one. None: say it is fired from the host's
    own page, and stop.
 3. **Find it**: `list`, matched on `<owner>/<repo> · <title>`, or `All repos · <title>` for a

@@ -2,7 +2,7 @@ export const meta = {
   name: 'schedule-bundle',
   description: 'Run one bundle\'s catalog jobs in every repository this machine checks out: plan the repository-by-job matrix, then one subagent per cell under the cap, the digest last',
   whenToUse:
-    'Invoked by the schedule-bundle skill with the bundle, its jobs\' schedule files, the preamble, and the checkout list. Returns one cell per repository and job; it writes no report and decides nothing a job\'s own skill decides.',
+    'Invoked by the schedule-bundle skill with the bundle, its jobs\' files, the preamble, and the checkout list. Returns one cell per repository and job; it writes no report and decides nothing a job\'s own skill decides.',
   phases: [
     { title: 'Plan', detail: 'one read-only agent reads each checkout; selection, deduplication, and preconditions are decided in code' },
     { title: 'Jobs', detail: 'one subagent per repository and job: four at once, two writers, one job per repository' },
@@ -15,7 +15,7 @@ export const meta = {
 // ---------------------------------------------------------------------------
 // args = {
 //   bundle:    { name, title, jobs: ['devbook-validate', ...] }   the bundle's catalog file
-//   schedules: { '<job>': { title, body, maxResolve? } }           each job's catalog file
+//   schedules: { '<job>': { title, body, maxResolve? } }           each job's resources/jobs/<job>.job.md
 //   preamble:  'the text of resources/schedule-preamble.md'
 //   checkouts: ['D:/Repos/devbook', ...]   ext.delivery-schedule.checkouts, user layer only
 // }
@@ -74,7 +74,7 @@ const SESSION = {
 
 // What each job needs before a subagent starts, and whether it writes. A job missing here is
 // treated as a writer with no precondition — the slower reading, never the unsafe one.
-// `ownWrites` is the GitHub writes a weekday job's own routine makes and the bundle lets it
+// `ownWrites` is the GitHub writes a weekday job's skill makes when run by hand, and the bundle lets it
 // keep; a job without it lands drafts only and writes nothing to an issue. `session` marks a
 // job that runs in the bundle's session rather than as a subagent, keyed into `SESSION`.
 const JOBS = {
@@ -136,12 +136,12 @@ function substitute(text, vars) {
 }
 
 // The write rule a bundle adds to a job's prompt. Every job lands drafts and opens no issue; a
-// job with `ownWrites` keeps exactly the other writes its own routine makes, and no more.
+// job with `ownWrites` keeps exactly the other writes its skill makes run by hand, and no more.
 function writeRule(job) {
   const own = traits(job).ownWrites
   const drafts = 'Land every change as a draft pull request, never ready for review, whatever the build and tests say. Open no issue.'
   if (!own) return `${drafts} Comment on, label, reopen, or close no issue.`
-  return `${drafts} Make the writes this job's own routine makes, and no others: ${own}.`
+  return `${drafts} Make the writes this job's skill makes when run by hand, and no others: ${own}.`
 }
 
 // A writer takes the cross-bundle lock and waits on another bundle's; a reader does neither.
@@ -163,7 +163,7 @@ ${traits(job).session ? `${SESSION[traits(job).session]}
 ` : ''}- End with the report rule 6 asks for, and return it as your structured result with the outcome, the pull request's URL when you opened or updated one, and at most eight words saying what happened.
 - If the plan's usage limit stops you, ${traits(job).writes ? 'delete the lock, then ' : ''}return the outcome \`usage-limit\` at once.`
 
-// `{{maxResolve}}` by the rule the repository's own routine is synced with: the stamp's override
+// `{{maxResolve}}` by the catalog contract's rule: the stamp's override
 // in `components.schedule.overrides` when it is a whole number, else the schedule's field. An
 // override for a schedule with no such field, or one that is not a whole number, is reported
 // and ignored, as the catalog contract's *The Stamp* says.
@@ -198,7 +198,10 @@ function planRepos(reports) {
     if (!r) { skip('not read'); continue }
     if (!r.exists) { skip('missing'); continue }
     if (!samePath(r.toplevel, r.commonDirParent)) { skip('a worktree, not a main checkout'); continue }
-    if (!r.stamped) { skip('no `components.schedule`'); continue }
+    // A repository opts in by naming a job in `components.schedule.enabled`; without that entry it
+    // takes part in no job, whatever the bundle lists — a default recorded in the plugin
+    // boundaries record, since every job here runs unattended and most of them write.
+    if (!r.stamped) { skip('no `components.schedule`: takes part in no job'); continue }
     const origin = parseOrigin(r.origin)
     if (!origin) { skip(r.origin ? '`origin` is not `<host>/<owner>/<repo>`' : 'no `origin` remote'); continue }
     if (seen.has(origin.key)) { skip(`same \`origin\` as ${seen.get(origin.key)}`); continue }
@@ -209,6 +212,7 @@ function planRepos(reports) {
       repo: r.nameWithOwner || origin.repo,
       checkout: normPath(r.toplevel),
       base: r.base,
+      // An absent or malformed list is no opt-in: every cell reads not-selected.
       enabled: Array.isArray(r.enabled) ? r.enabled : [],
       overrides: Array.isArray(r.overrides) ? r.overrides : [],
       facts: r.facts || {},
@@ -267,7 +271,7 @@ const PLAN_SCHEMA = {
           enabled: { type: 'array', items: { type: 'string' }, description: '`components.schedule.enabled`, verbatim' },
           overrides: {
             type: 'array',
-            description: 'One entry per `components.schedule.overrides` key that sets `maxResolve`',
+            description: 'One entry per `components.schedule.overrides` key that sets `maxResolve`; a `cron` there is not reported, since a bundle runs on its own cadence',
             items: { type: 'object', additionalProperties: false, required: ['name', 'maxResolve'], properties: { name: { type: 'string' }, maxResolve: { type: 'integer' } } },
           },
           facts: {

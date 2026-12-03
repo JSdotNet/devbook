@@ -285,23 +285,12 @@
       "pluginVersion": "1.37.0"
     },
     "schedule": {
-      "pluginVersion": "1.34.0",
       "enabled": [
         "devbook-validate",
         "tech-update",
         "merge-review"
       ],
-      "overrides": {
-        "devbook-validate": {
-          "cron": "0 3 * * 0"
-        },
-        "tech-update": {
-          "cron": "50 5 * * 0"
-        },
-        "merge-review": {
-          "cron": "30 7 * * 1-5"
-        }
-      }
+      "overrides": {}
     },
     "delivery-surface-dashboard": {
       "sessionNaming": {

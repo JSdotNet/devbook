@@ -8,9 +8,10 @@ import { RETIRED, main, retire } from './migrate.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PLUGIN = join(HERE, '..', '..');
-const catalog = readdirSync(join(PLUGIN, 'resources', 'schedules'))
-    .filter((f) => f.endsWith('.schedule.md'))
-    .map((f) => f.replace(/\.schedule\.md$/, ''));
+// The catalog's names: its schedules and, from 1.39.0, the jobs only a bundle runs.
+const entries = [['schedules', '.schedule.md'], ['jobs', '.job.md']].flatMap(([dir, suffix]) =>
+    readdirSync(join(PLUGIN, 'resources', dir)).filter((f) => f.endsWith(suffix)).map((f) => ({ dir, file: f, name: f.slice(0, -suffix.length) })));
+const catalog = entries.map((e) => e.name);
 
 /** A repository whose stack config carries `schedule` under components. */
 function repo(schedule) {
@@ -28,8 +29,8 @@ const quiet = async (argv) => {
 };
 
 test('every retired name is gone from the catalog, and no shipped name is retired', () => {
-    const titles = readdirSync(join(PLUGIN, 'resources', 'schedules'))
-        .map((f) => readFileSync(join(PLUGIN, 'resources', 'schedules', f), 'utf8').match(/^title: (.+)$/m)?.[1].trim());
+    const titles = entries
+        .map((e) => readFileSync(join(PLUGIN, 'resources', e.dir, e.file), 'utf8').match(/^title: (.+)$/m)?.[1].trim());
     for (const [name, title] of Object.entries(RETIRED)) {
         assert.equal(catalog.includes(name), false, name);
         assert.equal(existsSync(join(PLUGIN, 'resources', 'schedules', `${name}.schedule.md`)), false);

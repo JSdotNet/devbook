@@ -30,7 +30,7 @@ Copilot app — and one meaning. This plugin says *schedule* and records both as
 | `tools` | What the target needs, and what the person approves on the routine's first run. `Skill` is what lets it reach the target; leave out what the target never needs. |
 | `result` | Where the run's result waits for the owner: `session` when the report in the run's own session is the result, `github` when it lands as a pull request, an issue, or a comment. Only a `session` schedule carries *The Pickup Gate*. |
 | `maxResolve` | Optional. How many items a resolving sweep carries in per run, a whole number. A schedule that sets it says `{{maxResolve}}` in its body. |
-| `jobs` | Optional. Makes the schedule a bundle: the catalog `name`s it runs across every repository on the machine, in order. Its `cron` is local time, the one exception to UTC, and only `update` at machine level syncs it, per `machine-sync.md`. See *A Bundle*. |
+| `jobs` | Optional. Makes the schedule a bundle: the job `name`s it runs across every repository on the machine, in order. Its `cron` is local time, the one exception to UTC, and only `update` at machine level syncs it, per `machine-sync.md`. See *A Bundle*. |
 
 The body is the task half of the prompt: which skill, with which inputs, and what to do with
 what it produces. It never restates the report's shape — the target's `report.md` owns that — and names
@@ -39,6 +39,15 @@ only what is particular to this schedule. Five placeholders, substituted at sync
 path of the repository's main checkout on this machine, with forward slashes. A schedule that
 sets `maxResolve` adds a sixth, `{{maxResolve}}`: the stamp's override when it has one, else
 the field. A date is computed in the session.
+
+## The Job File
+
+`resources/jobs/<name>.job.md`: a bundle's unit of work, fired by a bundle and never by a
+routine of its own. It carries `name`, `title`, `target`, `requires`, `tools`, and optionally
+`maxResolve`, each as in the schedule file, and a body under the same placeholder rules. It
+carries no `cadence`, `cron`, `result`, or `jobs`: its bundle owns the trigger, and a bundle's
+result is `github`. A name is a job or a schedule, never both, so a job never gets a
+per-repository routine beside the bundle that runs it.
 
 ## The Prompt
 
@@ -53,13 +62,13 @@ that leaves a question open has left it to chance.
 
 A schedule carrying `jobs` targets `delivery-schedule:schedule-bundle`, whose
 `bundle.workflow.js` names each job in its `JOBS` table: what it needs before it starts and
-whether it writes. Each job is a catalog `name` that is not itself a bundle. `result` is
+whether it writes. Each job is a file under `resources/jobs/`. `result` is
 `github` and `tools` carry `Workflow`: the jobs land drafts, and a bundle has no pickup check.
 Its body is synced with `{{name}}` and `{{title}}` alone. When the bundle runs, each job's
-prompt is assembled as *The Prompt* says, without the pickup gate, and followed by the lines
+prompt is assembled from its job file as *The Prompt* says, without the pickup gate, and followed by the lines
 that make it a bundle job: `Mode: bundle`, the preamble's rule 1 on its `worktree add` branch,
 a draft pull request only, and no issue opened. A weekend job comments on, labels, and closes no
-issue. A weekday job makes the writes its own routine makes and no more: merge review its one
+issue. A weekday job makes the writes its skill makes run by hand and no more: merge review its one
 verdict comment per head commit, issue sweep its labels, its question and duplicate comments,
 its evidence-backed closes, and its drafts with the comments and labels each resolution puts on
 its issue.
@@ -122,11 +131,11 @@ every skill here starts with:
 | `list_runs`, `get_run_log` | `schedule-status`, `schedule-run`; `list_runs` also by every `result: session` run, for *The Pickup Gate*, and by `update` at machine level |
 | `delete` | `update` at machine level alone, per `machine-sync.md` |
 
-`delete` has one use: retiring a per-repository routine that a bundle has replaced, once the
-bundle's first run has passed and the person has confirmed the list. Otherwise a schedule that
+`delete` has one use: retiring a per-repository routine left for a job, once its bundle has
+run that job in the repository and the person has confirmed the list. Otherwise a schedule that
 leaves the selection is `update`d to `enabled: false`, and the person deletes it in the host's
 own page. A routine whose title is neither a catalog
-schedule nor one under *Retired Schedules* belongs to another tool, even under this
+schedule, a job, nor one under *Retired Schedules* belongs to another tool, even under this
 repository's name prefix, and is never touched. **None reachable is a normal outcome:**
 `delivery-schedule:update` prints each finished prompt with its local cron for that page and
 stops; the other two say the host holds the answer. A scheduler with no `get_run_log` or
@@ -165,26 +174,30 @@ scripts run under — both recorded as divergences in `.devbook/arc42/adr/hosts.
 ## The Stamp
 
 `components.schedule` in `.devbook/config.json`, written by `delivery-schedule:init` and `delivery-schedule:update`
-and by nothing else, and never another component's key:
+and by nothing else, and never another component's key. It is the repository's opt-in:
 
 ```json
 {
   "components": {
     "schedule": {
-      "pluginVersion": "1.0.0",
-      "enabled": ["package-update", "merge-review", "devbook-validate"],
-      "overrides": { "merge-review": { "cron": "0 7 * * 1-5" }, "issue-sweep": { "maxResolve": 3 } }
+      "enabled": ["merge-review", "devbook-validate", "c4-update"],
+      "overrides": { "c4-update": { "cron": "0 7 * * 0" }, "issue-sweep": { "maxResolve": 3 } }
     }
   }
 }
 ```
 
-`enabled` is the selection; `overrides` carries a per-schedule `cron` where the catalog's
-cadence does not fit the repository, and a `maxResolve` where the schedule sets one and the
-repository wants fewer or more items per run. An override the schedule has no field for is
-reported and ignored. Both are facts about the repository. A retired name is dropped, per
-*Retired Schedules*, and so is the `cron` of a job a bundle covers on the machine running
-`update`, per *A Job a Bundle Covers* in `machine-sync.md`. Deliberately absent:
+`enabled` names the jobs the repository takes part in when a bundle runs them, and the
+per-repository schedules `update` syncs as its routines. A repository with no
+`components.schedule`, or no `enabled` in it, takes part in no job: a bundle runs nothing
+there that the repository did not name, since every job runs unattended and most write.
+`overrides` carries a `cron` for a per-repository schedule whose catalog cadence does not fit,
+and a `maxResolve` for a job or schedule that sets one. A job's `cron` is dropped by `update`
+and never read by a bundle, which runs on its own cadence; any other override the entry has no
+field for is reported and ignored. A retired name is dropped, per *Retired Schedules*.
+
+The entry records no plugin version: which release wrote the selection is not a fact about the
+repository, and every migration here is idempotent by content. Deliberately absent as well:
 scheduler ids, the checkout's path, the approved tools, and who created them — personal, and
 wrong the moment a second person opens the file. They live in the scheduler.
 
@@ -215,19 +228,17 @@ first run is the proof either way — fire it with `schedule-run` and read it wi
 
 ## Cadence
 
-Every `cron` is UTC; `delivery-schedule:update` converts it to the machine's timezone and shows both. Weekly
-schedules run on the weekend, so what they produce is waiting on Monday morning rather than
-interrupting a working day. They run one per hour so no two share the checkout, in dependency
-order: `package-update`, then `devbook-update`, then `security-review` over the new dependency
-set on Saturday; `tech-update`, then the checks that read it, then the two weekly reports
-covering the whole week on Sunday, with `c4-update` at 08:00, after the checks, because it
-starts the AppHost and no bundle can. The Saturday code health bundle runs `devbook-update` first
-instead, and every job there builds from the base branch. `weekly-retro` takes 09:00 on both weekend days
-and runs at most once a week: its target gates on the plan's remaining credit, so the second
-firing is the retry before the weekly reset. The weekend retro bundle runs it in every
-repository at 12:00 local time on both days, after the two weekend bundles it reviews. Match a cadence to how
-fast the output is read, not to how fast input arrives: a daily merge review is read daily; a
-daily package update produces a queue.
+A job has no cadence: its bundle's is the only one. Weekly bundles run on the weekend, so what
+they produce is waiting on Monday morning rather than interrupting a working day: Saturday
+code health runs `devbook-update` first, then `package-update` and `security-review` over the
+new dependency set; Sunday devbook review runs `tech-update`, then the checks that read it,
+then the two weekly reports covering the whole week. The weekend retro bundle runs the weekly
+retro at 12:00 local time on both days, after the two bundles it reviews; its target gates on
+the plan's remaining credit and runs at most once a week, so the second firing is the retry
+before the weekly reset. `c4-update` is the one per-repository schedule, Sunday 08:00 UTC,
+because it starts the AppHost and no bundle can. Match a cadence to how fast the output is
+read, not to how fast input arrives: a daily merge review is read daily; a daily package
+update produces a queue.
 
 ## Never
 

@@ -122,6 +122,11 @@ function repoRow(path: string, text: string, newest: Record<string, string>): Re
   const components = config?.components && typeof config.components === 'object' ? config.components : {}
   const stamps: Record<string, StampCell> = {}
   for (const [key, stamp] of Object.entries<any>(components)) {
+    // delivery-schedule's entry is the repository's opt-in and records no version since 1.39.0.
+    if (key === 'schedule' && stamp && typeof stamp === 'object' && typeof stamp.pluginVersion !== 'string') {
+      stamps[key] = { version: 'unversioned', distance: 'unknown' }
+      continue
+    }
     if (typeof stamp?.pluginVersion !== 'string') continue
     stamps[key] = { version: stamp.pluginVersion, distance: distance(stamp.pluginVersion, newest[key]) }
   }
