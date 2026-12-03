@@ -12,7 +12,7 @@ Open the reply with `delivery@<version>`, `version` read from `../../.claude-plu
 
 Does:
 
-- Runs in tandem with implement: the flow-runner alternates the two forks per slice until the slice is clean
+- Runs in tandem with implement: the flow-runner alternates the two forks per slice until the slice is clean, or overlaps them over a slice snapshot when a lane says `together`
 - One fresh-context reviewer: the repository's rules, then the smell baseline, then correctness
 - Cites every finding (file:line plus rule, smell or failure scenario)
 - Sends blockers back to implement within the retry budget
@@ -30,7 +30,7 @@ Loads the brief's slice and run folder, the diff against the merge base with unt
 
 ## Steps
 
-1. **Pin the diff.** `git merge-base HEAD <base>` with the base the brief names; diff the working tree against it, and read every untracked file (`git ls-files --others --exclude-standard`) in full — nothing is committed yet. Limit it to the slice's paths. A bad ref blocks; an empty diff returns "nothing to review" with no findings. On a fix round, review only the delta since the previous round, and mark each earlier blocker `fixed` or `open`.
+1. **Pin the diff.** A brief that names a snapshot tree and its diff file: review that diff, read each file as `git show <tree>:<path>`, and never the worktree, which implement is still changing. Otherwise `git merge-base HEAD <base>` with the base the brief names; diff the working tree against it, and read every untracked file (`git ls-files --others --exclude-standard`) in full — nothing is committed yet. Limit it to the slice's paths. A bad ref blocks; an empty diff returns "nothing to review" with no findings. On a fix round, review only the delta since the previous round, and mark each earlier blocker `fixed` or `open`.
 2. **Rules.** The repository's instructions (`AGENTS.md` and its host twins), `.agents/rules/*` matching the changed paths, the named guideline ADRs, and architecture tests. A breach is a `rule` finding, a blocker. Skip what a linter, formatter, or analyzer already enforces.
 3. **Smells.** The twelve in `../../resources/smell-baseline.md`, only where step 2 says nothing. A `smell` finding is advisory and carries its fix.
 4. **Correctness**, reading callers and tests where a change reaches them. A `bug` names a concrete failure: this input or state, this wrong result. It is a blocker. Plausible without one is a `risk`, advisory.

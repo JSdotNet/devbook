@@ -459,7 +459,7 @@ the operations and no provider.
 | --- | --- | --- |
 | `get_configuration` | `repository` in `owner/name` form; optionally `entryId` | `{ none: true }`, or `{ configuration, version, start, lanes, autonomy }`: the shared start, each lane with its `flow`, its `kinds`, and its steps, and the autonomy `level` and `switches` that apply. Read-only: nothing in this group changes a level. |
 | `start_run` | The lifecycle call of `surface-contract.md`, plus `configuration` and `entryId` | `runId`, the stages, the version pinned for the run, and the first step. The lane's stages are declared once Scope has chosen the lane. |
-| `next_step` | `runId` | The current step — `{ step, phase, stageIndex, budgetLeft, fields }`, or `{ together: [implement, review] }` — or `{ gate }`, or `{ done: true }`. Safe to repeat: a resumed run finds its place this way. |
+| `next_step` | `runId` | The current step — `{ step, phase, stageIndex, budgetLeft, fields }`, or `{ together: [implement, review] }`, each of the two such a step with its own `budgetLeft` and `fields` — or `{ gate }`, or `{ done: true }`. Safe to repeat: a resumed run finds its place this way. |
 | `complete_step` | `runId`, `step`, `outcome`, `output` | The next step, as `next_step` answers it, with `skipped`: every gate it passed over, each with its condition. The provider takes the edge, skips a gate whose condition does not match, moves the entry's status, and sends any `inform` on the way. |
 | `wait_gate` | `runId`, `gate` | Long-polls. A decision gate answers `{ decision, note, choice, followUpEntryId, by }`, `decision` one of `approve`, `revise`, `decline` and `by` one of `person`, `session`, `stand-in`; a fact gate answers `cleared`, or `parked` when its timeout runs out. |
 | `decide_gate` | `runId`, `gate`, `decision`, `note` | Records an answer the person gave in chat, `by: session`, so the host's notification shows it decided. |
@@ -470,6 +470,11 @@ the operations and no provider.
   what a block does.
 - **The runner reports the outcome; the provider takes the edge.** `outcome` is one of the
   block's set below, and the runner never picks the next step from its own reading.
+- **`{ together: [implement, review] }` overlaps two blocks.** Each runs on its own step's
+  fields. Once both have ended, the runner sends Implement's outcome and then Review's with
+  `complete_step`, each naming its slice in `output`, and the provider takes the edge and
+  spends the budget as for any step. How the runner runs it is **Together** in
+  `flow-phases.md`.
 - **Every run reports** the configuration and version it followed through `set_run_context`, or
   that it ran the built-in order. How the flow-runner does all of this is **Under a Sequencer**
   in `agents/flow-runner.agent.md`.
