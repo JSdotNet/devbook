@@ -51,7 +51,7 @@ another block or a repository conforms to.
 | --- | --- | --- |
 | `flow-code`, `flow-spec` | skills, the two flows | A person routing one unit of work, `start-session-from-issue`, or a higher layer's worker or schedule entry point |
 | `phase-update-base`, `phase-scope`, `phase-plan`, `phase-implement`, `phase-review`, `phase-build-test`, `phase-verify`, `phase-spec-check`, `phase-ready`, `phase-personal-validation`, `phase-create-pr`, `phase-report-back`, `phase-summary`, `phase-drafting`, `phase-check-review` | skills, one per phase | The flow-runner, in the flow's phase order, never a person directly |
-| `push-branch`, `update-pr-branch`, `fix-pr-checks`, `pr-merge-ready` | skills, the pull-request lane | A person, on a change from a flow or not; `pr-merge-ready` uses the other three |
+| `push-branch`, `update-pr-branch`, `fix-pr-checks`, `pr-merge-ready` | skills, the pull-request lane | A person, on a change from a flow or not; `pr-merge-ready` uses the other three. At Dark, a ship event starts `fix-pr-checks`, `update-pr-branch`, or `pr-merge-ready` as a ship block |
 | `start-session-from-issue`, `sre-alerts-to-work-items` | skills, tracker entry points | A person, through the bound tracker |
 | `init` | skill | A person, or `devbook-config:init` during a fan-out |
 | `update` | skill | A person, or `devbook-config:update` during a fan-out |

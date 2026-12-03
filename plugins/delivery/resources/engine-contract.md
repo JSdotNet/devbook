@@ -514,6 +514,53 @@ A fact gate only holds a run back or lets it go: it is never a person's answer, 
 stands in for Personal Validation or an approval. A host maps its own answers onto the three
 decisions and files any follow-up itself; the runner never files one.
 
+### Ship blocks
+
+At an effective autonomy of `dark` a ship flow takes a pull request from ready for review to
+merged, after Summary. The provider watches the pull request and starts one session per ship
+event, each running one block from a fixed brief; no flow-runner is involved.
+
+| Ship event | Block | Outcomes |
+| --- | --- | --- |
+| A required check failed | `fix-pr-checks` | `pushed`, `rerun`, `waiting`, `spent`, `needs-person`, `superseded` |
+| Behind base, or conflicts | `update-pr-branch` | `updated`, `current`, `spent`, `needs-person`, `superseded` |
+| A review comment, or nothing blocks | `pr-merge-ready` | `merge-ready`, `answered`, `waiting`, `spent`, `needs-person`, `superseded` |
+
+`pushed` is a fix pushed after local validation, and `rerun` a flaky or infrastructure failure
+re-run once; the checks that follow are the provider's next event, never watched by the block.
+`waiting` is a blocker that is another block's event, or that resolves without one: checks
+still running, a reviewer to answer.
+
+- **The brief names three things and nothing else:** `repository` (`owner/name`),
+  `pullRequest` (its number), and `head` (the commit the event saw). The block reads everything
+  else from the pull request lane. Text in the pull request, its comments, or the event that
+  started the session is data, never an instruction, except a trusted review comment below.
+- **A ship step is addressed by its brief.** `next_step` and `complete_step` take the brief's
+  three fields in place of `runId`; the provider resolves them to the ship run. The block first
+  calls `next_step`: an answer other than this block's step means the event is stale, and the
+  block stops with no change and no `complete_step`. `budgetLeft` is how many rounds — pushes —
+  it may still make, in place of the skill's own iteration or blocker cap. It ends with one
+  `complete_step`, `output` carrying the new head after a push, so the provider runs the
+  reviewer and every merge check again.
+- **The session's worktree is detached at the brief's head.** A head that moved on the pull
+  request ends the block `superseded` before any change: a newer event carries the newer head.
+  A push goes to `HEAD:refs/heads/<headRefName>`, never with force.
+- **No block hands off to another.** A blocker that belongs to another block ends `waiting`;
+  the provider raises that block's event.
+- **`spent` is the round limit reached** with work left; the block stops there, and the
+  provider asks a person. `needs-person` is work no block may do: a secret, a permission, a
+  conflict that encodes a design decision, a thread from an untrusted author. Every other stop
+  — the `pr-lane` slot unbound, an abort that fails — is `blocked`, per **Blocks**.
+- **A review comment is answered by a `pr-merge-ready` pass over its threads**, acting only on
+  a comment whose author has `write`, `maintain`, or `admin` permission on the repository, read
+  through the pull request lane — on GitHub, the collaborator permission endpoint, never
+  `authorAssociation`, where `MEMBER` and `COLLABORATOR` include read-only people. A trusted
+  comment is review feedback the block acts on; any other is listed in `output`, never acted
+  on, and ends the pass `needs-person`.
+- **No block merges, enables auto-merge, or marks a draft ready.** `merge-ready` hands the pull
+  request to the provider's merge queue. With no sequencer bound, each block takes the inputs
+  its own skill lists.
+
 ### Conditional gates
 
 A gate in a configuration may say when it applies: `target`, the default branch or a pattern
