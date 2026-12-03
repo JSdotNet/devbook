@@ -3,6 +3,7 @@
 ```meta
 related: [".devbook/arc42/building-blocks/README.md", ".devbook/arc42/adr/sequencer.md", ".devbook/arc42/building-blocks/delivery.md#dependencies", ".devbook/arc42/building-blocks/delivery-surface-backlog.md", ".devbook/arc42/08-crosscutting-concepts.md#phase", ".devbook/arc42/08-crosscutting-concepts.md#gate"]
 c4: ["marketplace.delivery-backlog"]
+code: ["plugins/delivery-backlog"]
 ```
 
 The order a run follows, answered from the Factory in the Backlog desktop app. Its one
@@ -50,7 +51,9 @@ forwards.
 - **Does:** answer the configuration for a repository, pin its version at `start_run`, and return
   each next step, two steps run together, a gate, or done.
 - **Returns:** Backlog's answer unchanged. `get_configuration` answers `none` where Backlog holds no
-  configuration, and the runner then follows the built-in order.
+  configuration, and the runner then follows the built-in order. Where Backlog is closed, refuses the
+  token, or has its `factory` flag off, the proxy composes that `none` itself, with the reason: the
+  one answer it writes. Any other operation that cannot reach Backlog is a tool error.
 - **Never:** changes an autonomy level. No tool in the group can.
 
 ### Hold a Gate
@@ -84,7 +87,26 @@ related: [".devbook/arc42/building-blocks/delivery-surface-backlog.md#endpoint"]
 Where Backlog listens and how it is let in, resolved as
 [delivery-surface-backlog's endpoint](delivery-surface-backlog.md#endpoint) resolves it. The token
 comes from Backlog's token broker under the Backlog delivery grant, on a scope the sequencer's
-tools need.
+tools need. The client is a copy of the surface's, because each plugin installs on its own.
+
+| Invariant | Enforced at | Evidence |
+| --- | --- | --- |
+| The environment wins over `settings.json`, which wins over the default port; a recorded grant wins over `BACKLOG_MCP_TOKEN` | `resolveEndpoint()` | `unit:node:plugins/delivery-backlog/mcp/delivery-backlog/dev/proxy.test.mjs` |
+| A minted token is kept until a minute before its `expiresAt`, and a 401 or 403 mints it once more | `BacklogClient` | `unit:node:plugins/delivery-backlog/mcp/delivery-backlog/dev/proxy.test.mjs` |
+
+### Declared Tools
+
+```meta
+```
+
+The six sequencer names, always, with Backlog's own schemas while it is running. Nothing else is
+listed or forwarded, so the general `backlog` server's tools and the surface's never pass here.
+
+| Invariant | Enforced at | Evidence |
+| --- | --- | --- |
+| Only the six sequencer names are listed or forwarded; any other name is refused without asking Backlog | `tools/list`, `tools/call` | `unit:node:plugins/delivery-backlog/mcp/delivery-backlog/dev/proxy.test.mjs` |
+| Backlog closed, refusing the token, or without the `factory` flag makes `get_configuration` answer `none`, never an error | `get_configuration` | `unit:node:plugins/delivery-backlog/mcp/delivery-backlog/dev/proxy.test.mjs` |
+| An outcome, its output, and Backlog's refusals pass through unchanged | `tools/call` | `unit:node:plugins/delivery-backlog/mcp/delivery-backlog/dev/proxy.test.mjs` |
 
 ### Factory Contract
 
@@ -101,6 +123,16 @@ The blocks a lane is built from, and the rules Backlog checks on every save:
 - Every cycle has a budget, and every edge is an outcome its block reports.
 - No gate sits between Implement and Review that work together.
 - A fact gate has a timeout, and `pr-checks` comes after Personal Validation.
+
+`resources/factory-contract.md` gives each rule a refusal code, and `factory.schema.json` the shape
+the rules read. Every lane names the step it begins at, and a step with a kind condition takes a
+`skipped` edge for any other kind. Each conformance vector names the one refusal it trips.
+
+| Invariant | Enforced at | Evidence |
+| --- | --- | --- |
+| The default lanes pass every rule and follow the built-in order, Implement and Review in turns | `resources/defaults/lanes.json` | `unit:node:plugins/delivery-backlog/dev/conformance.test.mjs` |
+| Every refusal the contract lists has an invalid vector that trips it and nothing else | `resources/conformance/*.json` | `unit:node:plugins/delivery-backlog/dev/conformance.test.mjs` |
+| The outcomes the contract allows on an edge are the ones delivery's block table lists | `resources/factory-contract.md` | `unit:node:plugins/delivery-backlog/dev/conformance.test.mjs` |
 
 ## Runtime
 
