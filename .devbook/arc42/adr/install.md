@@ -1,7 +1,7 @@
 # Install
 
 ```meta
-date: 2026-12-03
+date: 2026-12-04
 related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/08-crosscutting-concepts.md#stamp", ".devbook/arc42/08-crosscutting-concepts.md#migration", ".devbook/arc42/08-crosscutting-concepts.md#plugin-rule", ".devbook/arc42/adr/hosts.md", ".devbook/arc42/adr/releases.md"]
 c4: ["marketplace.devbook.reconciler", "marketplace.devbook-config.init-service", "marketplace.devbook-config.update-service"]
 c4-touches: ["repository"]
@@ -181,6 +181,7 @@ LF-normalized text, because the working tree is CRLF and the index LF.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-04 | Three procedures join the five: `c4-containers`, `c4-components`, and `c4-code`, one per generated C4 level, which `devbook:c4-update` invokes. `040-c4-procedures` adopts a level and writes its recipe where `c4/generated/` already holds that level's file, so a repository the old generators served keeps generating it. | devbook ships no generator any more, per the [C4 model record](c4-model.md), and a generated level with no recipe would stop being refreshed without a word. |
 | 2026-12-03 | `devbook-derived` is retired; devbook migration `039-no-derived-index` removes its stamp and what it materialized, the one migration that removes another component's entry. This repository applies it. | Nothing else could: the entry's writer is gone. |
 | 2026-12-03 | `delivery-schedule`'s `components.schedule` drops `pluginVersion`, and `003-bundled-jobs` removes it, idempotent by content like `002`. `001-weekend-cadence` stops reading the version: every name it moved is now a bundle job or retired, so it has no routine left to re-time. | Only per-repository routines read the version, and the jobs they ran now run in bundles alone. |
 | 2026-10-20 | A workflow `devbook-derived:init` edits on the way in owes no migration for a step a release adds, and `AGENTS.md` and the plugin's README say so. The C4 render step `1.28.0` added to both workflows ships that way; a change that leaves a stale copy failing still owes one. | `update` reports the shipped diff. |

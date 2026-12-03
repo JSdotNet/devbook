@@ -1,10 +1,10 @@
 # C4 Model
 
 ```meta
-date: 2026-12-03
-related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/building-blocks/devbook.md#c4-model", ".devbook/arc42/adr/chapter-schema.md", ".devbook/arc42/adr/checks-and-indexes.md"]
+date: 2026-12-04
+related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/building-blocks/devbook.md#c4-model", ".devbook/arc42/adr/chapter-schema.md", ".devbook/arc42/adr/checks-and-indexes.md", ".devbook/arc42/adr/install.md", ".devbook/arc42/building-blocks/devbook-procedures.md#procedure"]
 c4: ["marketplace.devbook.c4-model"]
-c4-touches: ["marketplace.devbook.reference-graph"]
+c4-touches: ["marketplace.devbook.reference-graph", "marketplace.devbook.procedure"]
 ```
 
 An arc42 folder's architecture is one Structurizr DSL workspace, `.devbook/arc42/workspace.dsl`,
@@ -12,7 +12,8 @@ and it is the only place an architecture element or view is defined. Chapters sh
 by an image embed addressed `c4:<view key>`, records and building blocks name its elements in
 `meta`, Mermaid draws only state and flow inside one element or a component's generated code
 diagram. No SVG of a view is committed: a reader without a C4-aware viewer sees the embed's
-alt text.
+alt text. Each generated level is a repository procedure whose goal devbook fixes, and devbook
+ships no generator.
 
 The choice in full:
 
@@ -24,7 +25,19 @@ The choice in full:
   there. No person edits a file in that folder: the script's next run replaces it, so a change
   belongs in the code or in the hand-written workspace. A generated file adds its elements to
   a hand-written system or container with `!element`, and what a person writes for a script to
-  read, such as the AppHost mapping, sits in `c4/` beside that folder, never in it.
+  read, such as an AppHost mapping, sits in `c4/` beside that folder, never in it.
+- **Each generated level is a procedure.** Three repository procedures, one per level —
+  `c4-containers`, `c4-components`, and `c4-code` — each with a goal devbook fixes and a recipe
+  the repository owns at `.agents/skills/c4-<level>.md`, in the shape of `run` and `capture`.
+  The goal: write that level's Structurizr fragment under `c4/generated/` — `containers.dsl`,
+  `components.dsl`, or `code.dsl` with one Mermaid file per component under `code/` — and
+  report every source element left unmapped, every element with no description, and every
+  domain type no `domain/` chapter carries in `aliases`. devbook ships no generator.
+  `devbook:c4-update` invokes the three and checks the result. The .NET and Aspire generators
+  live in the `app-defaults` repository, which serves each level as a skill: containers from
+  the AppHost, components from the `.csproj` graph, the code level from domain abstractions
+  such as `IAggregateRoot`. A recipe names that skill, and naming it is no dependency of
+  devbook's.
 - **A component's code is an image view.** Structurizr has no code element, so level 4 is an
   `image` view on a component, `image <component> <key> { mermaid <file> }`, whose source is a
   generated Mermaid file under `c4/generated/`. No other source format and no inline text.
@@ -94,6 +107,17 @@ workspace stays plain Structurizr, and a Mermaid file is something the renderer 
 without a runtime outside Node. The component's building block already documents its
 internal structure, so its `## Structure` is where the zoom-in is shown.
 
+**How a level is generated is the stack's, not devbook's.** The first generators read an
+Aspire AppHost, `.csproj` files, and a Roslyn-loaded solution, so devbook carried a .NET
+console and a .NET SDK in its CI for one stack's sake, and a repository on any other stack got
+nothing. What every repository shares is the output: a fragment the workspace includes and a
+list of what a person must decide. That is a goal, and a goal with a repository-specific body
+is what a procedure already is. One procedure per level, because a repository can have a
+source for one level and none for another, and each level's recipe changes for its own
+reasons. A seed that skips its level and says so keeps a repository with no source honest
+instead of failing. The generators sit with the stack's other defaults in `app-defaults`,
+which already serves skills, so a .NET repository's recipe is one line naming the skill.
+
 **No committed picture.** GitHub renders neither the DSL nor a `c4:` address, and a
 committed SVG per view would keep the repository readable on its own. It was rendered on the
 committed index's scheduled refresh, and went with it, per
@@ -128,6 +152,13 @@ fixed History header lets a reader show a concern's decisions in order across ev
   service to draw, outside the plugin.
 - **Hand-written code diagrams.** They go stale with the first refactoring, which is why C4
   calls the level optional.
+- **Keeping the .NET generators in `devbook`.** Every repository would install a stack it may
+  not run, and a second stack would mean a second set of generators in the same plugin.
+- **One procedure for all three levels.** A repository with an AppHost but no domain markers
+  would edit one recipe to say half of it does not apply, and a level could not be dropped
+  from `procedures.adopted` on its own.
+- **A plugin dependency on `app-defaults`.** devbook would refuse to install, or a skill would
+  fail, wherever that plugin is absent, though most stacks do not need it.
 
 ## History
 
@@ -136,6 +167,7 @@ fixed History header lets a reader show a concern's decisions in order across ev
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-04 | Each generated level is a repository procedure — `c4-containers`, `c4-components`, `c4-code` — with a goal devbook fixes and a recipe at `.agents/skills/c4-<level>.md`; `c4-update` invokes them and devbook ships no generator. The .NET and Aspire generators move to `app-defaults` as skills a recipe names, and `040-c4-procedures` writes that recipe where a repository already generated a level. | devbook carried one stack's generators and SDK, and a repository on any other stack had no way to generate a level. |
 | 2026-12-03 | No committed SVG per view: the renderer and `_meta/c4/` leave with `devbook-derived`, and an embed degrades to its alt text where no C4 viewer runs. | The renderer's only caller was the committed index's refresh, retired per [checks and indexes](checks-and-indexes.md). |
 | 2026-11-26 | A generated file reopens its hand-written parent with Structurizr's `!element`, and a script's hand-written input, the AppHost mapping `aspire-map.json`, sits in `c4/` rather than `c4/generated/`. | A generated container or component must sit inside an element the workspace already declares, and a file a person edits cannot live in the folder no person edits. |
 | 2026-11-26 | Generated model files under `.devbook/arc42/c4/generated/`, included by `workspace.dsl` and edited by no person, and an `image` view on a component, sourced from a generated Mermaid file there and embedded as `c4:<key>` in its building block's `## Structure`, as the code level. | Generating the lower levels from code keeps them true at no cost, and Structurizr has no code element, only an image view. |
