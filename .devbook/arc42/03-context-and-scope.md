@@ -7,7 +7,7 @@ related: [".devbook/arc42/building-blocks/README.md", ".devbook/arc42/08-crosscu
 
 This repository ships authoring assets, not a running product. A *user* here is a host that
 loads an asset and a repository that installs one. Both sit outside every building block, and
-every block conforms to them. The boundary holds the marketplace and its thirteen plugins, one
+every block conforms to them. The boundary holds the marketplace and its twelve plugins, one
 block each under [`building-blocks/`](building-blocks/README.md); everything below is outside it.
 
 ## Business Context
@@ -23,9 +23,9 @@ related: [".devbook/arc42/01-introduction-and-goals.md#stakeholders"]
 | The maintainer | Authors every asset by hand, runs the checks, releases every plugin at one version | [Chapter 1](01-introduction-and-goals.md#stakeholders), [the releases record](adr/releases.md) |
 | Claude Code and GitHub Copilot | Read the same manifest, skill, and hook files; each ignores the keys it does not know | [Hosts](../tech/hosts.md), [the hosts record](adr/hosts.md) |
 | A consuming repository | Installs a component, keeps its stamp in `.devbook/config.json`, and is reconciled on every upgrade | [Chapter 5, level 2](05-building-block-view.md#level-2-what-lands-in-a-repository), [the install record](adr/install.md) |
-| GitHub | Checks every pull request, refreshes the derived index on a schedule, and is a flow's tracker | [devbook-derived](building-blocks/devbook-derived.md), [delivery](building-blocks/delivery.md) |
+| GitHub | Checks every pull request and is a flow's tracker | [devbook](building-blocks/devbook.md), [delivery](building-blocks/delivery.md) |
 | A scheduled local routine | Runs an entry point with nobody watching, in a fresh worktree on the maintainer's machine | [delivery-schedule](building-blocks/delivery-schedule.md) |
-| The Backlog desktop app | Reads the committed `_meta/` index and graph off disk and never writes them | [devbook-derived](building-blocks/devbook-derived.md#dependencies) |
+| The Backlog desktop app | Reads a repository's devbook chapters off disk and never writes them | [devbook](building-blocks/devbook.md#dependencies) |
 
 ## Technical Context
 
@@ -44,5 +44,5 @@ for, and [`tech/`](../tech/hosts.md) holds the ratings.
 | The host's scheduler and workflow tools | outbound: one plugin invokes, resolved from the live tool list | the desktop app's `scheduled-tasks` for the catalog, `RemoteTrigger` only to retire a cloud copy, and `Workflow` under `schedule-issue-sweep`'s two scripts | [delivery-schedule](building-blocks/delivery-schedule.md), [the hosts record](adr/hosts.md) |
 | Copilot Extension SDK | inbound: the host loads at run time | `extensions/<name>/` with `copilot-extension.json` | [Chapter 8](08-crosscutting-concepts.md#surface) |
 | A consuming repository's tree | outbound: an install writes | `.agents/rules/`, one wrapper per host, `.devbook/_tools/`, `.github/workflows/`, one marker-fenced `AGENTS.md` section, one stamp | [Chapter 8](08-crosscutting-concepts.md#stamp), [the install record](adr/install.md) |
-| GitHub Actions | outbound: workflows an install materializes | `devbook-meta.yml`, `devbook-meta-nightly.yml`, `devbook-meta-drift.yml` | [devbook](building-blocks/devbook.md), [devbook-derived](building-blocks/devbook-derived.md) |
+| GitHub Actions | outbound: workflows an install materializes | `devbook-meta.yml` | [devbook](building-blocks/devbook.md) |
 | The delivery surface contract | outbound: resolved from the live tool list | `delivery.surface.lifecycle@1`, `.render@1`, `.export@1` | [Chapter 8](08-crosscutting-concepts.md#published-languages), [the surfaces record](adr/surfaces.md) |

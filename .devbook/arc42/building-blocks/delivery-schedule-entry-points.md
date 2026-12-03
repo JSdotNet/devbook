@@ -72,16 +72,14 @@ related: [".devbook/arc42/building-blocks/delivery-schedule.md#bundle", ".devboo
 ### schedule-c4-update
 
 ```meta
-related: [".devbook/arc42/building-blocks/devbook.md#c4-update", ".devbook/arc42/building-blocks/devbook-derived.md#refresh-paths", ".devbook/arc42/adr/c4-model.md"]
+related: [".devbook/arc42/building-blocks/devbook.md#c4-update", ".devbook/arc42/adr/c4-model.md"]
 ```
 
 - **Does:** runs `devbook:c4-update` over every C4 level the repository has a source for and
   lands what moved under `.devbook/arc42/c4/generated/` as one draft pull request, the way
   `schedule-tech-update` lands its refresh.
-- **Level 2:** refreshed and compared here alone. Only a local routine can start the AppHost,
-  so CI never sees the containers.
-- **Levels 3 and 4:** also compared on every pull request, by the `c4` job of
-  `devbook-derived`'s drift workflow, which fails on drift and regenerates nothing.
+- **Every level:** refreshed and compared here alone. Only a local routine can start the
+  AppHost, so CI never sees the containers, and no workflow compares the lower levels.
 - **Never:** writes a mapping, a description, or an alias to silence a report. Each is a
   *Needs you* row, because each is a person's call.
 - **Trigger:** the weekly `c4-update`, on Sunday after the checks. No bundle runs it, so each
@@ -90,12 +88,11 @@ related: [".devbook/arc42/building-blocks/devbook.md#c4-update", ".devbook/arc42
 ### schedule-devbook-validate
 
 ```meta
-related: [".devbook/arc42/building-blocks/devbook.md#validate", ".devbook/arc42/building-blocks/devbook-derived.md#update", ".devbook/arc42/adr/checks-and-indexes.md"]
+related: [".devbook/arc42/building-blocks/devbook.md#validate", ".devbook/arc42/adr/checks-and-indexes.md"]
 ```
 
 - **Does:** runs `devbook:validate` over every adopted folder, fixes what it reports in the
-  chapters, refreshes the committed indexes where `devbook-derived` keeps them, and lands one pull
-  request.
+  chapters, and lands one pull request.
 - **Reports:** as a row, what `devbook-config:doctor`, where installed, finds that needs a person.
 - **Trigger:** the `devbook-validate` job of the Sunday devbook review bundle.
 - **Wrapper rule:** the catalog names a `schedule-*` entry point or a read-and-report skill that

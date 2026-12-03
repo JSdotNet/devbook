@@ -27,8 +27,8 @@ Thirteen plugin folders group by [layer](08-crosscutting-concepts.md#layer), whi
 ![The plugin landscape](c4:plugins)
 
 **Arrows point from the plugin that carries the coupling to the plugin it couples to**, the
-manifest's own direction: `devbook-derived` declares `devbook`, so the arrow leaves
-`devbook-derived`. The engine is the one exception the picture shows. It calls whichever surface
+manifest's own direction: `devbook-openspec` declares `devbook`, so the arrow leaves
+`devbook-openspec`. The engine is the one exception the picture shows. It calls whichever surface
 answers, so its arrows leave `delivery` for each surface, while the surface conforms to the
 published language.
 
@@ -130,15 +130,8 @@ else in the plugin has to know the folder exists. `delivery-surface-dashboard` a
 An `extensions/<name>/` folder ships a [surface](08-crosscutting-concepts.md#surface) the other
 way: a `copilot-extension.json` naming it, and the module that registers its canvases. No manifest
 lists it and nothing in the plugin loads it. Whichever tool opens it resolves it at runtime, and a
-host without an extension mechanism never sees it. `devbook-derived` ships one, `devbook-graph`,
-which renders the reference graph devbook's checker builds. `delivery-surface-canvas` ships one
-too, as its only transport: its two viewer pages sit in the extension's own `views/`.
-
-What coupling exists runs one way and at runtime: `devbook-graph` loads devbook's graph, outline,
-and metadata modules from `.devbook/_tools/devbook-meta/`, the path devbook's install materializes.
-That is why the live view, the check, and the committed index cannot disagree. Nothing in the
-checker knows the canvas exists. That runtime load let the folder leave `devbook`: see
-[the decision](adr/surfaces.md).
+host without an extension mechanism never sees it. `delivery-surface-canvas` ships one, as its
+only transport: its two viewer pages sit in the extension's own `views/`.
 
 A `scripts/` folder holds an executable a skill in the same plugin runs in place, rather than
 payload copied anywhere. `devbook-config` ships `report.mjs`, which its read-only skills run from
@@ -205,8 +198,7 @@ flowchart TB
         sk[".agents/skills/ - the procedure bodies: capture, diagnose, estimate, prototype - run is a .claude/skills/run-* recipe"]
         sw[".claude/skills/ and .github/skills/ - one wrapper each, carrying the goal"]
         folders[".devbook/arc42 domain tech design ai"]
-        meta["_meta/ - generated, refreshed by a schedule"]
-        wf[".github/workflows/ - the check, and the nightly refresh"]
+        wf[".github/workflows/ - the check"]
         tools[".devbook/_tools/ - devbook's checker, at the path flows name"]
         agents["AGENTS.md - one marker-fenced section"]
         cfgE[".devbook/config.json<br/>bindings, phases, policy, gates, areas"]
@@ -248,9 +240,9 @@ is named for devbook's folders and expects every chapter to carry the `meta` blo
 defines. It is one skill wide since the 2026-09-15 fold, which also stopped it naming that path.
 So the engine leans on a plugin it declares no knowledge of.
 
-The dashed edge is the only one an upgrade re-runs wholesale. Neither component's `init` or
-`update` writes `_meta/`. It is derived from the chapters and the `devbook-validate` schedule
-refreshes it, because two branches each touching one chapter both rewrite the same JSON.
+The dashed edge is the only one an upgrade re-runs wholesale. No component's `init` or
+`update` writes `_meta/`, and no repository commits one, because two branches each touching one
+chapter would both rewrite the same JSON.
 
 ## Roles and Services
 
@@ -465,11 +457,10 @@ Nobody writes another owner's key. `delivery` ships the schema for its keys in
 `resources/config.schema.json` and a checker that rejects an unknown key, so a typo is an error
 rather than a silently absent setting.
 
-Five components stamp themselves, each through its own `init` and `update`:
+Four components stamp themselves, each through its own `init` and `update`:
 
 - `components.devbook` from `devbook`'s, which records the procedure copies it seeds beside the
   folders and the `procedures.adopted` list that selects them.
-- `components.derived` from `devbook-derived`'s, for the refresh script, its workflows, and its rule.
 - `components.openspec` from `devbook-openspec`'s.
 - `components.delivery` from `delivery`'s: `pluginVersion` alone, since the engine materializes nothing.
 - `components.schedule` from `delivery-schedule`'s: the repository's opt-in alone, with no

@@ -16,7 +16,7 @@ in its layer file; this file is the map.
 | --- | --- |
 | [shared.md](shared.md) | Cross-layer formats and protocols: Markdown, the Model Context Protocol, MCP Apps. |
 | [hosts.md](hosts.md) | What reads or runs an asset: two plugin APIs, the Claude Code CLI, the scheduler, and the two libraries a host supplies at load time. |
-| [tooling.md](tooling.md) | What the executable parts run on: Node, PowerShell, the .NET SDK and Roslyn; and the Aspire CLI a shipped procedure drives. |
+| [tooling.md](tooling.md) | What the executable parts run on: Node, the .NET SDK and Roslyn, and PowerShell, retired; and the Aspire CLI a shipped procedure drives. |
 
 Three layers is the whole stack. A fourth appears only when a technology belongs to none of these,
 and the change that adds its file registers it in this table.
@@ -57,7 +57,9 @@ graph LR
   roslyn --> dotnet
   classDef adopted fill:#cde7c9,stroke:#3c7a35,color:#1c3a19;
   classDef trial fill:#fff1c2,stroke:#b58a00,color:#4a3800;
-  class markdown,mcp,claudeApi,copilotApi,node,pwsh adopted;
+  classDef retired fill:#e5e5e5,stroke:#808080,color:#404040;
+  class markdown,mcp,claudeApi,copilotApi,node adopted;
+  class pwsh retired;
   class mcpApps,claudeCli,claudeHooks,copilotSdk,scheduler,aspireCli,dotnet,roslyn trial;
 ```
 
@@ -76,8 +78,7 @@ To add a technology:
 
 - Does the OpenSpec CLI belong in `hosts.md`? `devbook-openspec` installs and drives it in an
   adopting repository, at the range `>=1.13.2 <3.0.0` since its 2.x support, but this repository
-  has no `openspec/` folder and runs it nowhere. PowerShell is listed on the same grounds: a
-  script this repository ships into others. A person decides whether a tool the plugins drive
+  has no `openspec/` folder and runs it nowhere. A person decides whether a tool the plugins drive
   elsewhere earns a chapter here.
 
 To change a rating, change it in the chapter and in the `class` line here together. The generated

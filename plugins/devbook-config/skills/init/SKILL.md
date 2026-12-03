@@ -96,7 +96,7 @@ record work this skill did not do.
    invoke that component's own `init` and let it materialize its payload and write its
    own stamp, in the order the report's reconcile list gives — `devbook:init` for the
    devbook folders and the repository's `run`, `capture`, `diagnose`, `estimate`, and
-   `prototype` skills, `devbook-derived:init` for the committed index, `devbook-openspec:init`
+   `prototype` skills, `devbook-openspec:init`
    for the change lane, `delivery:init` for the engine's stamp, `delivery-schedule:init` for
    its schedules. Answer devbook's procedures question from the engine keys just written: flow-code's
    `phase-verify.app` of `null` drops `run` and `diagnose`; `policy.qa.depth` of `skipped` drops `capture`; no engine key answers `estimate` or `prototype`, so ask them. Do not copy a component's files

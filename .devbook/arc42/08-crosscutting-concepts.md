@@ -288,8 +288,6 @@ therefore `delivery-surface-dashboard` and never `flow-dashboard`. A surface tha
 a contract other surfaces answer carries the contract word after the stem and the
 implementation after that. The three therefore read as one kind from the marketplace list alone.
 A surface interchangeable with nothing does not: the contract word marks membership.
-`devbook-graph` beside `delivery-surface-canvas` would read as a second implementation of the
-render group, which it is not.
 
 No skill in this marketplace spawns a session. Fan-out across sessions and worktrees was its
 own subsystem and prefix, `fleet-`, until 2026-09-21. The one thing anyone wanted from it was a
@@ -426,15 +424,6 @@ A surface is not required to be an MCP server. `delivery-surface-canvas` is a Co
 nothing else, so its two operations arrive as canvas actions rather than namespaced tools.
 Canvas actions are therefore matched by operation name, while a server is matched by its name.
 
-`devbook-graph` ships in `devbook-derived`, which declares `devbook`, and loads devbook's checker
-modules from their materialized path at runtime. It renders the reference graph rebuilt from the
-chapters on open, never from `_meta/`. It opens a single chapter beside its parsed `meta` block in
-a second canvas, `devbook-chapter`. It answers no operation group and substitutes for nothing, so
-it takes devbook's stem and the thing it draws rather than the surface word, per the
-[naming rule](#flow-skill). It reaches devbook's modules through the path devbook's install
-materializes rather than through a relative import, the shape
-[the surfaces record](adr/surfaces.md) waited for.
-
 ## Host Slot
 
 ```meta
@@ -566,14 +555,13 @@ plugins it may name. A lower layer never names a higher one.
 | Layer | Depends on | Example |
 | --- | --- | --- |
 | L0 foundation | Nothing. Works with only itself installed | `devbook` |
-| L1 extension | One foundation | `devbook-derived`, `devbook-openspec` |
+| L1 extension | One foundation | `devbook-openspec` |
 | L2b bridge | Two stacks at once, deliberately | none |
 | L3 surface | Neither direction, and never declared: resolved from the live tool list | the four `delivery-surface-*` plugins |
 
 The layer is not a field in any manifest: it is what the `dependencies` array says, read as a
 sentence. A surface is not a layer in the dependency sense at all: it is resolved from the live
-tool list and no-ops when absent, so nothing may declare one. `devbook-graph` is not one either:
-it ships inside `devbook-derived`, an L1, and reads the checker's modules rather than its files. Every plugin's layer is drawn in
+tool list and no-ops when absent, so nothing may declare one. Every plugin's layer is drawn in
 [chapter 5](05-building-block-view.md#level-1-the-plugin-landscape).
 
 ## Extension Namespace
@@ -610,9 +598,9 @@ What one block publishes and others conform to without either side declaring the
 | Published language | Owned by | Consumed by | Carried as |
 | --- | --- | --- | --- |
 | The `meta` block schema and chapter addressing | [devbook](building-blocks/devbook.md) | Every block that writes a chapter | `rules/devbook-chapter-metadata.md`, materialized into a repository |
-| The checker's CLI — `--check`, `--print`, `--write`, `--scope` | [devbook](building-blocks/devbook.md) | [devbook-derived](building-blocks/devbook-derived.md)'s refresh paths, CI, and every skill that runs the check | `tools/devbook-meta/build.mjs` |
+| The checker's CLI — `--check`, `--print`, `--write`, `--scope` | [devbook](building-blocks/devbook.md) | CI, every skill that runs the check, and a reader outside the marketplace with `--write` or `--print` | `tools/devbook-meta/build.mjs` |
 | The procedure goal — one sentence per `run`, `capture`, `diagnose`, `estimate`, `prototype` that holds whatever the body says | [devbook](building-blocks/devbook-procedures.md#goal) | [delivery](building-blocks/delivery.md)'s `verify` phase, and any session invoking the skill by name | The `goal` field of each seed, rendered into the managed wrapper per host |
-| The derived-artifacts envelope — `_meta/graph.json`, `index.json`, `naming.json`, `scenarios.json` and their `schemaVersion` | [devbook-derived](building-blocks/devbook-derived.md) | The Backlog app off disk | `rules/devbook-derived-artifacts.md`, materialized into a repository |
+| The derived-artifacts envelope — `_meta/graph.json`, `index.json`, `naming.json`, `scenarios.json` and their `schemaVersion` | [devbook](building-blocks/devbook.md) | A reader outside the marketplace, through `build.mjs --print` or `--write` | `tools/devbook-meta/README.md` |
 | The decision contract `devbook.decision@1` — the state of a change proposal, a decision record, and a debt record, a proposal's approval and acceptance over its fingerprint, and the review notes on a chapter address | [devbook](building-blocks/devbook.md) | spec-manager and the Backlog app, which answer it; `devbook:chapter-review`, which posts its notes through it; and `devbook-openspec`, which reads a change's acceptance through it | `resources/decision.md`; the fingerprint is `devbook.chapter.fingerprint@1`, computed by `tools/devbook-meta/chapter-hash.mjs` |
 | The behaviour headings — `### Requirement:` with its SHALL sentence and `#### Scenario:` cases in `requirements.md`, `### Invariant:` with its claim, rejection code, and `Enforced at:` line and no scenario in the invariants subpage of a domain page, `domain.invariants.md` or `domain.<name>.invariants.md` | [devbook](building-blocks/devbook.md) | `capture-specs`, `apply-change`, `verify-change`, and any tool that reads OpenSpec's requirement blocks | `rules/devbook-domain.md`, materialized into a repository |
 | The capture plan's delta markers — `ADDED`, `MODIFIED`, `REMOVED` by heading | [devbook](building-blocks/devbook.md) | The person carrying a plan into a folder, and any bridge that carries one across | `assets/code-sync-protocol.md` → *The capture plan* |
@@ -664,14 +652,12 @@ supporting.
 | Upstream | Downstream | Pattern | Declared |
 | --- | --- | --- | --- |
 | This chapter | every block | Shared Kernel | No — it is the vocabulary, not a plugin |
-| [devbook](building-blocks/devbook.md) | [devbook-derived](building-blocks/devbook-derived.md) | Customer/Supplier | Yes, `devbook >=1.28.0 <2.0.0` |
 | [devbook](building-blocks/devbook.md) | [devbook-openspec](building-blocks/devbook-openspec.md) | Customer/Supplier | Yes, `devbook >=1.32.0 <2.0.0` |
 | [devbook-openspec](building-blocks/devbook-openspec.md) | [delivery](building-blocks/delivery.md) | Separate Ways | No — a repository binds its `spec` and `tracker` providers by name; unbound, OpenSpec's `openspec-apply-change` builds the step |
 | [devbook](building-blocks/devbook-procedures.md#procedure), for the procedures | [delivery](building-blocks/delivery.md) | Separate Ways | No — the engine names the skills `run` and `capture` and their paths, never the plugin; absent, a flow does without |
 | [delivery](building-blocks/delivery.md) | [delivery-schedule](building-blocks/delivery-schedule.md) | Customer/Supplier | Yes, `delivery >=1.0.0 <2.0.0` |
 | [delivery](building-blocks/delivery.md) | the four surfaces — [dashboard](building-blocks/delivery-surface-dashboard.md), [canvas](building-blocks/delivery-surface-canvas.md), [collector](building-blocks/delivery-surface-collector.md), [backlog](building-blocks/delivery-surface-backlog.md) | Open Host Service + Published Language | No, deliberately — a surface is resolved from the live tool list |
 | [devbook](building-blocks/devbook.md) | [delivery-schedule](building-blocks/delivery-schedule.md) | Separate Ways | No — `schedule-prose-check` names `prose-check`, and the schedule is skipped when it is absent |
-| [devbook-derived](building-blocks/devbook-derived.md) | [delivery-schedule](building-blocks/delivery-schedule.md) | Separate Ways | No — `schedule-devbook-validate` refreshes where the script exists and skips where it does not |
 | [devbook](building-blocks/devbook.md) | [delivery](building-blocks/delivery.md) | **Undeclared** | No, and it should be — see [debt record 4](tdr/4-delivery-depends-on-devbook.md) |
 | every block | [devbook-config](building-blocks/devbook-config.md) | Conformist, read-only | No, deliberately — it names every plugin and depends on none |
 | the two hosts | every block | Conformist | Not declarable; the host decides what loads |

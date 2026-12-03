@@ -39,6 +39,6 @@ moves it forward. A local routine runs with the plugins this machine has install
 
 ## Do not
 
-- Do not regenerate a committed `_meta/` index here; the daily `devbook-validate` owns that.
+- Do not write a `_meta/` folder or pass `--write` to the checker: no index is committed.
 - Do not hand-edit a stamp, a migration's output, or a delivered copy to make a check pass;
   a failing check is reported in the pull request, which stays draft.

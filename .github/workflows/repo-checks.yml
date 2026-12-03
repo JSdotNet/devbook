@@ -6,9 +6,9 @@ name: Repository checks
 # validator, which is the only thing that catches an unknown manifest field or
 # a bad dependency range.
 #
-# This workflow never regenerates and never commits the derived `_meta/`
-# indexes. `--check` reads them and reports; the refresh stays with the
-# `devbook-validate` schedule, per .devbook/arc42/adr/checks-and-indexes.md.
+# This workflow never writes a derived `_meta/` index: `--check` builds the
+# documents in memory and reports, and no index is committed, per
+# .devbook/arc42/adr/checks-and-indexes.md.
 #
 # No path filters, deliberately. Every folder here is authored assets that one
 # of the four checks reads, and a filter that silently matches nothing leaves

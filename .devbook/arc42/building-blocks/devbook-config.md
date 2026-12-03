@@ -143,9 +143,8 @@ It lists every open change whose folder nobody has committed to in seven days. B
 warnings. The CLI is a fact about this machine, like a plugin it lacks. A stale proposal waits on
 a person, who settles it either way in the host that keeps the proposal's state.
 
-Where `devbook-derived` materialized its nightly refresh workflow, it reads whether the
-repository lets GitHub Actions create pull requests. When it does not, every refresh that moves
-an index fails at its last step, so this is a warning for a person, who turns the setting on.
+A `components.derived` stamp left by the retired `devbook-derived` is reported with
+`devbook:update` as its fix, which runs migration `039-no-derived-index`.
 
 ### report
 
@@ -498,12 +497,10 @@ flowchart TD
     validate -->|clean| fanout["Invoke each adopted component's own init"]
     idOnly --> fanout
     fanout --> devbookInstall["devbook:init, the procedures with it"]
-    fanout --> derivedInstall["devbook-derived:init"]
     fanout --> openspecInstall["devbook-openspec:init"]
     fanout --> deliveryInstall["delivery:init"]
     fanout --> scheduleInstall["delivery-schedule:init"]
     devbookInstall --> stamps["Each writes its own components.&lt;name&gt; stamp"]
-    derivedInstall --> stamps
     openspecInstall --> stamps
     deliveryInstall --> stamps
     scheduleInstall --> stamps
@@ -569,7 +566,7 @@ It names every plugin in the marketplace and declares no `dependencies`, devbook
 | --- | --- | --- | --- | --- |
 | [delivery](delivery.md#dependencies) | Conformist, and the only writer | Writes the engine keys; validates with the engine's own checker; `doctor` reads the effective configuration through its `--print` | `resources/config.schema.json` | The engine keys are the engine's schema. This block conforms to a shape it does not own. |
 | [devbook](devbook.md#dependencies) | Conformist, read-only | Reads which folders are adopted under `.devbook/`, invokes `devbook:init` and `devbook:update` during a fan-out, runs its migrations with `--check` from `doctor` | The folder layout, the two skill names, and `migrate.mjs --check` | Named for the folder it writes into, not for a plugin it needs. One it cannot find is reported as not installed. |
-| [devbook-derived](devbook-derived.md#dependencies), [delivery-schedule](delivery-schedule.md#dependencies) | Conformist, read-only | Reads their stamps and invokes their `init` or `update` during a fan-out | The stamp shape and each component's two skill names | Every stamp stays with its component. This block decides *whether* one runs, never what it does. |
+| [delivery-schedule](delivery-schedule.md#dependencies) | Conformist, read-only | Reads its stamp and invokes its `init` or `update` during a fan-out | The stamp shape and its two skill names | Every stamp stays with its component. This block decides *whether* one runs, never what it does. |
 | [devbook-openspec](devbook-openspec.md#dependencies) | Conformist, read-only | Reads its stamp, invokes its `init` or `update` during a fan-out, writes its provider ids into the engine keys | Its stamp, its two skill names, and the ids `devbook-openspec:spec` and `devbook-openspec:tracker` | The lane's questions answer engine keys, so init asks them. Everything OpenSpec materializes is the bridge's. |
 | The four surfaces | Conformist, read-only | Reports whether each is installed, enabled, and at what version | The marketplace entries and manifests | Naming a plugin is not depending on one. Every row degrades to `not installed`. |
 | The host's own plugin state | Conformist, **and a known divergence** | Reads the host's config directory, its installed-plugin file, its marketplace clones, and three settings layers | The host's own file layout | Install and enable state are facts about a host alone, so an asset names those files or answers nothing. |

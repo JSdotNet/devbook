@@ -76,7 +76,7 @@ branch, and never on a branch someone else is working on.
    | Base refactored an API the PR calls | Adapt the PR's calls to the new API |
    | Both sides changed the same logic differently | Combine the intents; ask the user if they are mutually exclusive |
    | Lock or generated source file (`package-lock.json`, `*.g.cs`) | Take the base version, then regenerate |
-   | Generated `_meta/` index | Take the base version and leave the refresh to the scheduled job, per `devbook-derived-artifacts.md` |
+   | Generated `_meta/` index | Take the base version; never regenerate it in a session |
    | Version or changelog line | Take the base value and re-apply the PR's entry on top |
    | File deleted on one side, edited on the other | Ask the user — never decide silently |
 

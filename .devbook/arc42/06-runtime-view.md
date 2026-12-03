@@ -2,7 +2,7 @@
 
 ```meta
 number: 6
-related: [".devbook/arc42/building-blocks/README.md", ".devbook/arc42/08-crosscutting-concepts.md", ".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/building-blocks/devbook.md", ".devbook/arc42/building-blocks/devbook-derived.md", ".devbook/arc42/building-blocks/devbook-config.md", ".devbook/arc42/building-blocks/delivery.md", ".devbook/arc42/building-blocks/delivery-schedule.md"]
+related: [".devbook/arc42/building-blocks/README.md", ".devbook/arc42/08-crosscutting-concepts.md", ".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/building-blocks/devbook.md", ".devbook/arc42/building-blocks/devbook-config.md", ".devbook/arc42/building-blocks/delivery.md", ".devbook/arc42/building-blocks/delivery-schedule.md"]
 ```
 
 These scenarios cross several blocks: a file becoming something a host loads, payload becoming
@@ -50,16 +50,15 @@ flowchart LR
 ## Materializing a Component
 
 ```meta
-related: [".devbook/arc42/08-crosscutting-concepts.md#stamp", ".devbook/arc42/08-crosscutting-concepts.md#migration", ".devbook/arc42/05-building-block-view.md#level-2-what-lands-in-a-repository", ".devbook/arc42/05-building-block-view.md#stack-config", ".devbook/arc42/building-blocks/devbook.md", ".devbook/arc42/building-blocks/devbook-derived.md", ".devbook/arc42/building-blocks/delivery.md", ".devbook/arc42/building-blocks/delivery-schedule.md", ".devbook/arc42/building-blocks/devbook-config.md", ".devbook/arc42/adr/install.md", ".devbook/arc42/tdr/3-devbook-rename-has-no-migration.md"]
+related: [".devbook/arc42/08-crosscutting-concepts.md#stamp", ".devbook/arc42/08-crosscutting-concepts.md#migration", ".devbook/arc42/05-building-block-view.md#level-2-what-lands-in-a-repository", ".devbook/arc42/05-building-block-view.md#stack-config", ".devbook/arc42/building-blocks/devbook.md", ".devbook/arc42/building-blocks/delivery.md", ".devbook/arc42/building-blocks/delivery-schedule.md", ".devbook/arc42/building-blocks/devbook-config.md", ".devbook/arc42/adr/install.md", ".devbook/arc42/tdr/3-devbook-rename-has-no-migration.md"]
 ```
 
 This is the one flow whose state persists outside this repository. A
 [stamp](08-crosscutting-concepts.md#stamp) is the consuming repository's record of what a plugin
 put there. It is read by presence: a missing key means *absent*, never *older*.
 
-Four blocks run it, one stamp each: [devbook](building-blocks/devbook.md),
-[devbook-derived](building-blocks/devbook-derived.md), [delivery](building-blocks/delivery.md),
-and [delivery-schedule](building-blocks/delivery-schedule.md).
+Three blocks run it, one stamp each: [devbook](building-blocks/devbook.md),
+[delivery](building-blocks/delivery.md), and [delivery-schedule](building-blocks/delivery-schedule.md).
 [devbook-config](building-blocks/devbook-config.md) invokes each one's install in turn without
 writing a stamp of its own.
 

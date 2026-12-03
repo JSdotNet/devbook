@@ -1,9 +1,9 @@
 # C4 Model
 
 ```meta
-date: 2026-11-26
-related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/building-blocks/devbook.md#c4-model", ".devbook/arc42/building-blocks/devbook-derived.md#view-renderer", ".devbook/arc42/adr/chapter-schema.md", ".devbook/arc42/adr/checks-and-indexes.md"]
-c4: ["marketplace.devbook.c4-model", "marketplace.devbook-derived.view-renderer"]
+date: 2026-12-03
+related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/building-blocks/devbook.md#c4-model", ".devbook/arc42/adr/chapter-schema.md", ".devbook/arc42/adr/checks-and-indexes.md"]
+c4: ["marketplace.devbook.c4-model"]
 c4-touches: ["marketplace.devbook.reference-graph"]
 ```
 
@@ -11,8 +11,8 @@ An arc42 folder's architecture is one Structurizr DSL workspace, `.devbook/arc42
 and it is the only place an architecture element or view is defined. Chapters show its views
 by an image embed addressed `c4:<view key>`, records and building blocks name its elements in
 `meta`, Mermaid draws only state and flow inside one element or a component's generated code
-diagram, and `devbook-derived` renders every view to a committed SVG for readers without a
-C4-aware viewer.
+diagram. No SVG of a view is committed: a reader without a C4-aware viewer sees the embed's
+alt text.
 
 The choice in full:
 
@@ -47,9 +47,6 @@ The choice in full:
 - **Mermaid stays inside one element.** A state machine or a flow inside one element keeps its
   Mermaid fence, and a component's code diagram is a generated Mermaid file behind an image
   view. Any diagram between elements is a view.
-- **The SVG is a committed copy.** `devbook-derived` renders every view to
-  `.devbook/arc42/_meta/c4/<view key>.svg` on its scheduled refresh, with a renderer that has
-  no dependency outside the plugin. The embed stays `c4:<key>`, and the SVG sits beside it.
 - **Debt records gain a severity and a ladder.** A TDR carries `severity` (`low`, `medium`,
   `high`, `critical`) and a status ladder of its own — `identified`, `planned`, `in-progress`,
   `resolved` — resting at `identified`. The `## History` table header of a decision record is
@@ -97,10 +94,11 @@ workspace stays plain Structurizr, and a Mermaid file is something the renderer 
 without a runtime outside Node. The component's building block already documents its
 internal structure, so its `## Structure` is where the zoom-in is shown.
 
-**A reader without a C4 viewer still sees a picture.** GitHub renders neither the DSL nor a
-`c4:` address. A committed SVG per view keeps the repository readable on its own, and
-rendering on the scheduled refresh keeps it out of every session, the same way the committed
-index is kept, per [checks and indexes](checks-and-indexes.md).
+**No committed picture.** GitHub renders neither the DSL nor a `c4:` address, and a
+committed SVG per view would keep the repository readable on its own. It was rendered on the
+committed index's scheduled refresh, and went with it, per
+[checks and indexes](checks-and-indexes.md): a picture kept current by a plugin no repository
+adopted is a picture nobody saw.
 
 **Debt needs an order and a state.** A TDR held only `number` and `date`, so a reader could
 not tell which item mattered most or whether anyone had started on it. `severity` orders the
@@ -118,6 +116,8 @@ fixed History header lets a reader show a concern's decisions in order across ev
   the workspace, so the folders would be lost the first time someone edited the model there.
 - **An embed that points at the SVG path.** The view key would hide inside a generated path
   under `_meta/`, and a chapter would depend on a file a session never writes.
+- **Keeping the renderer in `devbook` without the refresh.** Nothing would run it: a session
+  never writes `_meta/`, and `c4-update` writes the model, not its pictures.
 - **Rendering with the Structurizr CLI.** It needs a Java runtime outside the plugin, on every
   machine and runner that refreshes the index.
 - **Forbidding all Mermaid in arc42.** State and flow inside one element have no C4 form, and
@@ -136,6 +136,7 @@ fixed History header lets a reader show a concern's decisions in order across ev
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | No committed SVG per view: the renderer and `_meta/c4/` leave with `devbook-derived`, and an embed degrades to its alt text where no C4 viewer runs. | The renderer's only caller was the committed index's refresh, retired per [checks and indexes](checks-and-indexes.md). |
 | 2026-11-26 | A generated file reopens its hand-written parent with Structurizr's `!element`, and a script's hand-written input, the AppHost mapping `aspire-map.json`, sits in `c4/` rather than `c4/generated/`. | A generated container or component must sit inside an element the workspace already declares, and a file a person edits cannot live in the folder no person edits. |
 | 2026-11-26 | Generated model files under `.devbook/arc42/c4/generated/`, included by `workspace.dsl` and edited by no person, and an `image` view on a component, sourced from a generated Mermaid file there and embedded as `c4:<key>` in its building block's `## Structure`, as the code level. | Generating the lower levels from code keeps them true at no cost, and Structurizr has no code element, only an image view. |
 | 2026-10-20 | One Structurizr workspace per repository, views embedded by `c4:<key>` in the chapter that owns their kind, `c4`, `c4-touches`, and `code` in `meta`, Mermaid only inside one element, a committed SVG per view rendered by `devbook-derived`, and TDR `severity` and status with a fixed History header. | Mermaid and Archify drew the same system twice with nothing to check them against each other, and the Backlog app needs one model to navigate. |

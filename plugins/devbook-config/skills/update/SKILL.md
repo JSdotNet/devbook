@@ -61,8 +61,7 @@ laptop. `blocked` means *this machine cannot reconcile it*, and skipping is the 
    until they have. Every step is idempotent, so resuming costs nothing.
 
 4. **Fan out, in the report's order.** For each `reconcile` row, invoke that component's own
-   `update` — `devbook:update`, then `devbook-derived:update`, then
-   `devbook-openspec:update`, then `delivery:update`, then
+   `update` — `devbook:update`, then `devbook-openspec:update`, then `delivery:update`, then
    `delivery-schedule:update` — and
    let it run its migrations oldest first, overwrite what is stale, leave what is customized,
    and rewrite its own stamp.

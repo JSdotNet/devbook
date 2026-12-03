@@ -564,9 +564,7 @@ node .devbook/_tools/devbook-meta/build.mjs --scope <folder> --check
 With no `--scope` when the plan touches more than one folder. If it reports
 unresolved references or a schema violation, the fix is in the source Markdown;
 `devbook:validate` explains anything that does not resolve from the message alone.
-Never regenerate a committed `_meta/` index and never hand-edit one: where a
-repository keeps them, their refresh is the layered plugin's own path, named in the
-repository's `AGENTS.md`.
+Never write a `_meta/` index and never hand-edit one: no repository commits them.
 
 ## Report table
 
