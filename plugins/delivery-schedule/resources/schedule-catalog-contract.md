@@ -131,11 +131,11 @@ every skill here starts with:
 | `list_runs`, `get_run_log` | `schedule-status`, `schedule-run`; `list_runs` also by every `result: session` run, for *The Pickup Gate*, and by `update` at machine level |
 | `delete` | `update` at machine level alone, per `machine-sync.md` |
 
-`delete` has one use: retiring a per-repository routine that a bundle has replaced, once the
-bundle's first run has passed and the person has confirmed the list. Otherwise a schedule that
+`delete` has one use: retiring a per-repository routine left for a job, once its bundle has
+run that job in the repository and the person has confirmed the list. Otherwise a schedule that
 leaves the selection is `update`d to `enabled: false`, and the person deletes it in the host's
 own page. A routine whose title is neither a catalog
-schedule nor one under *Retired Schedules* belongs to another tool, even under this
+schedule, a job, nor one under *Retired Schedules* belongs to another tool, even under this
 repository's name prefix, and is never touched. **None reachable is a normal outcome:**
 `delivery-schedule:update` prints each finished prompt with its local cron for that page and
 stops; the other two say the host holds the answer. A scheduler with no `get_run_log` or
@@ -174,26 +174,30 @@ scripts run under — both recorded as divergences in `.devbook/arc42/adr/hosts.
 ## The Stamp
 
 `components.schedule` in `.devbook/config.json`, written by `delivery-schedule:init` and `delivery-schedule:update`
-and by nothing else, and never another component's key:
+and by nothing else, and never another component's key. It is the repository's opt-in:
 
 ```json
 {
   "components": {
     "schedule": {
-      "pluginVersion": "1.0.0",
-      "enabled": ["package-update", "merge-review", "devbook-validate"],
-      "overrides": { "merge-review": { "cron": "0 7 * * 1-5" }, "issue-sweep": { "maxResolve": 3 } }
+      "enabled": ["merge-review", "devbook-validate", "c4-update"],
+      "overrides": { "c4-update": { "cron": "0 7 * * 0" }, "issue-sweep": { "maxResolve": 3 } }
     }
   }
 }
 ```
 
-`enabled` is the selection; `overrides` carries a per-schedule `cron` where the catalog's
-cadence does not fit the repository, and a `maxResolve` where the schedule sets one and the
-repository wants fewer or more items per run. An override the schedule has no field for is
-reported and ignored. Both are facts about the repository. A retired name is dropped, per
-*Retired Schedules*, and so is the `cron` of a job a bundle covers on the machine running
-`update`, per *A Job a Bundle Covers* in `machine-sync.md`. Deliberately absent:
+`enabled` names the jobs the repository takes part in when a bundle runs them, and the
+per-repository schedules `update` syncs as its routines. A repository with no
+`components.schedule`, or no `enabled` in it, takes part in no job: a bundle runs nothing
+there that the repository did not name, since every job runs unattended and most write.
+`overrides` carries a `cron` for a per-repository schedule whose catalog cadence does not fit,
+and a `maxResolve` for a job or schedule that sets one. A job's `cron` is dropped by `update`
+and never read by a bundle, which runs on its own cadence; any other override the entry has no
+field for is reported and ignored. A retired name is dropped, per *Retired Schedules*.
+
+The entry records no plugin version: which release wrote the selection is not a fact about the
+repository, and every migration here is idempotent by content. Deliberately absent as well:
 scheduler ids, the checkout's path, the approved tools, and who created them — personal, and
 wrong the moment a second person opens the file. They live in the scheduler.
 

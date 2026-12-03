@@ -198,7 +198,10 @@ function planRepos(reports) {
     if (!r) { skip('not read'); continue }
     if (!r.exists) { skip('missing'); continue }
     if (!samePath(r.toplevel, r.commonDirParent)) { skip('a worktree, not a main checkout'); continue }
-    if (!r.stamped) { skip('no `components.schedule`'); continue }
+    // A repository opts in by naming a job in `components.schedule.enabled`; without that entry it
+    // takes part in no job, whatever the bundle lists — a default recorded in the plugin
+    // boundaries record, since every job here runs unattended and most of them write.
+    if (!r.stamped) { skip('no `components.schedule`: takes part in no job'); continue }
     const origin = parseOrigin(r.origin)
     if (!origin) { skip(r.origin ? '`origin` is not `<host>/<owner>/<repo>`' : 'no `origin` remote'); continue }
     if (seen.has(origin.key)) { skip(`same \`origin\` as ${seen.get(origin.key)}`); continue }
@@ -209,6 +212,7 @@ function planRepos(reports) {
       repo: r.nameWithOwner || origin.repo,
       checkout: normPath(r.toplevel),
       base: r.base,
+      // An absent or malformed list is no opt-in: every cell reads not-selected.
       enabled: Array.isArray(r.enabled) ? r.enabled : [],
       overrides: Array.isArray(r.overrides) ? r.overrides : [],
       facts: r.facts || {},
@@ -267,7 +271,7 @@ const PLAN_SCHEMA = {
           enabled: { type: 'array', items: { type: 'string' }, description: '`components.schedule.enabled`, verbatim' },
           overrides: {
             type: 'array',
-            description: 'One entry per `components.schedule.overrides` key that sets `maxResolve`',
+            description: 'One entry per `components.schedule.overrides` key that sets `maxResolve`; a `cron` there is not reported, since a bundle runs on its own cadence',
             items: { type: 'object', additionalProperties: false, required: ['name', 'maxResolve'], properties: { name: { type: 'string' }, maxResolve: { type: 'integer' } } },
           },
           facts: {

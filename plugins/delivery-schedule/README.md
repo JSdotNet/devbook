@@ -123,8 +123,8 @@ and `c4-update` lands on GitHub. The rule is in `resources/schedule-catalog-cont
 
 | Skill | Does |
 |---|---|
-| `delivery-schedule:init` | Asks which schedules to enable, creates them, and stamps `components.schedule`; refused where that stamp exists |
-| `delivery-schedule:update` | Creates or updates the selected schedules, disables the deselected, rewrites `components.schedule`; refused where no stamp exists. At machine level it syncs the bundles instead — below |
+| `delivery-schedule:init` | Asks which jobs the repository takes part in and which per-repository schedules to enable, creates those, and stamps `components.schedule`; refused where that stamp exists |
+| `delivery-schedule:update` | Creates or updates the selected per-repository schedules, disables the deselected and any routine left for a job, rewrites `components.schedule`; refused where no stamp exists. At machine level it syncs the bundles instead — below |
 | `schedule-status` | Lists them with their last runs, what each published, and the log where one failed |
 | `schedule-run` | Fires one now and reports the run |
 
@@ -143,9 +143,10 @@ has run in their place. Nothing is written into a repository. The rules are in
 
 The routine runs `schedule-bundle`. Its workflow script, `skills/schedule-bundle/bundle.workflow.js`,
 reads each checkout once, runs a repository once however many checkouts share its `origin`,
-skips a job whose precondition is missing — `tech-update` where there is no `tech/` folder,
-`package-update` where there is no .NET package manifest —
-and runs one subagent per repository and job from the prompt that job's own schedule carries,
+runs a job only where the repository names it in `components.schedule.enabled` — none where
+that list is absent — skips a job whose precondition is missing — `tech-update` where there is
+no `tech/` folder, `package-update` where there is no .NET package manifest —
+and runs one subagent per repository and job from its job file's prompt,
 with `Mode: bundle` added. The issue sweep and the weekly retro run in the bundle's own session
 instead, one repository at a time, because their skills call tools a subagent is not given:
 `Workflow` for the sweep, `Agent` and the plan's limits for the retro. At most four run at once and two of them write, never two jobs in one
@@ -161,12 +162,14 @@ A routine keeps the cron it was created with, and a retired schedule's routine k
 so a catalog change reaches a repository only through `delivery-schedule:update`. A migration
 under `migrations/<nnn>-<slug>/` names the routines that still carry an old default or a
 retired name: `migrate.mjs --check` exits `1` while work remains, and `update` runs every one
-in step 1, re-times or disables what it names in step 6, and writes the stamp in step 7.
+in step 1, re-times or disables what it names in step 6, and writes the stamp in step 7; one
+that only reshapes the stamp, like `003`, rewrites it itself when run without `--check`.
 
 | Migration | Does |
 |---|---|
 | `migrations/001-weekend-cadence/` | Names the routines the weekend cadence moves, for a stamp below `1.15.0`; an override is kept |
 | `migrations/002-retired-schedules/` | Names the retired `devbook-pull-sweep`, `devbook-push-sweep`, and `morning-brief` where the selection or its overrides still carry them; `update` drops them and disables their routines |
+| `migrations/003-bundled-jobs/` | Removes `pluginVersion` from `components.schedule` and drops each bundle job's `cron` override; `update` disables the per-repository routines left for those jobs |
 
 ## What a scheduled run never does
 

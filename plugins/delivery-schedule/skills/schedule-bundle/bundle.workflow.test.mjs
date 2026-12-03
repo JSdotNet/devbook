@@ -126,6 +126,16 @@ test("runs a repository once per origin, the first main checkout winning, and sk
   assert.equal(result.cells.filter((c) => c.repo === "JSdotNet/devbook").length, JOBS.length);
 });
 
+test("a repository whose components.schedule has no enabled list takes part in no job", async () => {
+  const { result, seen } = await run({
+    checkouts: ["D:/a"],
+    reports: [checkout("D:/a", "https://github.com/o/a", { enabled: undefined })],
+  });
+  assert.deepEqual(seen.starts, []);
+  assert.ok(result.cells.every((c) => c.state === "not-selected"));
+  assert.equal(result.verdict, "nothing-to-run");
+});
+
 test("checks each job's precondition before any subagent starts", async () => {
   const { result, seen } = await run({
     checkouts: ["D:/a", "D:/b"],

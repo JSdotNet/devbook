@@ -1,6 +1,6 @@
 ---
 name: init
-description: 'Put this repository''s schedules into the host''s scheduler for the first time — Routines in Claude Code, Automations in the Copilot app — asking which to enable and stamping components.schedule. Refused once that stamp exists. Triggers on: "schedule init", "set up my routines", "set up my automations", "schedule this repository".'
+description: 'Opt this repository in to the bundle jobs it takes part in and put its per-repository schedules into the host''s scheduler for the first time — Routines in Claude Code, Automations in the Copilot app — asking which to enable and stamping components.schedule. Refused once that stamp exists. Triggers on: "schedule init", "set up my routines", "set up my automations", "schedule this repository".'
 ---
 
 # schedule init
@@ -14,9 +14,11 @@ First setup of this repository's schedules. Everything it reads and writes is in
 `delivery-schedule:update`" and stop: the stamp holds a selection somebody made, and asking
 again would overwrite it.
 
-1. **Choose.** Read every `resources/schedules/*.schedule.md` in this plugin bar a bundle, one
-   carrying `jobs`, which `update` syncs at machine level alone, and ask which to enable,
-   offering every schedule whose `requires` are met as the default.
+1. **Choose.** Read every `resources/jobs/*.job.md` and every `resources/schedules/*.schedule.md`
+   in this plugin bar a bundle, one carrying `jobs`, which `update` syncs at machine level
+   alone. Ask which jobs this repository takes part in when a bundle runs them, and which
+   per-repository schedules to enable, offering every one whose `requires` are met as the
+   default. Nothing chosen is a valid answer: the repository then takes part in no job.
 2. **Schedule and stamp.** Run steps 2–8 of `../update/SKILL.md` with that selection — resolve
    the repository and its checkout, check `requires`, resolve the local scheduler, retire
    cloud copies, create each selected schedule, write `components.schedule`, and report. Its *Do not* list holds here
