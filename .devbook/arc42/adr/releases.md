@@ -6,7 +6,7 @@ related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/01-intr
 c4: ["marketplace"]
 ```
 
-Every plugin carries the same version — `1.38.2` — in both manifests and the marketplace
+Every plugin carries the same version — `1.39.0` — in both manifests and the marketplace
 entry, moved together on an explicit ask and never one at a time; the history before `1.0.0`
 is collapsed, because no consumer installed under it. From that baseline a change to a chapter
 schema, a stamp shape, a config key, or a materialized path ships its migration in the same
@@ -81,6 +81,7 @@ devbook. `devbook` now names the repository, the plugin, and the folder, and pro
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-04 | Every plugin is `1.39.0`. `components.schedule` changes meaning: `enabled` is the opt-in a bundle reads, every catalog job runs only in a bundle, and no schedule is left per repository. `003-bundled-jobs` drops `pluginVersion` and each job's `cron` override, and `004-c4-update-job` drops `c4-update`'s, which now runs in the Sunday devbook review. `devbook-derived` has left the marketplace, and `devbook-changes` ships as a second change lane. | A changed config key with its migrations is a minor release, and both migrations said `1.39.0` while every manifest still read `1.38.2`. |
 | 2026-12-03 | `devbook-changes` joins at `1.38.2`, the last release every plugin shared, as `devbook-config-view` did at `1.20.1`. | — |
 | 2026-12-03 | Every plugin is `1.38.2`. `devbook`'s `devbook-arc42` rule names screen layout, interaction, and business rules as not architecture: they live in `design/`, `features.md`, `requirements.md`, or an invariants subpage, and a decision record links them and never restates them. `delivery`'s escalation table stops treating a change that contradicts only such text in a record as a new decision; it updates the chapter and moves the text out, and only reversing the architecture choice escalates. No contract moves and no migration is owed: a patch. The other plugins move unchanged. | Every plugin moves together. |
 | 2026-12-02 | Every plugin is `1.38.1`. `devbook`'s `components.mjs` writes a generated component's tags from an optional `<C4Tags>` project property, so a bounded context hosted as a generated component keeps its `Core`, `Supporting`, or `Generic` class: the checker refuses `!element` on a component, so nothing else could carry it. A repository without the property generates the same file as before. `c4-update` is back within its budget, the routing snippet stops naming the retired bounded-context chapter, and `prose-check` points its second-definition fix at every exception. `delivery-schedule` runs a bundle's issue sweep in its own session, and `devbook-skills`' `show-me` shows screenshot evidence unasked. No contract moves and no migration is owed: a patch. The other plugins move unchanged. | Every plugin moves together. |
