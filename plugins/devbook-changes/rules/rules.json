@@ -1,0 +1,5 @@
+{
+  "rules": {
+    "devbook-change-lane": { "paths": [".devbook/changes/**"] }
+  }
+}

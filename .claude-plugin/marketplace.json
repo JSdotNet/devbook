@@ -71,6 +71,12 @@
       "source": "./plugins/devbook-openspec",
       "description": "The change lane: installs and configures the OpenSpec CLI so a change to a repository is proposed, agreed, built step by step, and archived as deltas against its devbook chapters — never a copy of OpenSpec's skills. init checks the CLI against the stamped range, runs openspec init at the repository root, writes the managed devbook schema (proposal → devbook-delta → solution → tasks) and a seeded config.yaml, removes the specs/ folder the CLI scaffolds, installs the change-folder rule with a wrapper per host, and stamps components.openspec; update runs openspec update and refreshes what it manages. Four providers an engine can bind by name: spec returns an approved change's specification unchanged, tracker keeps tasks.md as the work items with read_item, update_item, and comment, status reports steps, verdicts, and both gates, and archive checks the gates, merges every delta through devbook's delta.mjs, and lets openspec archive move the folder. onboard walks a first change through. An L1 extension over devbook.",
       "version": "1.38.2"
+    },
+    {
+      "name": "devbook-changes",
+      "source": "./plugins/devbook-changes",
+      "description": "The change lane without OpenSpec: a change to the devbook is specified ahead of the code under .devbook/changes/<name>/ as whole copies of the chapters it will change, beside change.md, solution.md, and a plan.md in Backlog's import-plan grammar whose steps point at the copies they deliver. change.mjs keeps it current with a three-way merge against the commit the copies were taken from, so an edit main makes since flows in and only a true overlap conflicts, and lands it the same way into .devbook/ in the pull request that builds the last step. Agreeing is the pull request that adds the change. init vendors change.mjs, installs the change-folder rule, and stamps components.changes; where devbook-openspec was adopted it imports every open OpenSpec change through devbook's own delta merge and retires OpenSpec. propose writes or revises a change, status reports each change and its next move, land merges it. An L1 extension over devbook.",
+      "version": "1.38.2"
     }
   ]
 }
