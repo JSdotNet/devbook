@@ -123,6 +123,16 @@ workspace "jsdotnet-devbook" {
                 }
             }
 
+            group "Sequencer" {
+                delivery-backlog = container "delivery-backlog" "The order a run follows, answered from the Factory in the Backlog desktop app." "MCP server" {
+                    proxy-server = component "Proxy Server" "The stdio server that forwards the sequencer's calls to the endpoint inside the running Backlog app." "MCP server"
+                    endpoint = component "Endpoint" "The Backlog address and the delivery grant's token, resolved as the Backlog surface resolves them." "Node.js"
+                    factory-contract = component "Factory Contract" "The building blocks, required or optional, their outcomes, the lane shape, the gate kinds, and the rules a configuration meets." "Markdown, JSON Schema"
+                    default-lanes = component "Default Lanes" "The feature, bug, and spec lanes Backlog seeds a repository's configuration from." "JSON"
+                    conformance-vectors = component "Conformance Vectors" "Valid and invalid configurations Backlog's own tests must agree with." "JSON"
+                }
+            }
+
             group "Viewer" {
                 delivery-run-view = container "delivery-run-view" "A run drawn inside Claude Code from the files the surfaces write; not a surface." "Claude Code mod" {
                     register-module = component "Register Module" "Polls the run files, infers what they leave out, and draws the pane, band, rows, status line, and gate alerts." "TypeScript"
@@ -187,6 +197,7 @@ workspace "jsdotnet-devbook" {
         marketplace.delivery -> marketplace.delivery-surface-collector "Reports a run and exports" "delivery.surface.lifecycle@1, export@1"
         marketplace.delivery -> marketplace.delivery-surface-backlog "Reports a run" "delivery.surface.lifecycle@1"
         marketplace.delivery -> marketplace.delivery-surface-canvas "Renders a diagram or a document" "delivery.surface.render@1"
+        marketplace.delivery -> marketplace.delivery-backlog "Asks for the next step and holds the gates it returns" "delivery.sequencer@1"
         marketplace.delivery-run-view -> marketplace.delivery-surface-dashboard "Reads its run files" "file"
         marketplace.delivery-run-view -> backlog "Reads the run files the app writes" "file"
         marketplace.devbook-config-view -> marketplace.devbook-config "Repeats its stamp and retired-key tables" "copied tables"
@@ -203,6 +214,10 @@ workspace "jsdotnet-devbook" {
         marketplace.delivery-schedule.scheduler-resolution -> claude-code "Creates, updates, and fires a routine per selected schedule" "the live session's scheduler"
         marketplace.delivery-schedule.scheduler-resolution -> copilot "Creates, updates, and fires an automation per selected schedule" "the live session's scheduler"
         marketplace.delivery-surface-backlog.proxy-server -> backlog "Forwards each call to /mcp inside the app" "streamable HTTP, loopback"
+        marketplace.delivery-backlog.proxy-server -> backlog "Forwards each sequencer call to /mcp inside the app" "streamable HTTP, loopback"
+        backlog -> marketplace.delivery-backlog.factory-contract "Checks every configuration it saves against"
+        backlog -> marketplace.delivery-backlog.default-lanes "Seeds a repository's configuration from"
+        maintainer -> backlog "Arranges the factory configuration and answers gates through its notifications"
         marketplace.devbook-config-view.register-module -> repository "Reads .devbook/config.json of every repository on the machine" "file"
 
         # devbook
@@ -292,6 +307,10 @@ workspace "jsdotnet-devbook" {
         marketplace.delivery-surface-canvas.canvas-transport -> marketplace.delivery-surface-canvas.view "Pushes changes to the open page of"
 
         # Viewers
+        marketplace.delivery.flow-runner -> marketplace.delivery-backlog.proxy-server "Asks for the next step" "delivery.sequencer@1"
+        marketplace.delivery-backlog.proxy-server -> marketplace.delivery-backlog.endpoint "Resolves the app's address and token through"
+        marketplace.delivery-backlog.default-lanes -> marketplace.delivery-backlog.factory-contract "Conforms to"
+        marketplace.delivery-backlog.conformance-vectors -> marketplace.delivery-backlog.factory-contract "Exercise every rule of"
         marketplace.delivery-run-view.register-module -> marketplace.delivery-run-view.state-contract "Keeps its state in the shape of"
         marketplace.delivery-run-view.register-module -> marketplace.delivery-run-view.gate-sound "Plays on a gate alert"
         marketplace.delivery-run-view.register-module -> marketplace.delivery-surface-dashboard.run-record "Polls" "file"
@@ -400,6 +419,11 @@ workspace "jsdotnet-devbook" {
             autolayout lr
         }
 
+        component marketplace.delivery-backlog "delivery-backlog" "The proxy, the endpoint it resolves, and the contract, lanes, and vectors Backlog reads." {
+            include *
+            autolayout lr
+        }
+
         component marketplace.delivery-run-view "delivery-run-view" "The register module, its state, and its sound." {
             include *
             autolayout lr
@@ -432,6 +456,16 @@ workspace "jsdotnet-devbook" {
             marketplace.delivery -> marketplace.devbook-skills "Writes the pull request description with pr-body"
             marketplace.delivery -> github "Opens the pull request and reports back"
             marketplace.delivery -> marketplace.delivery-surface-dashboard "Finishes the run"
+        }
+
+        dynamic marketplace "a-factory-run" "One flow-code run that follows the factory configuration Backlog holds for its repository." {
+            maintainer -> marketplace.delivery "Asks for a change"
+            marketplace.delivery -> marketplace.delivery-backlog "Gets the configuration and starts the run on its version"
+            marketplace.delivery-backlog -> backlog "Forwards the call"
+            marketplace.delivery -> marketplace.delivery-backlog "Completes each step and gets the next, in the lane Scope's kind picked"
+            maintainer -> backlog "Answers Personal Validation through a notification, unless the stand-in does"
+            marketplace.delivery -> marketplace.delivery-backlog "Takes the gate's answer from wait_gate"
+            marketplace.delivery -> github "Opens the pull request and reports back"
         }
     }
 }
