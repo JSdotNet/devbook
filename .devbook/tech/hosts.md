@@ -81,8 +81,8 @@ depends-on: [".devbook/tech/hosts.md#copilot-plugin-api"]
 related: [".devbook/arc42/05-building-block-view.md#plugin-folder"]
 ```
 
-Both canvas extensions, `devbook-derived`'s `devbook-graph` and `delivery-surface-canvas`'s own,
-import `@github/copilot-sdk/extension` for `joinSession` and `createCanvas`. Like the
+The one canvas extension, `delivery-surface-canvas`'s,
+imports `@github/copilot-sdk/extension` for `joinSession` and `createCanvas`. Like the
 [function-hook API](#claude-code-function-hook-api), it is imported here and never installed. The Copilot CLI resolves
 it when it opens the extension, so no `package.json` declares it and nothing here breaks when it
 is absent.

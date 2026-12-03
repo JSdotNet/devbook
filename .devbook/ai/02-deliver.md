@@ -24,14 +24,12 @@ A change routes to the flow named for what it changes, which runs it end to end.
   flows: `flow-code` for the code, a dependency move and a new project included, and `flow-spec`
   for the five devbook folders under `.devbook/`.
 
-  `.claude/settings.json` enables five plugins for every session here: `devbook`,
-  `devbook-derived`, `delivery`, `delivery-schedule`, and `devbook-config`. The stamps in
+  `.claude/settings.json` enables four plugins for every session here: `devbook`,
+  `delivery`, `delivery-schedule`, and `devbook-config`. The stamps in
   [`.devbook/config.json`](../config.json) record each version and what it materialized:
 
   - `devbook`, over the adopted folders
   - `delivery` and `schedule`
-  - `devbook-derived`, with its refresh script, its nightly and drift workflows, its rule
-    trio, and its `AGENTS.md` section
 
   No procedure is adopted. The procedures are this marketplace's product, kept as seeds in
   `devbook`, and a repository with no application to run has none of its own.

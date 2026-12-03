@@ -4,7 +4,6 @@
 date: 2026-09-08
 severity: medium
 related: [".devbook/arc42/11-risks-and-technical-debt.md", ".devbook/arc42/adr/checks-and-indexes.md", ".devbook/arc42/adr/surfaces.md", ".devbook/arc42/adr/annotations.md", ".devbook/arc42/05-building-block-view.md", ".devbook/arc42/08-crosscutting-concepts.md#layer", ".devbook/arc42/building-blocks/devbook.md"]
-c4: ["marketplace.devbook-derived.refresh-paths"]
 c4-touches: ["marketplace.devbook", "backlog"]
 ```
 
@@ -16,8 +15,9 @@ had taken it a folder wider for one day. `devbook` keeps `tools/devbook-meta/`,
 `devbook-meta.yml`, and the `--check` gate; `devbook-derived` holds the script, the nightly
 and drift workflows, the rule, and its own install and stamp, and invokes `build.mjs --write`
 at the path devbook materializes it to. The third option was taken with it: every devbook
-call site is `--check`-only, and `build.mjs` writes nothing unless asked. The record below is
-kept as written.
+call site is `--check`-only, and `build.mjs` writes nothing unless asked. On 2026-12-03
+`devbook-derived` itself was retired, adopted nowhere but here. The record below is kept as
+written.
 
 ## The debt
 

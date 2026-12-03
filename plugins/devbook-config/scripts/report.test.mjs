@@ -44,14 +44,14 @@ test('resolveInstalled reports the applying entry and its installPath', () => {
     writeFileSync(join(configDir, 'plugins', 'installed_plugins.json'), JSON.stringify({
         version: 2,
         plugins: {
-            'devbook-derived@m': [here, other],
+            'delivery@m': [here, other],
             'devbook@m': [user, other],
             'foreign@m': [other],
         },
     }));
     const installed = resolveInstalled(configDir, [REPO]);
-    assert.equal(installed.get('devbook-derived@m').version, '1.9.0');
-    assert.equal(installed.get('devbook-derived@m').installPath, '/cache/p/1.9.0');
+    assert.equal(installed.get('delivery@m').version, '1.9.0');
+    assert.equal(installed.get('delivery@m').installPath, '/cache/p/1.9.0');
     assert.equal(installed.get('devbook@m').version, '1.10.0');
     assert.equal(installed.has('foreign@m'), false);
 });
@@ -112,4 +112,21 @@ test('the stamps table names the procedures devbook adopted and a folded devbook
     });
     assert.match(out, /\| `devbook` \| 1\.16\.0 \| adopted `arc42`; procedures `run`, `capture` \|/);
     assert.match(out, /\| `devbook-procedures` - folded into `devbook`; `devbook:update` moves it \|/);
+});
+
+test('the stamps table names a retired devbook-derived entry and the update that removes it', () => {
+    const root = mkdtempSync(join(tmpdir(), 'report-retired-'));
+    mkdirSync(join(root, '.devbook'));
+    writeFileSync(join(root, '.devbook', 'config.json'), JSON.stringify({
+        id: 'x',
+        components: {
+            devbook: { pluginVersion: '1.38.0', adopted: ['arc42'] },
+            derived: { pluginVersion: '1.18.0', materialized: {} },
+        },
+    }));
+    const out = execFileSync(process.execPath, [fileURLToPath(new URL('./report.mjs', import.meta.url)), '--root', root], {
+        encoding: 'utf8',
+        env: { ...process.env, CLAUDE_CONFIG_DIR: join(root, 'no-config') },
+    });
+    assert.match(out, /\| `derived` - `devbook-derived` retired; `devbook:update` removes it \|/);
 });

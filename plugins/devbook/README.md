@@ -3,9 +3,7 @@
 Encapsulates the `arc42/` / `domain/` / `tech/` / `design/` / `ai/`
 devbook convention: durable, cross-linked Markdown chapters with
 machine-readable `meta` blocks, a checker that keeps references honest, and a
-CI check. The checker writes nothing on its own; a repository
-that wants the derived `_meta/` indexes committed enables
-[`devbook-derived`](../devbook-derived), which asks the same tool to write them.
+CI check. The checker writes nothing unless asked, and no repository commits its output.
 
 ## Installation
 
@@ -21,9 +19,9 @@ path instead of by repository.
 Each devbook folder holds Markdown chapters. Every chapter carries a `meta`
 block declaring its identity, kind, number, date, its relationships to other
 chapters, and the test cases that assert what it claims — never a workflow state:
-a merged chapter is in force. A generator walks the
-corpus and writes derived indexes under `_meta/`, which CI validates on every
-pull request and a scheduled job keeps current.
+a merged chapter is in force. A checker walks the
+corpus and builds the reference graph and the reading outline in memory, and CI runs it on
+every pull request.
 
 A review note is never text in the chapter. It is a comment thread in the host
 that keeps the chapter's workflow state, anchored to the chapter address and
@@ -422,9 +420,8 @@ node .devbook/_tools/devbook-meta/build.mjs --root ../other-repo --check
 
 The checker builds the reference graph, the reading outline, the term register,
 and the scenario register in memory and reports what does not resolve. It writes nothing unless
-asked with `--write`, and nothing in this plugin asks: the committed `_meta/`
-indexes are [`devbook-derived`](../devbook-derived)'s, and its refresh paths are
-what pass the flag. `--print` emits the same four documents per scope for a
+asked with `--write`, and nothing in this marketplace asks: the flag is for a reader
+outside it that wants the files on disk. `--print` emits the same four documents per scope for a
 viewer that cannot import `graph.mjs` and `outline.mjs` in-process. See
 `tools/devbook-meta/README.md` for the document shapes.
 
@@ -460,8 +457,7 @@ node tools/devbook-c4/components.mjs --root . [--check]
 ```
 
 Two generators `c4-update` runs from the plugin itself; neither is materialized into a
-repository. `devbook-derived`'s drift workflow runs `components.mjs` and the code model with
-`--check` on every pull request, fetched from this marketplace at the stamped version. `containers.mjs` reads the Mermaid flowchart `aspire describe --format mermaid`
+repository. `containers.mjs` reads the Mermaid flowchart `aspire describe --format mermaid`
 prints, and the hand-written `.devbook/arc42/c4/aspire-map.json`, which drops a resource or
 names the `<system>.<container>` identifier the rest of the workspace knows its container by
 (resources sharing one fold into it), and writes
@@ -568,7 +564,9 @@ longer ships one; the eighteenth is `039-context-map-joins-c4`, which moves `dom
 context map into the C4 workspace — each context's deployment and relationships into
 `arc42/workspace.dsl`, its published languages and strategic rules into sections of
 `arc42/08-crosscutting-concepts.md` — sets `c4` on each `context.md`, rewrites every
-reference to the map, and deletes it.
+reference to the map, and deletes it; the nineteenth is `039-no-derived-index`, which deletes
+what the retired `devbook-derived` materialized and still hashes to what landed, the generated
+`_meta/` folders under `.devbook/`, and the `components.derived` stamp.
 `001-start-is-run`, `002-debug-is-diagnose`, `003-show-removed`, and
 `004-start-binding-is-run` shipped in `devbook-procedures` and moved here with it under their
 shipped ids, because a ledger id is never renamed: they rewrite the old entry, so ledger order
@@ -727,24 +725,18 @@ After running `devbook:init`, a repository that adopted everything has:
 .devbook/
 ├── config.json                      # the stack config, with devbook's stamp
 ├── arc42/
-│   ├── _meta/{graph,index,naming,scenarios}.json   # devbook-derived's, where enabled
 │   └── <chapter>.md
 ├── domain/
-│   ├── _meta/…
 │   └── <bounded-context>/<chapter>.md
 ├── tech/
-│   ├── _meta/…
 │   ├── technology-graph.md
 │   └── <layer>.md
 ├── design/
-│   ├── _meta/…
 │   └── <guideline>.md
 ├── ai/
-│   ├── _meta/…
 │   ├── adoption-map.md
 │   ├── <nn>-<part>.md
 │   └── concepts.md
-├── _meta/{graph,index,naming,scenarios}.json   # the rollup, devbook-derived's
 └── _tools/
     ├── devbook-meta/                # the checker, the fence writer, the graph modules
     ├── devbook-tech/                # deterministic package inventory scripts
@@ -753,9 +745,6 @@ AGENTS.md                            # devbook's section between markers; the re
 .github/
 └── workflows/devbook-meta.yml       # the CI check
 ```
-
-`devbook-derived` adds `.devbook/_meta/` and one `_meta/` per folder, `build/`, the
-nightly and drift workflows, and its own `AGENTS.md` section beside these.
 
 ## Enforcement
 
@@ -771,8 +760,7 @@ Five layers, weakest to strongest:
    checkable.
 4. **`build.mjs --check`** fails on unresolved references and schema violations.
 5. **The CI workflow** fails the pull request on broken references or a `meta`
-   block that violates the schema. Whether a committed index has drifted is
-   `devbook-derived`'s question, asked by its own workflow and never a failure.
+   block that violates the schema.
 
 ## License
 

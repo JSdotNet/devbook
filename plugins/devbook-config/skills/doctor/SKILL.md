@@ -56,12 +56,7 @@ two writers for one stamp is how a reconcile stops being idempotent.
    more than seven days back — or, never committed, whose newest file is — is a warning naming
    the change and its age, fixed by a person deciding it in the host that keeps its state;
    `devbook-openspec:status` names the move.
-7. **Check the nightly's permission** when `.github/workflows/devbook-meta-nightly.yml` exists:
-   `gh api repos/<owner>/<repo>/actions/permissions/workflow --jq .can_approve_pull_request_reviews`.
-   `false` is a warning — every refresh that moves an index fails at `gh pr create` — fixed by a
-   person: Settings → Actions → General → "Allow GitHub Actions to create and approve pull
-   requests". No `gh`, or no access: say the permission is unchecked.
-8. **Report** one table: finding, component, severity, and the skill that fixes it. Fail on
+7. **Report** one table: finding, component, severity, and the skill that fixes it. Fail on
    hard drift; report staleness, customization, and unresolved providers without failing — a
    stale generated file must not block an unrelated pull request.
 
