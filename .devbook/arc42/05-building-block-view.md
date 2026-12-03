@@ -457,19 +457,21 @@ Nobody writes another owner's key. `delivery` ships the schema for its keys in
 `resources/config.schema.json` and a checker that rejects an unknown key, so a typo is an error
 rather than a silently absent setting.
 
-Four components stamp themselves, each through its own `init` and `update`:
+Five components stamp themselves, each through its own `init` and `update`:
 
 - `components.devbook` from `devbook`'s, which records the procedure copies it seeds beside the
   folders and the `procedures.adopted` list that selects them.
 - `components.openspec` from `devbook-openspec`'s.
+- `components.changes` from `devbook-changes`'s.
 - `components.delivery` from `delivery`'s: `pluginVersion` alone, since the engine materializes nothing.
 - `components.schedule` from `delivery-schedule`'s: the repository's opt-in alone, with no
   `pluginVersion`, since nothing reads which release wrote it.
 
 That puts `delivery` on both sides of the table at once, as schema owner for the engine keys and
 holder of one stamp. The boundary still holds, because the halves are different skills and neither
-reads the other's key. `devbook-config` maps the five to their install skills by hand: a manifest
+reads the other's key. `devbook-config` maps each stamp to its install skill by hand: a manifest
 cannot say which plugin is behind a stamp whose plugin this machine has not installed.
+`components.changes` is not in that map yet, so `devbook-changes:update` runs on its own.
 
 The file sits beside the devbook chapter folders and is read by every host, which is the whole
 reason it left `.github/`: see [the decision](adr/configuration.md).
