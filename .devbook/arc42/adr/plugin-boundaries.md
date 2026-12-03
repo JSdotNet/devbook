@@ -75,7 +75,6 @@ weekend and two on weekdays, and no job is left with a routine per repository.
 
 | Bundle | Fires, local time | Jobs, in order |
 | --- | --- | --- |
-| 2026-12-03 | `devbook-derived` leaves the marketplace; no plugin keeps a committed index. | It was adopted nowhere but here. |
 | Saturday code health | Saturday 05:00 | Devbook stack update, then package update and security review |
 | Sunday devbook review | Sunday 04:00 | Devbook validate, C4 model refresh, technology graph refresh, devbook verify, prose check, instruction review, then the weekly update and change report as the digest |
 | Issue sweep | Monday to Friday 06:00 | Issue sweep |
