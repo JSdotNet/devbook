@@ -12,7 +12,7 @@ The frame and its rules are `../../resources/report-contract.md`. Follow this sh
 | --- | --- | --- |
 | Review the draft: <own words> | `<owner/repo>` · <job title> | [#<n>](<url>) |
 | <a job's own Needs you row, its words kept> | `<owner/repo>` · <job title> | <its Do> |
-| <job title> failed: <why> | `<owner/repo>` | `schedule-run <bundle name>`, or the job's own routine where it still has one |
+| <job title> failed: <why> | `<owner/repo>` | `schedule-run <bundle name>`, or its target skill run by hand |
 
 ### Jobs
 | Repository | <job title> | <job title> | … |

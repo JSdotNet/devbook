@@ -42,7 +42,7 @@ hand; it asks nothing. A bundle file's shape is *The Schedule File* in
 
 - Start a session, or write the checkout list into a repository.
 - Mark a pull request ready, or open an issue. A weekend job writes nothing else; a weekday job
-  makes its own routine's writes and no more, per `ownWrites` in `JOBS`.
+  makes the writes its skill makes run by hand and no more, per `ownWrites` in `JOBS`.
 
 ## Surface Reporting
 

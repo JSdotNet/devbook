@@ -102,7 +102,7 @@ writes nothing. Levelling chapters and code in a direction is not this plugin's:
 is kept outside the repository by the tool that runs the sweep, which lands through this
 plugin's `resources/draft-pr-contract.md` and `scripts/resolve-issue.workflow.js`.
 
-`devbook-validate` is one schedule, not one per folder. The generator walks every adopted folder
+`devbook-validate` is one job, not one per folder. The generator walks every adopted folder
 in a single pass, and the failures worth catching — a reference into a chapter another folder
 renamed — are exactly the ones a per-folder split would not see.
 
@@ -152,7 +152,7 @@ instead, one repository at a time, because their skills call tools a subagent is
 `Workflow` for the sweep, `Agent` and the plan's limits for the retro. At most four run at once and two of them write, never two jobs in one
 repository — and no two writers across bundles either, by a lock in the checkout's git directory that a job writing nothing ignores — and a repository's jobs start in the bundle's order; at the plan's usage limit nothing new starts. Every change is a draft pull
 request and no job opens an issue. A weekend job writes nothing else; a weekday job — issue
-sweep, merge review — makes the writes its own routine makes. The one report has a row per
+sweep, merge review — makes the writes its skill makes run by hand. The one report has a row per
 repository and a column per job. The planning is
 tested by `node --test plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs`.
 
@@ -167,7 +167,7 @@ that only reshapes the stamp, like `003`, rewrites it itself when run without `-
 
 | Migration | Does |
 |---|---|
-| `migrations/001-weekend-cadence/` | Names the routines the weekend cadence moves, for a stamp below `1.15.0`; an override is kept |
+| `migrations/001-weekend-cadence/` | Named the routines the weekend cadence moved, for a stamp below `1.15.0`; inert since `1.39.0`, when every name it moved became a job or was retired |
 | `migrations/002-retired-schedules/` | Names the retired `devbook-pull-sweep`, `devbook-push-sweep`, and `morning-brief` where the selection or its overrides still carry them; `update` drops them and disables their routines |
 | `migrations/003-bundled-jobs/` | Removes `pluginVersion` from `components.schedule` and drops each bundle job's `cron` override; `update` disables the per-repository routines left for those jobs |
 

@@ -285,7 +285,7 @@ test("Merge review: a reader, so four repositories run at once, each prompt keep
   assert.match(prompt, /"All repos · Merge review"/);
   assert.match(prompt, /draft pull request, never ready for review/);
   assert.match(prompt, /Open no issue\./);
-  assert.match(prompt, /Make the writes this job's own routine makes, and no others: the one verdict comment per pull request head commit/);
+  assert.match(prompt, /Make the writes this job's skill makes when run by hand, and no others: the one verdict comment per pull request head commit/);
   assert.match(prompt, /never approves, requests changes, merges, or pushes/);
   assert.ok(!/Comment on, label, reopen, or close no issue/.test(prompt));
 });
@@ -318,7 +318,7 @@ test("a weekend job's prompt writes nothing to an issue", async () => {
     const { seen } = await run({ jobs: [job], checkouts: ["D:/a"], reports: [checkout("D:/a", "https://github.com/o/a")] });
     const prompt = seen.prompts[`${job}:o/a`];
     assert.match(prompt, /Open no issue\. Comment on, label, reopen, or close no issue\./, job);
-    assert.ok(!/Make the writes this job's own routine makes/.test(prompt), job);
+    assert.ok(!/Make the writes this job's skill makes when run by hand/.test(prompt), job);
   }
 });
 

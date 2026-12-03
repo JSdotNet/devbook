@@ -198,7 +198,7 @@ has to turn into edits, while a commit per chapter is one they can keep or drop.
 update and the change report change no file and stay in the bundle report.
 
 A weekend bundle's job writes nothing else: it comments on, labels, and closes no issue, since
-none of its jobs needs to. A weekday bundle's job makes the writes its own routine makes, and no
+none of its jobs needs to. A weekday bundle's job makes the writes its skill makes run by hand, and no
 more. Merge review posts one verdict comment per head commit and never approves or merges. Issue
 sweep writes its classification and marker labels, comments its questions and likely duplicates,
 closes an issue only on the high-confidence evidence the unattended lane already allows, and

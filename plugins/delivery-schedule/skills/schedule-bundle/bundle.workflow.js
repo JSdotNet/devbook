@@ -74,7 +74,7 @@ const SESSION = {
 
 // What each job needs before a subagent starts, and whether it writes. A job missing here is
 // treated as a writer with no precondition — the slower reading, never the unsafe one.
-// `ownWrites` is the GitHub writes a weekday job's own routine makes and the bundle lets it
+// `ownWrites` is the GitHub writes a weekday job's skill makes when run by hand, and the bundle lets it
 // keep; a job without it lands drafts only and writes nothing to an issue. `session` marks a
 // job that runs in the bundle's session rather than as a subagent, keyed into `SESSION`.
 const JOBS = {
@@ -136,12 +136,12 @@ function substitute(text, vars) {
 }
 
 // The write rule a bundle adds to a job's prompt. Every job lands drafts and opens no issue; a
-// job with `ownWrites` keeps exactly the other writes its own routine makes, and no more.
+// job with `ownWrites` keeps exactly the other writes its skill makes run by hand, and no more.
 function writeRule(job) {
   const own = traits(job).ownWrites
   const drafts = 'Land every change as a draft pull request, never ready for review, whatever the build and tests say. Open no issue.'
   if (!own) return `${drafts} Comment on, label, reopen, or close no issue.`
-  return `${drafts} Make the writes this job's own routine makes, and no others: ${own}.`
+  return `${drafts} Make the writes this job's skill makes when run by hand, and no others: ${own}.`
 }
 
 // A writer takes the cross-bundle lock and waits on another bundle's; a reader does neither.
@@ -163,7 +163,7 @@ ${traits(job).session ? `${SESSION[traits(job).session]}
 ` : ''}- End with the report rule 6 asks for, and return it as your structured result with the outcome, the pull request's URL when you opened or updated one, and at most eight words saying what happened.
 - If the plan's usage limit stops you, ${traits(job).writes ? 'delete the lock, then ' : ''}return the outcome \`usage-limit\` at once.`
 
-// `{{maxResolve}}` by the rule the repository's own routine is synced with: the stamp's override
+// `{{maxResolve}}` by the catalog contract's rule: the stamp's override
 // in `components.schedule.overrides` when it is a whole number, else the schedule's field. An
 // override for a schedule with no such field, or one that is not a whole number, is reported
 // and ignored, as the catalog contract's *The Stamp* says.

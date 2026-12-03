@@ -52,7 +52,7 @@ proved before it is trusted.
 | `scripts/resolve-issue.workflow.js` | work script | The issue sweep, and another plugin's sweep resolving an item the same way, per `draft-pr-contract.md` |
 | `skills/schedule-bundle/bundle.workflow.js` | work script | `schedule-bundle`, through the host's workflow tool |
 | `tools/schedule-catalog/check.mjs` | tool | Run before committing a catalog change |
-| `migrations/001-weekend-cadence/` | migration | `update`, in its first step: names the routines whose catalog default moved, which its step 6 re-times |
+| `migrations/001-weekend-cadence/` | migration | `update`, in its first step: named the routines whose catalog default moved; inert since every name it moved became a job or was retired |
 | `migrations/002-retired-schedules/` | migration | `update`, in its first step: names the retired schedules a stamp still carries |
 | `migrations/003-bundled-jobs/` | migration | `update`, in its first step: removes `pluginVersion` and every job's `cron` override from the stamp |
 | `SessionStart` hook | hook | Either host, at session start |
@@ -400,7 +400,7 @@ queue around a busy job and the lines that ask for it, not a model's reading of 
 | A repository's jobs start in the bundle's order, so Saturday's stack update starts before package update and security review | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | At the plan's usage limit, no new job starts and the rest are reported as not run | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | Every job that changes files lands as a draft pull request and opens no issue | bundle skill, the prompt it passes | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
-| A weekend bundle's job comments on, labels, and closes no issue; a weekday bundle's job writes what its own routine writes and no more | the prompt the bundle passes, from `ownWrites` in `JOBS` | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
+| A weekend bundle's job comments on, labels, and closes no issue; a weekday bundle's job makes the writes its skill makes run by hand and no more | the prompt the bundle passes, from `ownWrites` in `JOBS` | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | A repository is run once, however many checkouts carry its selection, deduplicated by `origin` | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | A job's preconditions are checked before any subagent starts | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | No pickup check holds a bundle back | prompt assembly | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |

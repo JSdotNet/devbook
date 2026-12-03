@@ -18,7 +18,8 @@
 // bundle.workflow.js beside it or one whose JOBS table leaves a job out.
 // A job file under resources/jobs/ is checked as a schedule is, bar the trigger: it fails on a
 // `cadence`, `cron`, `result`, or `jobs` field, since only a bundle fires it, and on a name
-// that is also a schedule's, which would give it a per-repository routine as well.
+// that is also a schedule's, which would give it a per-repository routine as well, and on a job
+// no bundle lists, which nothing would ever run.
 //
 // Dependency-free ESM against node: built-ins, like everything else executable here.
 
@@ -161,7 +162,7 @@ for (const { dir, name, suffix, job } of entries) {
         if (skillText && !line) error(file, `target ${fields.target} has no "- \`maxResolve\`:" input line stating the default`);
         else if (line && !line.includes(want)) error(file, `target ${fields.target} states a maxResolve default other than ${want}`);
     }
-    if ("jobs" in fields) await checkBundle(file, fields, body, targetPlugin);
+    if ("jobs" in fields && !job) await checkBundle(file, fields, body, targetPlugin);
     else checkPlaceholders(file, body, fields);
 }
 
@@ -184,6 +185,14 @@ async function checkBundle(file, fields, body, targetPlugin) {
     const text = await readFile(script, "utf8");
     for (const job of jobs) if (!text.includes(`'${job}':`)) error(file, `bundle.workflow.js has no JOBS entry for ${job}, so its precondition and whether it writes are unknown`);
 }
+
+// A job no bundle lists would never run: nothing else fires it.
+const listed = new Set();
+for (const name of files) {
+    const parsed = frontmatter(await readFile(path.join(CATALOG, name), "utf8"));
+    if (Array.isArray(parsed?.fields.jobs)) for (const j of parsed.fields.jobs) listed.add(j);
+}
+for (const job of jobCatalog.keys()) if (!listed.has(job)) error(path.join(JOBS, `${job}.job.md`), "no bundle lists this job, so nothing would ever run it");
 
 for (const e of errors) console.error(`error  ${e}`);
 console.log(`schedule catalog: ${files.length} schedule(s), ${jobFiles.length} job(s), ${errors.length} error(s).`);

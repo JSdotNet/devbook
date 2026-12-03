@@ -110,7 +110,7 @@ related: [".devbook/arc42/building-blocks/devbook-code-sync.md#verify-change", "
 - **Does:** runs `devbook:verify-change` over every sync unit, one run per unit, and opens one
   `devbook-drift` issue per unit with a `code-ahead` or `conflict` row that no open pull request,
   agreed change, or earlier issue already covers.
-- **Units:** the routine lists them with `units.mjs --json` and verifies them all, because since
+- **Units:** the run lists them with `units.mjs --json` and verifies them all, because since
   contract 38 no chapter states a direction to filter by.
 - **Rows:** a `code-ahead` row names a capture plan waiting to be asked for. A `spec-ahead` row, a
   change nobody proposed, stays in the report's table.
@@ -132,7 +132,7 @@ related: [".devbook/arc42/building-blocks/devbook-config.md#update", ".devbook/a
 
 - **Does:** runs `devbook-config:update` with the safe answer at every question it would ask a
   person, so outstanding migrations run and stale copies are refreshed from the plugins installed
-  on the machine the routine runs on. It lands what moved as one draft pull request.
+  on the machine the run is on. It lands what moved as one draft pull request.
   `schedule-devbook-validate` finds the drift; this moves it.
 - **Never:** installs a plugin or runs `delivery-schedule:update`.
 - **Why:** that one writes to the scheduler, and a schedule changes only on a person's own turn,
