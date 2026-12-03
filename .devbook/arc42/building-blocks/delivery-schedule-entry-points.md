@@ -326,6 +326,9 @@ related: [".devbook/arc42/building-blocks/delivery.md#dependencies", ".devbook/a
 - **Edits:** instruction assets, checks, and devbook chapters, each chapter under its folder's own
   rules. The draft pull request is the approval a chapter would otherwise get from `flow-spec`.
 - **Lists for a person:** product code, or a personal model, effort, or habit.
+- **In a bundle:** the weekend retro bundle runs it in its own session, one repository at a
+  time, so the review can still be delegated and each credit gate reads what the earlier
+  retros spent. A run the gate or this week's earlier retro stops is a skipped cell.
 
 ### schedule-weekly-update
 

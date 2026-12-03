@@ -339,8 +339,9 @@ each checkout that the script decides on.
 | Sunday devbook review | Sunday 04:00 | `devbook-validate`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, then `weekly-update` and `change-report` as the digest |
 | Issue sweep | Monday to Friday 06:00 | `issue-sweep` |
 | Merge review | Monday to Friday 08:00 | `merge-review` |
+| Weekly retro | Saturday and Sunday 12:00 | `weekly-retro` |
 
-Weekly retro and every job not about the repositories stay one routine each. The reasons, and
+Every job not about the repositories stays one routine each. The reasons, and
 what the first weekday run must prove, are in
 [the plugin boundaries record](../adr/plugin-boundaries.md).
 

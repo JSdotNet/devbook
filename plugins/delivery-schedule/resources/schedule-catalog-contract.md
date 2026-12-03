@@ -224,7 +224,8 @@ covering the whole week on Sunday, with `c4-update` at 08:00, after the checks, 
 starts the AppHost and no bundle can. The Saturday code health bundle runs `devbook-update` first
 instead, and every job there builds from the base branch. `weekly-retro` takes 09:00 on both weekend days
 and runs at most once a week: its target gates on the plan's remaining credit, so the second
-firing is the retry before the weekly reset. Match a cadence to how
+firing is the retry before the weekly reset. The weekend retro bundle runs it in every
+repository at 12:00 local time on both days, after the two weekend bundles it reviews. Match a cadence to how
 fast the output is read, not to how fast input arrives: a daily merge review is read daily; a
 daily package update produces a queue.
 
