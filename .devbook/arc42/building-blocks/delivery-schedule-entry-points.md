@@ -38,7 +38,7 @@ how a cadence gets proved before it is trusted. They share these contracts of
 - the tightening standard
 - the draft pull request contract
 
-A [bundle](delivery-schedule.md#bundle) runs every entry point but `schedule-c4-update`, each
+A [bundle](delivery-schedule.md#bundle) runs every entry point but `schedule-performance-review`, each
 from its job file's prompt, one
 subagent per repository and job, except the issue sweep, which runs in the bundle's own session
 one repository at a time. [In a Bundle](#in-a-bundle) lists what changes there.
@@ -78,12 +78,13 @@ related: [".devbook/arc42/building-blocks/devbook.md#c4-update", ".devbook/arc42
 - **Does:** runs `devbook:c4-update` over every C4 level the repository has a source for and
   lands what moved under `.devbook/arc42/c4/generated/` as one draft pull request, the way
   `schedule-tech-update` lands its refresh.
-- **Every level:** refreshed and compared here alone. Only a local routine can start the
+- **Every level:** refreshed and compared here alone. Only a run on this machine can start the
   AppHost, so CI never sees the containers, and no workflow compares the lower levels.
 - **Never:** writes a mapping, a description, or an alias to silence a report. Each is a
   *Needs you* row, because each is a person's call.
-- **Trigger:** the weekly `c4-update`, on Sunday after the checks. No bundle runs it, so each
-  repository's own routine starts its AppHost in its own checkout.
+- **Trigger:** the `c4-update` job of Sunday devbook review, right after `devbook-validate`.
+  The bundle skips it where the repository has no `arc42/` folder or no `.csproj`. Each run
+  starts an isolated AppHost instance of its own, so two repositories never share one.
 
 ### schedule-devbook-validate
 

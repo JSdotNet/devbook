@@ -3,8 +3,8 @@
 The unattended lane, stacked on `delivery`. Everything here runs with nobody watching: fifteen
 `schedule-*` entry points that pick their own input and run a flow, a review, a sweep, or a
 report, `schedule-bundle`, which runs a bundle's jobs across every repository on the machine
-that opted in to them, thirteen job files a bundle runs, six trigger files that fire on a
-cadence, five of them bundles, and four skills that put those triggers in the host's scheduler
+that opted in to them, fourteen job files a bundle runs, five bundle files that fire on a
+cadence, and four skills that put those triggers in the host's scheduler
 and read them back.
 
 One capability, two host names. Claude Code calls it **Routines**; the GitHub Copilot app
@@ -61,15 +61,14 @@ and traces each to its ticket.
 
 | Schedule | Cadence | Runs | Needs | Lands as |
 |---|---|---|---|---|
-| `c4-update` | Sunday 08:00 UTC | `schedule-c4-update`, every C4 level the repository has a source for | `delivery-schedule`, `devbook` | A draft pull request when the generated model moved |
-| `sunday-devbook-review` | Sunday 04:00, local time | `schedule-bundle`: devbook validate, tech update, devbook verify, prose check, instruction review, then the weekly update and change report, in every repository on the machine that takes part | `delivery-schedule`, and each job's own | Draft pull requests and one report |
+| `sunday-devbook-review` | Sunday 04:00, local time | `schedule-bundle`: devbook validate, C4 refresh, tech update, devbook verify, prose check, instruction review, then the weekly update and change report, in every repository on the machine that takes part | `delivery-schedule`, and each job's own | Draft pull requests and one report |
 | `saturday-code-health` | Saturday 05:00, local time | `schedule-bundle`: devbook stack update first, then package update and security review, in every repository on the machine that takes part | `delivery-schedule`, and each job's own | Draft pull requests and one report |
 | `weekday-issue-sweep` | Weekdays 06:00, local time | `schedule-bundle`: issue sweep in every repository on the machine that takes part, each at its own `maxResolve` | `delivery-schedule`, and each job's own | Labels, comments, evidence-backed closes, draft pull requests, and one report |
 | `weekday-merge-review` | Weekdays 08:00, local time | `schedule-bundle`: merge review in every repository on the machine that takes part | `delivery-schedule`, and each job's own | One comment per pull request head commit, and one report |
 | `weekend-retro` | Saturday and Sunday 12:00, local time | `schedule-bundle`: the weekly retro in every repository on the machine that takes part, after the weekend bundles, at most once a week each | `delivery-schedule`, and each job's own | Draft pull requests and one report |
 
-Each is one file under `resources/schedules/`. `c4-update` is the one per-repository routine:
-it starts the AppHost, which no bundle can. The rest are bundles, one routine per machine.
+Each is one file under `resources/schedules/`, and each is a bundle: one routine per machine.
+No job has a routine per repository.
 
 ### The jobs
 
@@ -83,6 +82,7 @@ A job is the work a bundle runs in each repository that opted in to it: one file
 | `issue-sweep` | `schedule-issue-sweep`, every open issue, `maxResolve 10`, high confidence only | `delivery-schedule`, `delivery` | Draft pull requests, closed issues, and a brief |
 | `change-report` | `schedule-whats-new`, 7-day window | `delivery-schedule`, `delivery` | A report |
 | `devbook-validate` | `schedule-devbook-validate`, every adopted folder | `delivery-schedule`, `devbook` | A draft pull request when something was fixed |
+| `c4-update` | `schedule-c4-update`, every C4 level the repository has a source for | `delivery-schedule`, `devbook` | A draft pull request when the generated model moved |
 | `devbook-verify` | `schedule-devbook-verify`, every sync unit | `delivery-schedule`, `devbook` | Its drift table, in the bundle report |
 | `devbook-update` | `schedule-devbook-update`, every adopted component bar the scheduler | `delivery-schedule`, `devbook-config`, `devbook` | A draft pull request when something moved |
 | `security-review` | `schedule-security-review`, all four layers | `delivery-schedule`, `delivery` | Its ranked findings, in the bundle report |
@@ -93,9 +93,9 @@ A job is the work a bundle runs in each repository that opted in to it: one file
 | `prose-check` | `schedule-prose-check`, every adopted folder, findings applied | `delivery-schedule`, `devbook` | A draft pull request, one commit per chapter |
 
 Every prompt starts with `resources/schedule-preamble.md`: the unattended rules, stated once.
-A repository opts in to a job, or to `c4-update`, by naming it in `components.schedule.enabled`;
-a repository with no such list takes part in none. It changes `c4-update`'s cadence, or a job's
-`maxResolve`, under `components.schedule.overrides` rather than in the catalog.
+A repository opts in to a job by naming it in `components.schedule.enabled`; a repository with
+no such list takes part in none. It changes a job's `maxResolve` under
+`components.schedule.overrides` rather than in the catalog.
 
 No chapter states which way it syncs, so `devbook-verify` reports drift on every sync unit and
 writes nothing. Levelling chapters and code in a direction is not this plugin's: the direction
@@ -115,8 +115,7 @@ back to the last run that was not, so nothing between two runs is lost.
 
 A report-only schedule would wait for you: while an earlier run of a `result: session`
 schedule is still unarchived, the next run replies `Skipped: …` and stops. No schedule in the
-catalog carries that gate today: every report-only job reports into its bundle's one report,
-and `c4-update` lands on GitHub. The rule is in `resources/schedule-catalog-contract.md` under
+catalog carries that gate today: every report-only job reports into its bundle's one report. The rule is in `resources/schedule-catalog-contract.md` under
 *The Pickup Gate*.
 
 ## The four catalog skills
@@ -145,7 +144,8 @@ The routine runs `schedule-bundle`. Its workflow script, `skills/schedule-bundle
 reads each checkout once, runs a repository once however many checkouts share its `origin`,
 runs a job only where the repository names it in `components.schedule.enabled` — none where
 that list is absent — skips a job whose precondition is missing — `tech-update` where there is
-no `tech/` folder, `package-update` where there is no .NET package manifest —
+no `tech/` folder, `c4-update` where there is no `arc42/` folder or no `.csproj`,
+`package-update` where there is no .NET package manifest —
 and runs one subagent per repository and job from its job file's prompt,
 with `Mode: bundle` added. The issue sweep and the weekly retro run in the bundle's own session
 instead, one repository at a time, because their skills call tools a subagent is not given:
@@ -170,6 +170,7 @@ that only reshapes the stamp, like `003`, rewrites it itself when run without `-
 | `migrations/001-weekend-cadence/` | Named the routines the weekend cadence moved, for a stamp below `1.15.0`; inert since `1.39.0`, when every name it moved became a job or was retired |
 | `migrations/002-retired-schedules/` | Names the retired `devbook-pull-sweep`, `devbook-push-sweep`, and `morning-brief` where the selection or its overrides still carry them; `update` drops them and disables their routines |
 | `migrations/003-bundled-jobs/` | Removes `pluginVersion` from `components.schedule` and drops each bundle job's `cron` override; `update` disables the per-repository routines left for those jobs |
+| `migrations/004-c4-update-job/` | Drops `c4-update`'s `cron` override, now that the Sunday devbook review runs it; `update` disables the routine left for it |
 
 ## What a scheduled run never does
 

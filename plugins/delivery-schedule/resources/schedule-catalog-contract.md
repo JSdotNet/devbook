@@ -181,7 +181,7 @@ and by nothing else, and never another component's key. It is the repository's o
   "components": {
     "schedule": {
       "enabled": ["merge-review", "devbook-validate", "c4-update"],
-      "overrides": { "c4-update": { "cron": "0 7 * * 0" }, "issue-sweep": { "maxResolve": 3 } }
+      "overrides": { "issue-sweep": { "maxResolve": 3 } }
     }
   }
 }
@@ -231,12 +231,14 @@ first run is the proof either way — fire it with `schedule-run` and read it wi
 A job has no cadence: its bundle's is the only one. Weekly bundles run on the weekend, so what
 they produce is waiting on Monday morning rather than interrupting a working day: Saturday
 code health runs `devbook-update` first, then `package-update` and `security-review` over the
-new dependency set; Sunday devbook review runs `tech-update`, then the checks that read it,
-then the two weekly reports covering the whole week. The weekend retro bundle runs the weekly
+new dependency set; Sunday devbook review runs `devbook-validate` and `c4-update`, then
+`tech-update` and the checks that read it, then the two weekly reports covering the whole week.
+Every job builds from the base branch, so no later job reads `c4-update`'s draft: its place
+only puts the two `arc42/` writers back to back, after the validate whose finding explains a
+later failure. The weekend retro bundle runs the weekly
 retro at 12:00 local time on both days, after the two bundles it reviews; its target gates on
 the plan's remaining credit and runs at most once a week, so the second firing is the retry
-before the weekly reset. `c4-update` is the one per-repository schedule, Sunday 08:00 UTC,
-because it starts the AppHost and no bundle can. Match a cadence to how fast the output is
+before the weekly reset. Match a cadence to how fast the output is
 read, not to how fast input arrives: a daily merge review is read daily; a daily package
 update produces a queue.
 

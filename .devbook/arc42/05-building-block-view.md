@@ -489,17 +489,15 @@ into. It has two halves in one folder:
 
 - Fifteen `schedule-*` entry points that pick their own input and run a flow, a review, a sweep,
   or a report.
-- Thirteen jobs under `resources/jobs/`, each a target skill, the plugins that target needs,
-  and the task half of a prompt, with no cadence: only a bundle fires one. Six schedules under
-  `resources/schedules/` add a cadence: `c4-update`, the one routine per repository, and five
-  bundles, one routine per machine each. One preamble carries the unattended rules every prompt
+- Fourteen jobs under `resources/jobs/`, each a target skill, the plugins that target needs,
+  and the task half of a prompt, with no cadence: only a bundle fires one. Five schedules under
+  `resources/schedules/` add a cadence, each a bundle with one routine per machine. One preamble carries the unattended rules every prompt
   starts with.
 
 | Schedule | Target | Cadence | Jobs |
 | --- | --- | --- | --- |
-| `c4-update` | `delivery-schedule:schedule-c4-update` | weekly | — |
 | `saturday-code-health` | `delivery-schedule:schedule-bundle` | weekly | `devbook-update`, `package-update`, `security-review` |
-| `sunday-devbook-review` | `delivery-schedule:schedule-bundle` | weekly | `devbook-validate`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, `weekly-update`, `change-report` |
+| `sunday-devbook-review` | `delivery-schedule:schedule-bundle` | weekly | `devbook-validate`, `c4-update`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, `weekly-update`, `change-report` |
 | `weekday-issue-sweep` | `delivery-schedule:schedule-bundle` | weekdays | `issue-sweep` |
 | `weekday-merge-review` | `delivery-schedule:schedule-bundle` | weekdays | `merge-review` |
 | `weekend-retro` | `delivery-schedule:schedule-bundle` | weekly | `weekly-retro` |

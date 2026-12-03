@@ -91,6 +91,10 @@ const JOBS = {
     ownWrites: 'the one verdict comment per pull request head commit the skill posts; it never approves, requests changes, merges, or pushes',
   },
   'devbook-validate': { writes: true, needs: ['devbook'] },
+  // Every C4 level is generated from a .NET project — the AppHost is one — so a repository with
+  // no `arc42/` folder, or no `.csproj` to generate from, has nothing to refresh. It starts its
+  // own isolated AppHost instance, so two repositories' cells never share one.
+  'c4-update': { writes: true, needs: ['arc42', 'c4'] },
   'tech-update': { writes: true, needs: ['tech'] },
   'devbook-verify': { writes: false, needs: ['devbook', 'units'], detail: true },
   'prose-check': { writes: true, needs: ['devbook'] },
@@ -107,6 +111,8 @@ const JOBS = {
 const FACTS = {
   devbook: { check: '`.devbook/config.json` has `components.devbook` with a non-empty `adopted` list', missing: 'devbook not adopted' },
   tech: { check: 'the folder `.devbook/tech/` exists', missing: 'no `tech/` folder' },
+  arc42: { check: 'the folder `.devbook/arc42/` exists', missing: 'no `arc42/` folder' },
+  c4: { check: '`git ls-files` lists a `*.csproj`', missing: 'no C4 source: no `.csproj`' },
   units: { check: 'the file `.devbook/_tools/devbook-meta/units.mjs` exists', missing: 'no sync-unit tool' },
   nuget: { check: '`git ls-files` lists a .NET package manifest: a `*.csproj`, `*.fsproj`, or `*.vbproj`, or `Directory.Packages.props`', missing: 'no .NET package manifest' },
 }

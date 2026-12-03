@@ -46,8 +46,8 @@ proved before it is trusted.
 | `init` | skill | A person, or `devbook-config:init` during a fan-out |
 | `update` | skill | A person, or `devbook-config:update` during a fan-out |
 | `schedule-status`, `schedule-run` | skills | A person, from a session |
-| `resources/schedules/*.schedule.md` | catalog, the shipped trigger files: `c4-update` and the five bundles | `init` and `update`, reading a repository's selection against it |
-| `resources/jobs/*.job.md` | catalog, the thirteen jobs a bundle runs, each with a target and a prompt and no trigger | `schedule-bundle`, and `init` and `update` for the opt-in |
+| `resources/schedules/*.schedule.md` | catalog, the shipped trigger files: the five bundles | `init` and `update`, reading a repository's selection against it |
+| `resources/jobs/*.job.md` | catalog, the fourteen jobs a bundle runs, each with a target and a prompt and no trigger | `schedule-bundle`, and `init` and `update` for the opt-in |
 | Eight contracts, listed below | contracts | The skills, by path |
 | `scripts/resolve-issue.workflow.js` | work script | The issue sweep, and another plugin's sweep resolving an item the same way, per `draft-pr-contract.md` |
 | `skills/schedule-bundle/bundle.workflow.js` | work script | `schedule-bundle`, through the host's workflow tool |
@@ -55,6 +55,7 @@ proved before it is trusted.
 | `migrations/001-weekend-cadence/` | migration | `update`, in its first step: named the routines whose catalog default moved; inert since every name it moved became a job or was retired |
 | `migrations/002-retired-schedules/` | migration | `update`, in its first step: names the retired schedules a stamp still carries |
 | `migrations/003-bundled-jobs/` | migration | `update`, in its first step: removes `pluginVersion` and every job's `cron` override from the stamp |
+| `migrations/004-c4-update-job/` | migration | `update`, in its first step: removes `c4-update`'s `cron` override, now that a bundle runs it |
 | `SessionStart` hook | hook | Either host, at session start |
 | `components.schedule` | stamp in the stack config | Written by `init` and `update` alone, read by [devbook-config](devbook-config.md) |
 
@@ -317,7 +318,7 @@ under the devbook config directory, beside the machine's choice of bundles.
 | The selection is written by this block's `init` and `update` and by nothing else | `init`, `update` | untested |
 | A deselected schedule is disabled rather than deleted, so re-selecting it does not duplicate | `init`, `update` | untested |
 | A job is never created or updated as a per-repository routine, and a routine left for one is disabled | `update` | untested |
-| A job loses its `cron` override and keeps every other override field, and the entry carries no `pluginVersion` | `update`, `003-bundled-jobs` | `unit:node:plugins/delivery-schedule/migrations/003-bundled-jobs/migrate.test.mjs` |
+| A job loses its `cron` override and keeps every other override field, and the entry carries no `pluginVersion` | `update`, `003-bundled-jobs`, `004-c4-update-job` | `unit:node:plugins/delivery-schedule/migrations/003-bundled-jobs/migrate.test.mjs`, `unit:node:plugins/delivery-schedule/migrations/004-c4-update-job/migrate.test.mjs` |
 | A bundle runs a job only in a repository whose selection names it; no entry or no `enabled` list is no job | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | A name is a job or a schedule, never both | `check.mjs` | untested |
 | A retired name is dropped and its routine disabled, never a failure | `update` | `migrate.test.mjs`, the drop only |
@@ -355,13 +356,16 @@ each checkout that the script decides on.
 | Bundle | Fires, local time | Jobs, in order |
 | --- | --- | --- |
 | Saturday code health | Saturday 05:00 | `devbook-update`, then `package-update` and `security-review` |
-| Sunday devbook review | Sunday 04:00 | `devbook-validate`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, then `weekly-update` and `change-report` as the digest |
+| Sunday devbook review | Sunday 04:00 | `devbook-validate`, `c4-update`, `tech-update`, `devbook-verify`, `prose-check`, `instruction-review`, then `weekly-update` and `change-report` as the digest |
 | Issue sweep | Monday to Friday 06:00 | `issue-sweep` |
 | Merge review | Monday to Friday 08:00 | `merge-review` |
 | Weekly retro | Saturday and Sunday 12:00 | `weekly-retro` |
 
-`c4-update` is the one per-repository schedule left, because it starts the AppHost and no
-bundle can. The reasons, and what the first weekday run must prove, are in
+No job has a routine of its own. `c4-update` follows `devbook-validate` so that the two jobs
+that write `arc42/` run back to back. Its place changes nothing else, because every job builds
+from the base branch and no later job reads the C4 model. It runs only where the repository has
+an `arc42/` folder and a `.csproj`, the source every C4 level is generated from. The reasons,
+and what the first weekday run must prove, are in
 [the plugin boundaries record](../adr/plugin-boundaries.md).
 
 A bundle tells whether another bundle's job that writes still runs in a repository by a lock

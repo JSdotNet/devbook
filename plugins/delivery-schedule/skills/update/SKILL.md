@@ -26,7 +26,7 @@ follow `../../resources/machine-sync.md` instead of the steps below. It needs no
    dropped, never a failure — the contract's *Retired Schedules*. Run each
    `../../migrations/*/migrate.mjs` in number order, the repository root as the working
    directory, and carry what it prints into the report: the routines it names are the ones step
-   6 re-times or disables, and `003-bundled-jobs` rewrites the entry itself.
+   6 re-times or disables, and `003-bundled-jobs` and `004-c4-update-job` rewrite the entry themselves.
 2. **Resolve the repository and the checkout.** `gh repo view --json nameWithOwner,defaultBranchRef`
    gives `{{repo}}` and `{{base}}`; the parent of `git rev-parse --path-format=absolute
    --git-common-dir`, with forward slashes, gives `{{checkout}}`. When `git rev-parse

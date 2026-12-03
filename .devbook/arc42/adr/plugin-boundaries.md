@@ -71,13 +71,13 @@ repository on this machine.** One routine per repository and job had grown to 42
 routines and 115 runs a week over six repositories by 2026-11-06, a list nobody could scan.
 Grouping by job also fits how the reports are read: a week's results read best across every
 repository, which a single repository's routine cannot show. Five bundles ship, three on the
-weekend and two on weekdays, and `c4-update` is the one schedule left per repository.
+weekend and two on weekdays, and no job is left with a routine per repository.
 
 | Bundle | Fires, local time | Jobs, in order |
 | --- | --- | --- |
 | 2026-12-03 | `devbook-derived` leaves the marketplace; no plugin keeps a committed index. | It was adopted nowhere but here. |
 | Saturday code health | Saturday 05:00 | Devbook stack update, then package update and security review |
-| Sunday devbook review | Sunday 04:00 | Devbook validate, technology graph refresh, devbook verify, prose check, instruction review, then the weekly update and change report as the digest |
+| Sunday devbook review | Sunday 04:00 | Devbook validate, C4 model refresh, technology graph refresh, devbook verify, prose check, instruction review, then the weekly update and change report as the digest |
 | Issue sweep | Monday to Friday 06:00 | Issue sweep |
 | Merge review | Monday to Friday 08:00 | Merge review |
 | Weekly retro | Saturday and Sunday 12:00 | Weekly retro |
@@ -135,8 +135,17 @@ default, every job, would put the issue sweep's closes and the writers' drafts o
 that never asked, the morning after someone adds a checkout. The entry records no plugin
 version: only per-repository routines read it, and each migration is idempotent by content.
 `003-bundled-jobs` removes it and every job's `cron` override, since a bundle keeps its own
-cadence. `c4-update` stays a per-repository schedule because it starts the AppHost, which no
-bundle can.
+cadence.
+
+**`c4-update` is a job of Sunday devbook review too.** It first stayed a per-repository
+schedule on the belief that a bundle could not start an AppHost. Nothing supports that belief.
+A bundle subagent has the shell `devbook:c4-update` needs, and the skill starts an isolated
+AppHost instance of its own, so two repositories never share one. No repository had selected
+it, and keeping one schedule per repository kept a whole second path alive in `init` and
+`update`. It runs right after `devbook-validate`, only where the repository has an `arc42/`
+folder and a `.csproj`. `004-c4-update-job` drops its `cron` override. If a bundle subagent
+cannot start the AppHost after all, the cell fails and says so, as the issue sweep's first
+run proved for `Workflow`.
 
 **No two bundles run a job in the same repository at once.** Issue sweep fires at 06:00 and merge
 review at 08:00. The reason no bundle runs two jobs in one repository holds across bundles too:
@@ -437,6 +446,7 @@ belongs to a person's map.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | `c4-update` becomes a job of Sunday devbook review, after `devbook-validate`, skipped where there is no `arc42/` folder or no `.csproj`. `004-c4-update-job` drops its `cron` override, and no schedule is left per repository. | A bundle subagent can start an isolated AppHost, no repository had selected the schedule, and it alone kept the per-repository path alive. |
 | 2026-12-03 | A bundle's job is never a per-repository schedule: the thirteen jobs move to `delivery-schedule`'s `resources/jobs/` with no cadence, `components.schedule.enabled` is a repository's opt-in that the bundle reads, no entry or no list is no job, and the entry drops `pluginVersion` through `003-bundled-jobs`. `c4-update` is the one per-repository schedule left. | Every routine a bundle covered had been deleted, a job selectable both ways could fire twice, and a version only per-repository routines read was noise. |
 | 2026-12-03 | The weekly retro ships as a weekend bundle, `All repos · Weekly retro`, at 12:00 local time on Saturday and Sunday: it runs in the bundle's own session one repository at a time, and a credit-gate stop is a skipped cell. | A hand-made bundle ran it across the machine with nothing to sync it; the retro delegates through `Agent` and reads the plan's limits, which a bundle subagent cannot count on. |
 | 2026-12-03 | `devbook-derived` leaves the marketplace; no plugin keeps a committed index. | It was adopted nowhere but here. |
