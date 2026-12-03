@@ -17,7 +17,7 @@ A standing report, run by hand, says `none — standing report` here and drops t
 
 | Component | Before | After | What happened |
 | --- | --- | --- | --- |
-| `<component>` | <stamped version, or not adopted> | <stamped version> | <initialized / updated / migrations <ids> ran / <n> customized files left / skipped: <scope> / failed: <why>> |
+| `<component>` | <stamped version — `unversioned` for `schedule` — or not adopted> | <stamped version, or `unversioned`> | <initialized / updated / migrations <ids> ran / <n> customized files left / skipped: <scope> / failed: <why>> |
 
 Config: <engine keys written or changed, a retired key removed and why — or unchanged>.
 Plugins upgraded by the user: <plugin old → new, or none>.

@@ -38,7 +38,9 @@ const COMPONENTS = {
     derived: { plugin: 'devbook-derived', init: 'devbook-derived:init', update: 'devbook-derived:update', contract: false },
     openspec: { plugin: 'devbook-openspec', init: 'devbook-openspec:init', update: 'devbook-openspec:update', contract: false },
     delivery: { plugin: 'delivery', init: 'delivery:init', update: 'delivery:update', contract: false },
-    schedule: { plugin: 'delivery-schedule', init: 'delivery-schedule:init', update: 'delivery-schedule:update', contract: false },
+    // `stampsVersion: false`: the entry is the repository's opt-in to bundle jobs and its own
+    // schedules, and records no plugin version since delivery-schedule 1.39.0.
+    schedule: { plugin: 'delivery-schedule', init: 'delivery-schedule:init', update: 'delivery-schedule:update', contract: false, stampsVersion: false },
 };
 
 // The order the reconcile list is run in, and it is not cosmetic: devbook-derived's update
@@ -848,7 +850,7 @@ function render(model) {
                     const folded = FOLDED_STAMPS[name];
                     return [
                         `\`${name}\`${folded ? ` - folded into \`${folded.into}\`; \`${folded.update}\` moves it` : ''}`,
-                        stamp?.pluginVersion ?? (COMPONENTS[name] ? '-' : 'no stamp'),
+                        stamp?.pluginVersion ?? (COMPONENTS[name]?.stampsVersion === false ? 'unversioned' : COMPONENTS[name] ? '-' : 'no stamp'),
                         describeStamp(stamp),
                         versioned === false
                             ? 'payload-only'

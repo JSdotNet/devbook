@@ -113,3 +113,17 @@ test('the stamps table names the procedures devbook adopted and a folded devbook
     assert.match(out, /\| `devbook` \| 1\.16\.0 \| adopted `arc42`; procedures `run`, `capture` \|/);
     assert.match(out, /\| `devbook-procedures` - folded into `devbook`; `devbook:update` moves it \|/);
 });
+
+test('the stamps table reads a schedule entry without a version as unversioned, not missing', () => {
+    const root = mkdtempSync(join(tmpdir(), 'report-schedule-'));
+    mkdirSync(join(root, '.devbook'));
+    writeFileSync(join(root, '.devbook', 'config.json'), JSON.stringify({
+        id: 'x',
+        components: { schedule: { enabled: ['merge-review', 'c4-update'] } },
+    }));
+    const out = execFileSync(process.execPath, [fileURLToPath(new URL('./report.mjs', import.meta.url)), '--root', root], {
+        encoding: 'utf8',
+        env: { ...process.env, CLAUDE_CONFIG_DIR: join(root, 'no-config') },
+    });
+    assert.match(out, /\| `schedule` \| unversioned \| enabled `merge-review`, `c4-update` \|/);
+});
