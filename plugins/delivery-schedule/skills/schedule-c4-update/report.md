@@ -11,7 +11,7 @@ The frame and its rules are `../../resources/report-contract.md`. Follow this sh
 | What | Where | Do |
 | --- | --- | --- |
 | Review the refreshed model | [#<n>](<url>) | [files](<url>/files) |
-| <An unmapped resource, a project in no block, a missing description or alias> | <file> | <the mapping, description, or alias to add> |
+| <An unmapped resource, a module in no block, a missing description or alias> | <file> | <the mapping, description, or alias to add> |
 
 ### Moved
 | Level | File | Change |

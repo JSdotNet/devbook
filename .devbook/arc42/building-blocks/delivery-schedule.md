@@ -347,7 +347,8 @@ each checkout that the script decides on.
 No job has a routine of its own. `c4-update` follows `devbook-validate` so that the two jobs
 that write `arc42/` run back to back. Its place changes nothing else, because every job builds
 from the base branch and no later job reads the C4 model. It runs only where the repository has
-an `arc42/` folder and a `.csproj`, the source every C4 level is generated from. The reasons,
+an `arc42/` folder and a C4 procedure under `.agents/skills/`: how a level is generated is the
+repository's recipe, per [the C4 model record](../adr/c4-model.md). The reasons,
 and what the first weekday run must prove, are in
 [the plugin boundaries record](../adr/plugin-boundaries.md).
 

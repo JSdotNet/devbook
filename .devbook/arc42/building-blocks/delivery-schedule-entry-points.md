@@ -74,16 +74,17 @@ related: [".devbook/arc42/building-blocks/delivery-schedule.md#bundle", ".devboo
 related: [".devbook/arc42/building-blocks/devbook.md#c4-update", ".devbook/arc42/adr/c4-model.md"]
 ```
 
-- **Does:** runs `devbook:c4-update` over every C4 level the repository has a source for and
-  lands what moved under `.devbook/arc42/c4/generated/` as one draft pull request, the way
+- **Does:** runs `devbook:c4-update`, which invokes the repository's `c4-containers`,
+  `c4-components`, and `c4-code` procedures, and lands what moved under `.devbook/arc42/c4/generated/` as one draft pull request, the way
   `schedule-tech-update` lands its refresh.
-- **Every level:** refreshed and compared here alone. Only a run on this machine can start the
-  AppHost, so CI never sees the containers, and no workflow compares the lower levels.
+- **Every level:** refreshed and compared here alone. A recipe may start the application,
+  which only a run on this machine can do, so no workflow compares a generated level.
 - **Never:** writes a mapping, a description, or an alias to silence a report. Each is a
   *Needs you* row, because each is a person's call.
 - **Trigger:** the `c4-update` job of Sunday devbook review, right after `devbook-validate`.
-  The bundle skips it where the repository has no `arc42/` folder or no `.csproj`. Each run
-  starts an isolated AppHost instance of its own, so two repositories never share one.
+  The bundle skips it where the repository has no `arc42/` folder or no C4 procedure under
+  `.agents/skills/`. A recipe that starts the application starts an isolated instance of its
+  own, so two repositories never share one.
 
 ### schedule-devbook-validate
 
