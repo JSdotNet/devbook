@@ -89,6 +89,49 @@ test("leaves a customized copy and an unmanaged section, and reports both", asyn
     }
 });
 
+test("asks about an edited workflow, writes nothing until answered, and follows the answer", async () => {
+    for (const [flag, kept] of [["--remove-workflows", false], ["--keep-workflows", true]]) {
+        const root = await repo();
+        try {
+            write(root, ".github/workflows/devbook-meta-nightly.yml", "name: nightly\non: { schedule: [{ cron: '17 2 * * *' }] }\n");
+            write(root, ".github/workflows/devbook-meta-drift.yml", "name: drift\n");
+            const asked = run(root);
+            assert.equal(asked.status, 0, asked.stderr);
+            assert.match(asked.stdout, /ask: \.github\/workflows\/devbook-meta-nightly\.yml/);
+            assert.match(asked.stdout, /ask: \.github\/workflows\/devbook-meta-drift\.yml/);
+            assert.ok(has(root, ".devbook/_meta"));
+            assert.ok(JSON.parse(readFileSync(path.join(root, ".devbook/config.json"), "utf8")).components.derived);
+            assert.equal(run(root, "--check").status, 1);
+            assert.equal(run(root, flag).status, 0);
+            assert.equal(has(root, ".github/workflows/devbook-meta-nightly.yml"), kept, flag);
+            assert.equal(has(root, ".devbook/_meta"), false);
+            assert.equal(run(root, "--check").status, 0);
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    }
+});
+
+test("never deletes a materialized key outside the repository", async () => {
+    const root = await repo();
+    const outside = mkdtempSync(path.join(tmpdir(), "devbook-039d-out-"));
+    try {
+        write(outside, "keep.txt", "mine\n");
+        const stampFile = path.join(root, ".devbook/config.json");
+        const config = JSON.parse(readFileSync(stampFile, "utf8"));
+        const escape = path.relative(root, path.join(outside, "keep.txt")).replace(/\\/g, "/");
+        config.components.derived.materialized[escape] = { from: "1.30.0", hash: await hashPath(path.join(outside, "keep.txt")), managed: true };
+        writeFileSync(stampFile, JSON.stringify(config, null, 2) + "\n", "utf8");
+        const applied = run(root);
+        assert.equal(applied.status, 0, applied.stderr);
+        assert.ok(existsSync(path.join(outside, "keep.txt")));
+        assert.match(applied.stdout, /left: \.\.\//);
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+        rmSync(outside, { recursive: true, force: true });
+    }
+});
+
 test("does nothing without the stamp", () => {
     const root = mkdtempSync(path.join(tmpdir(), "devbook-039d-"));
     try {

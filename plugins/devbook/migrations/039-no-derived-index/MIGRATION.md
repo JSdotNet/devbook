@@ -15,10 +15,16 @@ and no `update` of that plugin will ever touch them again.
 
 This migration, while `components.derived` is present:
 
-- Deletes each path its `materialized` lists — `build/Update-DevbookIndex.ps1`, the
-  `devbook-meta-nightly.yml` and `devbook-meta-drift.yml` workflows, `.devbook/_tools/c4-render/`,
-  the `devbook-derived-artifacts` rule and its two host wrappers — when the path still hashes
-  to what landed and its entry is not `managed: false`.
+- Deletes each path its `materialized` lists — `build/Update-DevbookIndex.ps1`,
+  `.devbook/_tools/c4-render/`, the `devbook-derived-artifacts` rule and its two host
+  wrappers — when the path hashes to what landed or to any release `devbook-derived` shipped,
+  stamped or not, and its entry is not `managed: false`. A key that resolves outside the
+  repository is never deleted.
+- Asks about the `devbook-meta-nightly.yml` and `devbook-meta-drift.yml` workflows, which
+  `init` edited as they landed and so never hash to a release. Left, the nightly would
+  recreate `_meta/` and open a refresh pull request every night. Each prints an `ask:`
+  line, and nothing is written until the run is repeated with `--remove-workflows` or
+  `--keep-workflows`.
 - Removes the `AGENTS.md` section between `<!-- devbook-derived:begin -->` and
   `<!-- devbook-derived:end -->` on the same terms.
 - Deletes every `_meta/` folder under `.devbook/` outside `_tools/`: generated files nothing
