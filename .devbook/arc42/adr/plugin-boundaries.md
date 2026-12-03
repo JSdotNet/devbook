@@ -1,7 +1,7 @@
 # Plugin Boundaries
 
 ```meta
-date: 2026-12-01
+date: 2026-12-03
 related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/05-building-block-view.md#config-plugin", ".devbook/arc42/05-building-block-view.md#schedule-plugin", ".devbook/arc42/building-blocks/README.md", ".devbook/arc42/building-blocks/devbook-skills.md", ".devbook/arc42/08-crosscutting-concepts.md#plugin", ".devbook/arc42/08-crosscutting-concepts.md#layer", ".devbook/arc42/08-crosscutting-concepts.md#role", ".devbook/arc42/08-crosscutting-concepts.md#schedule", ".devbook/arc42/tdr/4-delivery-depends-on-devbook.md", ".devbook/arc42/adr/flow-engine.md", ".devbook/arc42/adr/surfaces.md"]
 c4: ["marketplace"]
 ```
@@ -70,7 +70,7 @@ on the next launch.
 repository on this machine.** One routine per repository and job had grown to 42 enabled
 routines and 115 runs a week over six repositories by 2026-11-06, a list nobody could scan.
 Grouping by job also fits how the reports are read: a week's results read best across every
-repository, which a single repository's routine cannot show. Four bundles ship, two on the
+repository, which a single repository's routine cannot show. Five bundles ship, three on the
 weekend and two on weekdays, and every other schedule stays one routine per repository.
 
 | Bundle | Fires, local time | Jobs, in order |
@@ -79,6 +79,7 @@ weekend and two on weekdays, and every other schedule stays one routine per repo
 | Sunday devbook review | Sunday 04:00 | Devbook validate, technology graph refresh, devbook verify, prose check, instruction review, then the weekly update and change report as the digest |
 | Issue sweep | Monday to Friday 06:00 | Issue sweep |
 | Merge review | Monday to Friday 08:00 | Merge review |
+| Weekly retro | Saturday and Sunday 12:00 | Weekly retro |
 
 Saturday's jobs build, test, or change installs, so they can fail. Running them the day before
 keeps a failure out of Sunday's report, and the stack update runs first because the Sunday jobs
@@ -90,8 +91,20 @@ proposes the minor and patch ones there, and a repository with no .NET package m
 it before a subagent starts. Security review opens no issue in a bundle; its findings join the
 one report, as devbook verify's drift does. Sunday's jobs all work on the chapters and
 instruction files of the same repositories, and the digest ends the run, so its one report is the single Sunday read.
-The weekly retro reviews the week, bundles included, so it runs after them, and a job that is
-not about the repositories stays outside as well.
+A job that is not about the repositories stays outside.
+
+**The weekly retro is a weekend bundle of its own, after the other two.** It first stayed
+outside, and the one machine running it across every repository did so through a routine made
+by hand, `All repos · Weekly retro`, which no sync updates and which kept the pickup check the
+catalog had already removed. The catalog now ships that bundle under the same title, so a
+machine-level sync takes the hand-made routine over rather than adding a second. It reviews the
+week, bundles included, so it fires at 12:00 on both weekend days, after Saturday's and
+Sunday's bundles, and each repository's retro still runs at most once a week: Sunday's firing is
+the retry for a repository the credit gate stopped on Saturday, and a stop is a skipped cell,
+never a failure. It runs in the bundle's own session, like the issue sweep, because its review
+is delegated to a fresh agent and its gate reads the plan's limits, neither of which a subagent
+of the bundle can count on. One repository at a time also lets each gate read what the earlier
+retros spent. Each repository lands its own draft, as its own routine did.
 
 **Merge review and issue sweep are weekday bundles, one job each.** Nine per-repository
 routines were left once the weekend bundles shipped: merge review in six repositories and issue
@@ -406,6 +419,7 @@ belongs to a person's map.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | The weekly retro ships as a weekend bundle, `All repos · Weekly retro`, at 12:00 local time on Saturday and Sunday: it runs in the bundle's own session one repository at a time, and a credit-gate stop is a skipped cell. | A hand-made bundle ran it across the machine with nothing to sync it; the retro delegates through `Agent` and reads the plan's limits, which a bundle subagent cannot count on. |
 | 2026-11-18 | Merge review and issue sweep become weekday bundles, `All repos · Merge review` and `All repos · Issue sweep`, replacing nine per-repository routines once each first run passes and a person says yes. Issue sweep fires at 06:00 and merge review at 08:00, and no bundle starts a job in a repository where another bundle's job still runs. A weekday job makes the writes its own routine makes, verdict comments or labels, evidence-backed closes, and drafts, while the weekend bundles stay drafts only. The cap stays, with merge review a reader. Issue sweep keeps each repository's `maxResolve`. The first run proves a sweep can call `Workflow` from a bundle subagent; if it cannot, the sweep bundle runs its jobs one at a time in its own session. | Both weekend bundles passed their first runs, and these two jobs had stayed out for their cadence alone. |
 | 2026-11-10 | Saturday code health ships: a repository's jobs start in the bundle's order, package update takes only majors where Dependabot covers NuGet and skips a repository with no .NET package manifest, and security review's findings go into the bundle report instead of issues. | A reader filling a free slot could start security review before the stack update, whose finding explains a later failure; Dependabot already proposes the minor and patch bumps where it covers NuGet; a bundle opens no issue. |
 | 2026-11-10 | A bundle runs no two jobs in one repository, read-only ones included. | Every job fetches into its repository's checkout and adds a worktree there, so two readers race on the same refs as two writers do. |
