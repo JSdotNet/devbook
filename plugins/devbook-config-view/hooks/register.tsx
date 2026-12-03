@@ -32,7 +32,7 @@ const RETIRED_UNATTENDED = ['skip-point']
 const RETIRED_GATE_POINTS = ['session.start', 'flow.start', 'spec', 'validate', 'data.prepare', 'app.start', 'qa.run', 'deliver', 'flow.end']
 
 const FOLDERS = ['arc42', 'domain', 'tech', 'design', 'ai']
-const PROCEDURES = ['run', 'capture', 'diagnose', 'estimate', 'prototype']
+const PROCEDURES = ['run', 'capture', 'diagnose', 'estimate', 'prototype', 'c4-containers', 'c4-components', 'c4-code']
 
 /** How a phase runs when its entry sets none of agent, model, effort. */
 const DEFAULT_MODE: Record<string, PhaseMode> = {

@@ -30,7 +30,7 @@ workspace "jsdotnet-devbook" {
                     }
 
                     group "devbook-procedures" {
-                        procedure = component "Procedure" "One of the five repository-owned skills run, capture, diagnose, estimate, and prototype." "Skill"
+                        procedure = component "Procedure" "One of the eight repository-owned skills run, capture, diagnose, estimate, prototype, c4-containers, c4-components, and c4-code." "Skill"
                         goal = component "Goal" "The one sentence a procedure must satisfy, rendered into its wrappers." "Markdown"
                         demo-template = component "Demo Template" "The starting HTML template with a managed region every demo is built on." "HTML"
                     }
@@ -337,7 +337,7 @@ workspace "jsdotnet-devbook" {
             autolayout lr
         }
 
-        component marketplace.devbook "devbook-procedures" "The five procedures, their goal, and the demo template devbook seeds." {
+        component marketplace.devbook "devbook-procedures" "The eight procedures, their goal, and the demo template devbook seeds." {
             include marketplace.devbook.procedure marketplace.devbook.goal marketplace.devbook.demo-template marketplace.devbook.reconciler marketplace.delivery.phase
             autolayout lr
         }
