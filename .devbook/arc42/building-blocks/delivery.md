@@ -555,6 +555,8 @@ flowchart TD
 | It runs Update Base first, resolves each phase's fields most specific key first and then the session, and tracks the run against the surface | the flow-runner | untested |
 | A phase whose configured effort overrides its skill's default runs inside `runner-<effort>` on Claude Code, and on the session's effort on Copilot | the flow-runner | untested |
 | `implement` and `review` alternate per slice as two forks, each one level deep | the flow-runner | untested |
+| A lane set `together` reviews a slice from a tree written through a temporary index, so the repository's index and worktree stay untouched and a later edit never reaches the snapshot | `tools/slice-snapshot/snapshot.mjs` | `unit:node:plugins/delivery/tools/slice-snapshot/snapshot.test.mjs` |
+| Under `together`, a slice's blockers reach `implement` when the slice it is building ends, within the same round budget | the flow-runner | untested |
 | Personal Validation always runs inline with the runner | the flow-runner | untested |
 | The ready check and the gate are the runner's, never anything an agent bound to a phase can be | the flow-runner | untested |
 | The commit point is a phase handing back, when policy says so | the flow-runner | untested |
@@ -764,7 +766,9 @@ flowchart TD
   be configured away.
 - **Review runs in tandem with implement, per slice, before Build & Test.** A slice is
   implemented, reviewed, and its blockers fixed before the next one starts, so the suites run
-  once, over reviewed code.
+  once, over reviewed code. A [sequencer](../adr/sequencer.md) lane set `together` overlaps
+  the two instead: Review reads a snapshot of the finished slice while Implement builds the
+  next, and its blockers reach Implement when that slice ends.
 - **`spec-check` runs before the gate.** The approval sees the drift, and an updating skill's
   chapter edits land in the change set the person approves rather than after the review.
 - **The ready check sends missing work back rather than stopping.** It reads what review,

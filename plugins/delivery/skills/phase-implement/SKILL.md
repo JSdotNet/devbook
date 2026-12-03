@@ -44,7 +44,7 @@ On top of **Context**, for its area only: the `domain/` chapters and guideline A
 3. **Scenario specs.** For each journey `scope.md` lists, invoke `devbook:scenario-derive` on it in the first slice whose area it crosses, before that slice's code — the frontend slice when there is one. It writes or re-derives the spec in place; this slice then fills each step body the change builds, and leaves `test.fixme()` on a step whose behaviour it does not. A journey the skill cannot derive — no reporter, an `unknown-profile` — is recorded with what the skill named and returned as `revise: phase-scope`. Without the skill, record each page as not derived and continue: Spec Check reports its parts `spec-ahead`.
 4. **Fast loop only.** Compile and the touched test files or projects, as often as useful; for a derived spec, `npx playwright test --list <spec>` and the scenario coverage check. Never the full suite, never the app.
 5. **Spec is fixed.** A seam that cannot be built as specified, a criterion that contradicts another, a missing contract: stop and return `revise: phase-scope` with the reason. A new decision escalates per **Escalation** in `../../resources/flow-execution-model.md`.
-6. **Fix round.** Address only the brief's blockers or open items, each marked `fixed` or with why not.
+6. **Fix round.** Address only the brief's blockers or open items, each marked `fixed` or with why not. Under `together` the blockers may be for the slice before the one just built: fix that slice and leave the newer one as it is.
 
 ## Output
 

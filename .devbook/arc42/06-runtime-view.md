@@ -135,6 +135,8 @@ flowchart TD
   takes no configuration.
 - **`implement` and `review` alternate per slice, before Build & Test.** A slice is implemented,
   reviewed, and its blockers fixed before the next starts, within `policy.review.retryBudget`.
+  A [sequencer](adr/sequencer.md) lane set `together` overlaps them: Review reads a snapshot
+  tree of the finished slice while Implement builds the next, within the same budget.
 - **The ready check is the one loop back after Build & Test.** It reads what review, Build &
   Test, `verify`, `spec-check`, and `scope` recorded, and sends a brief of what is missing back
   to `implement` within `policy.ready.retryBudget`. A red build goes straight to it, with

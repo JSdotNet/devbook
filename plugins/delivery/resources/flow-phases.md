@@ -130,6 +130,30 @@ alternates the two per slice — implement, review, implement with the blockers 
 until the slice is clean or `policy.review.retryBudget` is spent; blockers still open then go
 to the ready check. `policy.phases.review: false` turns review off.
 
+**Together.** When a sequencer answers `{ together: [implement, review] }` — a lane whose
+`phase-implement` step sets `withReview: "together"`, on Claude Code only — the two overlap.
+The built-in order always takes turns. The provider still decides which blocks run and spends
+each step's `budgetLeft`; the runner decides only what each brief holds, by this rule.
+
+1. **Snapshot every slice Implement finishes**, a fix included, with
+   `tools/slice-snapshot/snapshot.mjs`: a tree written from a temporary index, since nothing is
+   committed, and its diff written to the run folder, limited to the slice's paths. A first
+   round diffs from the merge base; a fix round from the snapshot taken just before the fix
+   began, so it holds the fix alone. The repository's index and worktree stay as they were.
+2. **Pair the two.** Review reads the oldest snapshot not yet reviewed. Implement takes the fix
+   brief for a slice whose blockers Review returned while Review's step has `budgetLeft`, or
+   else the next slice of `implement.md`. Blockers past the budget go to the ready check.
+   Fork Review in the background and Implement in the foreground, both from the runner, one
+   level deep. Both stages are `in_progress` at once, each with its own `round`.
+3. **Blockers wait for the end of a slice.** Review's result is collected only once Implement
+   returns, so blockers reach Implement in its next brief, never mid-slice.
+4. **Report both** with `complete_step`, Implement's outcome first, per **The Sequencer** in
+   `engine-contract.md`. With nothing left for Implement, Review runs alone and only its
+   outcome is sent.
+
+Review reads the snapshot, never the worktree that Implement is still changing, and still
+never edits.
+
 ## Phase: Drafting and Check & Review
 
 `flow-spec`, in place of `implement` through `spec-check`. **Drafting is defined in

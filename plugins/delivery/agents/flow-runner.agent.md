@@ -133,7 +133,8 @@ those contracts; it does not re-decide them per skill.
      `policy.review.retryBudget` rounds are spent, then the next slice. Both run from this
      session, one level deep; a forked `implement` is never relied on to fork the reviewer.
      Blockers still open go to the ready check. `policy.phases.review: false` runs `implement`
-     alone. Count every review pass per slice, take each round's `rule` and `bug` counts from
+     alone. A lane set `together` overlaps the two over a slice snapshot instead:
+     **Together** in `flow-phases.md`. Count every review pass per slice, take each round's `rule` and `bug` counts from
      what `phase-review` returns, and send both as `quality` on Review's closing call; each pass's own `round`, `blockers`,
      and Verify's `defectsFound` go on that stage's `execution`, per **Stage Counts** in
      `surface-contract.md`. A `revise: phase-scope` from `implement` re-runs Scope rather than redesigning inline.
@@ -236,9 +237,10 @@ phase does, how it runs, the surfaces, and the gate; only who picks the next ste
    as a `phases` entry per `phase-resolution.md` — every overlay still wins for `model` and
    `effort` — and send the block's outcome, from its closed set, with `complete_step`; run
    what it answers next. `{ together: [implement, review] }` runs Implement on the next slice
-   while Review reads a snapshot of the finished one, its diff written to the run folder.
+   while Review reads a snapshot of the finished one, per **Together** in `flow-phases.md`.
    The provider takes every edge and bounds every loop with `budgetLeft`: never choose a next
-   step, a slice, or a round from your own reading. `next_step` is safe to repeat and is how a
+   step, a slice, or a round from your own reading; under `together` a brief's slice follows
+   **Together**. `next_step` is safe to repeat and is how a
    resumed run finds its place. `{ done: true }` ends the loop at Summary's close.
 4. **Hold every gate it returns.** Personal Validation still runs
    `phase-personal-validation` inline first, as step 12 says. A person's answer in chat goes to
