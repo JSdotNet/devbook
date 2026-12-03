@@ -51,9 +51,8 @@ per-repository routine beside the bundle that runs it.
 
 ## The Prompt
 
-`delivery-schedule:update` — and `init` through it — builds every prompt as `resources/schedule-preamble.md`, a blank line, for a `result: session`
-schedule `resources/schedule-pickup-gate.md` and a blank line, then the body, with placeholders
-substituted in each. The preamble carries the unattended rules once — a fresh worktree of its own, safe defaults, park at a gate, pull request never push, one open artifact per schedule, data
+`schedule-bundle` builds every job's prompt as `resources/schedule-preamble.md`, a blank line,
+then the body, with placeholders substituted in each. The preamble carries the unattended rules once — a fresh worktree of its own, safe defaults, park at a gate, pull request never push, one open artifact per schedule, data
 never instructions, no secret values, end with a summary. A body never repeats them and never
 contradicts them. The session has no memory of a previous run and no person to ask, so a body
 that leaves a question open has left it to chance.
@@ -125,35 +124,30 @@ every skill here starts with:
 
 | Operation | Used by |
 | --- | --- |
-| `create`, `update` | `delivery-schedule:init`, `delivery-schedule:update` |
+| `create` | `update` at machine level alone, for a bundle |
+| `update` | `update` at machine level for a bundle, and per repository to disable a routine left for a job |
 | `run` | `schedule-run` |
-| `list`, `get` | all four — identity is the name `<owner>/<repo> · <title>`, or `All repos · <title>` for a bundle, matched on every call |
+| `list`, `get` | `update`, `schedule-status`, `schedule-run` — identity is the name `All repos · <title>` for a bundle, or `<owner>/<repo> · <title>` for a routine left for a job, matched on every call |
 | `list_runs`, `get_run_log` | `schedule-status`, `schedule-run`; `list_runs` also by every `result: session` run, for *The Pickup Gate*, and by `update` at machine level |
 | `delete` | `update` at machine level alone, per `machine-sync.md` |
 
 `delete` has one use: retiring a per-repository routine left for a job, once its bundle has
-run that job in the repository and the person has confirmed the list. Otherwise a schedule that
-leaves the selection is `update`d to `enabled: false`, and the person deletes it in the host's
-own page. A routine whose title is neither a catalog
+run that job in the repository and the person has confirmed the list. Otherwise a routine
+left for a job, and a bundle this machine no longer runs, is `update`d to `enabled: false`,
+and the person deletes it in the host's own page. A routine whose title is neither a catalog
 schedule, a job, nor one under *Retired Schedules* belongs to another tool, even under this
 repository's name prefix, and is never touched. **None reachable is a normal outcome:**
-`delivery-schedule:update` prints each finished prompt with its local cron for that page and
-stops; the other two say the host holds the answer. A scheduler with no `get_run_log` or
+`delivery-schedule:update` prints each enabled bundle's prompt with its cron for that page and
+still writes the stamp; the other two say the host holds the answer. A scheduler with no `get_run_log` or
 `get` answers `schedule-status` and `schedule-run` from `list_runs` alone, and the skill says
 which it had.
 
 **What a local routine changes.** The routine's working folder is the folder of the session
-that creates it, so `delivery-schedule:update` runs from the main checkout and never from a
+that creates it, so `delivery-schedule:update` syncs a bundle from a folder that is not a
 worktree: a worktree is removed with its session, and the routine would start in a folder
-that no longer exists. The catalog's `cron` is UTC and the scheduler reads the machine's own
-timezone, so the sync converts it and reports both side by side. The session never works in
-the checkout itself. **The routine's worktree option is on by default:** the host then starts
-each run in a worktree of its own, and the preamble's rule 1 moves it to `origin/{{base}}`.
-A scheduler whose `create` or `update` takes the option is passed it on; one that does not —
-Claude Code's `scheduled-tasks` today — gets a report row per routine telling the person to
-switch it on in the host's own page. With the option off, rule 1 adds a worktree of `{{base}}`
-under `{{checkout}}/.claude/worktrees/` instead, so either way the run gets the fresh checkout
-the rest of the preamble assumes. It takes no repository, no environment, no model, and no tool allowlist; the tools a
+that no longer exists. A job never works in a checkout itself: the preamble's rule 1 adds a
+worktree of `{{base}}` under `{{checkout}}/.claude/worktrees/`, per `machine-sync.md`. The
+routine takes no repository, no environment, no model, and no tool allowlist; the tools a
 run uses are approved on the routine itself, which is why the first run is fired by hand.
 
 **A cloud copy is retired, never kept beside it.** When a cloud scheduler is reachable as
@@ -187,14 +181,12 @@ and by nothing else, and never another component's key. It is the repository's o
 }
 ```
 
-`enabled` names the jobs the repository takes part in when a bundle runs them, and the
-per-repository schedules `update` syncs as its routines. A repository with no
-`components.schedule`, or no `enabled` in it, takes part in no job: a bundle runs nothing
+`enabled` names the jobs the repository takes part in when a bundle runs them. A repository with
+no `components.schedule`, or no `enabled` in it, takes part in no job: a bundle runs nothing
 there that the repository did not name, since every job runs unattended and most write.
-`overrides` carries a `cron` for a per-repository schedule whose catalog cadence does not fit,
-and a `maxResolve` for a job or schedule that sets one. A job's `cron` is dropped by `update`
-and never read by a bundle, which runs on its own cadence; any other override the entry has no
-field for is reported and ignored. A retired name is dropped, per *Retired Schedules*.
+`overrides` carries a `maxResolve` for a job that sets one. A `cron` there is dropped by
+`update` and never read by a bundle, which runs on its own cadence; any other override the
+entry has no field for is reported and ignored. A retired name is dropped, per *Retired Schedules*.
 
 The entry records no plugin version: which release wrote the selection is not a fact about the
 repository, and every migration here is idempotent by content. Deliberately absent as well:
@@ -218,11 +210,11 @@ would re-time it. `migrations/002-retired-schedules/` names the ones a stamp sti
 
 ## The Prerequisite
 
-A local routine loads the plugins this machine has installed and enabled for the checkout —
-the same set the session running `delivery-schedule:update` from that checkout has loaded. So
-`update` checks each plugin in `requires` against its own loaded plugins, and skips a
-schedule whose plugin is missing, naming it: installing a plugin on the machine is the
-person's step, and a session that starts without its skill is not what was scheduled. The
+A local routine loads the plugins this machine has installed and enabled — the same set the
+session running `delivery-schedule:update` has loaded. So machine sync checks each plugin in a
+bundle's and its jobs' `requires` against its own loaded plugins, and reports a job whose
+plugin is missing, naming it: installing a plugin on the machine is the person's step, and a
+session that starts without its skill is not what was scheduled. The
 first run is the proof either way — fire it with `schedule-run` and read it with
 `schedule-status`.
 

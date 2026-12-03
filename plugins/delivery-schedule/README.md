@@ -122,13 +122,13 @@ catalog carries that gate today: every report-only job reports into its bundle's
 
 | Skill | Does |
 |---|---|
-| `delivery-schedule:init` | Asks which jobs the repository takes part in and which per-repository schedules to enable, creates those, and stamps `components.schedule`; refused where that stamp exists |
-| `delivery-schedule:update` | Creates or updates the selected per-repository schedules, disables the deselected and any routine left for a job, rewrites `components.schedule`; refused where no stamp exists. At machine level it syncs the bundles instead — below |
-| `schedule-status` | Lists them with their last runs, what each published, and the log where one failed |
-| `schedule-run` | Fires one now and reports the run |
+| `delivery-schedule:init` | Asks which jobs the repository takes part in and stamps `components.schedule`; creates no routine; refused where that stamp exists |
+| `delivery-schedule:update` | Runs the stamp's migrations, changes the selection on request, disables any routine left for a job or a retired schedule, rewrites `components.schedule`; refused where no stamp exists. At machine level it syncs the bundles instead — below |
+| `schedule-status` | Lists the schedules with their last runs, what each published, and the log where one failed |
+| `schedule-run` | Fires a bundle now and reports the run |
 
-All four resolve the scheduler from the live tool list, match by the name
-`<owner>/<repo> · <title>`, and treat no scheduler as a normal outcome. The file, the prompt,
+All four resolve the scheduler from the live tool list, match by name — `All repos · <title>`
+for a bundle — and treat no scheduler as a normal outcome. The file, the prompt,
 the stamp, and the operations are in `resources/schedule-catalog-contract.md`.
 
 ### Bundles, at machine level
@@ -183,7 +183,7 @@ that only reshapes the stamp, like `003`, rewrites it itself when run without `-
   evidence in the comment. Every other closure is a proposal in a brief, with the command.
 - **Carry anything personal into the repository.** The scheduler ids, the checkout's path,
   and the tools you approved live in the scheduler. The stamp records
-  the selection and the cadence overrides, and nothing that would be wrong for the next
+  the selection and the `maxResolve` overrides, and nothing that would be wrong for the next
   person who opens the file.
 
 ## Why it is its own plugin

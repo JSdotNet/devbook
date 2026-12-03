@@ -145,7 +145,9 @@ it, and keeping one schedule per repository kept a whole second path alive in `i
 `update`. It runs right after `devbook-validate`, only where the repository has an `arc42/`
 folder and a `.csproj`. `004-c4-update-job` drops its `cron` override. If a bundle subagent
 cannot start the AppHost after all, the cell fails and says so, as the issue sweep's first
-run proved for `Workflow`.
+run proved for `Workflow`. With no schedule left per repository, `init` and `update` create no
+routine for a repository: they record its opt-in and disable a routine left for a job, and the
+catalog checker refuses a schedule that is not a bundle.
 
 **No two bundles run a job in the same repository at once.** Issue sweep fires at 06:00 and merge
 review at 08:00. The reason no bundle runs two jobs in one repository holds across bundles too:

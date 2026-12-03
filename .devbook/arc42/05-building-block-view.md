@@ -505,12 +505,13 @@ into. It has two halves in one folder:
 Each job's target is the `schedule-*` entry point of the same name, bar `change-report`, which
 runs `schedule-whats-new`.
 
-Four skills read the catalog. `delivery-schedule:init` and `delivery-schedule:update` build each
-prompt, resolve the scheduler from the live tool list, and create or update each entry matched by
-name (`<owner>/<repo> · <title>`). A second sync updates rather than duplicates. `schedule-status`
-reads runs and logs back, and `schedule-run` fires one. `tools/schedule-catalog/check.mjs` fails a
-malformed entry, a cron that could fire more than hourly, a target that is a flow, or a name that
-is both a job and a schedule.
+Four skills read the catalog. `delivery-schedule:init` and `delivery-schedule:update` record
+which jobs a repository takes part in, and create no routine for it. At machine level `update`
+resolves the scheduler from the live tool list and creates or updates each bundle matched by
+name (`All repos · <title>`), so a second sync updates rather than duplicates. `schedule-status`
+reads runs and logs back, and `schedule-run` fires a bundle. `tools/schedule-catalog/check.mjs`
+fails a malformed entry, a cron that could fire more than hourly, a target that is a flow, a
+schedule that is not a bundle, or a name that is both a job and a schedule.
 
 The plugin depends on `delivery` and names `devbook`, the L1 extension shape. The entry points call
 the engine's flows and phases, so the dependency is real. A target in another plugin is named

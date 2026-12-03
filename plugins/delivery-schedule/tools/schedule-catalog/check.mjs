@@ -12,6 +12,7 @@
 // five the contract names — in a body, the preamble, or the pickup gate — or a `maxResolve` that is not a whole number or that the body never uses as
 // {{maxResolve}}, the one placeholder a schedule carrying that field may add, or that the
 // plugin README's catalog row or the target skill's `maxResolve` input line does not restate.
+// A schedule that carries no `jobs` fails: only a bundle gets a routine.
 // A bundle — a schedule carrying `jobs` — also fails on an empty or repeated job list, a job
 // that is not a job file, a `result` other than github, a tool list
 // without Workflow, a body placeholder other than {{name}} and {{title}}, and a target with no
@@ -164,6 +165,8 @@ for (const { dir, name, suffix, job } of entries) {
     }
     if ("jobs" in fields && !job) await checkBundle(file, fields, body, targetPlugin);
     else checkPlaceholders(file, body, fields);
+    // init and update create no per-repository routine, so a schedule that is not a bundle would never fire.
+    if (!job && !("jobs" in fields)) error(file, "a schedule carries jobs: only a bundle gets a routine, so a per-repository schedule would never be synced — make it a job under resources/jobs/");
 }
 
 async function checkBundle(file, fields, body, targetPlugin) {
