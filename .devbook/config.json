@@ -290,9 +290,18 @@
     },
     "schedule": {
       "enabled": [
+        "c4-update",
+        "devbook-update",
         "devbook-validate",
+        "devbook-verify",
+        "instruction-review",
+        "issue-sweep",
+        "merge-review",
+        "package-update",
+        "prose-check",
+        "security-review",
         "tech-update",
-        "merge-review"
+        "weekly-retro"
       ],
       "overrides": {}
     },
