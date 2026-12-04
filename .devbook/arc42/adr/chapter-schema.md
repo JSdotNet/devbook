@@ -1,7 +1,7 @@
 # Chapter Schema
 
 ```meta
-date: 2026-11-26
+date: 2026-12-04
 related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/building-blocks/devbook.md", ".devbook/arc42/08-crosscutting-concepts.md#devbook-folder", ".devbook/arc42/adr/annotations.md", ".devbook/arc42/adr/checks-and-indexes.md", ".devbook/arc42/adr/releases.md"]
 c4: ["marketplace.devbook.chapter", "marketplace.devbook.meta-block", "marketplace.devbook.devbook-folder"]
 c4-touches: ["marketplace.devbook.chapter-review"]
@@ -418,6 +418,16 @@ menu that lists pages by title showed the context three times with nothing to te
 `018-behaviour-titles` retitles them. Both came from a consumer's pilot, which ran them first
 as local deviations.
 
+**An invariant names the rule that enforces it.** `tests` links an invariant to the tests that
+exercise it and `Enforced at:` names a method in prose, so the code in between had no key:
+nothing could say which rule a chapter meant, or show that a test would fail with that rule
+gone. Contract 41 adds `rule`, one id `<context>.<aggregate>.<rule>` that the chapter, the
+rule in code, and its proving test share, per the
+[Proven Domain Rules](https://claude.ai/code/artifact/17fc2ee9-975e-4f32-93c1-289efc16b324)
+design. It is an invariant's alone, because a requirement is proved end to end and has no
+single rule to name. It names code, not a chapter, so it draws no edge. It is optional and
+owes no migration.
+
 **A journey is a chapter of `scenarios.md`, not a page of its own.** Contract 30 wrote each
 end-to-end journey as a file typed `scenario`, named after it, beside the chapter it showed. A
 journey proves requirements, often of several features at once, so it belongs with them: since
@@ -723,6 +733,7 @@ left.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-04 | A `type: invariant` chapter may carry `rule`, the id of the code rule that enforces it, `<context>.<aggregate>.<rule>` with each segment kebab-case. The check reports a malformed id, the field on any other `domain/` chapter or a file-level block as an error, and outside `domain/` as unrecognized; the graph carries it on the node and draws no edge. Contract 41, no migration: an added field with a safe default. | The [Proven Domain Rules](https://claude.ai/code/artifact/17fc2ee9-975e-4f32-93c1-289efc16b324) design names each rule in code; the id is the key the chapter, the rule, and its proving test share, so drift among the three is checkable from either end. |
 | 2026-11-26 | Contract 39 drops `domain/context-map.md`, the `bounded-context` chapter type, and `deployment` with its pairing check. A context lives in the C4 element that hosts it — a container when it ships on its own, a component of its host when it runs as a module — and `context.md` names it in `c4`. A relationship between contexts opens its description with the DDD pattern, the subdomain class is a tag on the element, and published languages and strategic rules are sections of chapter 8. `domain/` has no root document. `039-context-map-joins-c4` moves an existing map. | The map drew the boundaries the workspace already draws, and kept `deployment` equal to `context.md` by a check of its own. |
 | 2026-11-26 | The folders rank `arc42`, `design`, `tech`, `domain`, `ai`, and on overlap the earlier keeps the text. `domain/` keeps business rules and terms, and `ai/` how AI is used, whatever the rank. A bounded context sits inside one building block and names it in `c4`; `context-map.md` is dropped for the C4 workspace. An architecture choice is a decision record with no version; a package choice is a `tech/` chapter linking to it. Decided, not yet built: the rule edits and the context map's migration follow. | Reversing the priority means moving text between folders in every adopting repository. |
 | 2026-11-03 | A `delta: modified` chapter's lead is addressable: prose directly under its heading replaces the text between the target's `meta` block and its first subsection, a file's intro under `#` included, and keeps the block. A `meta` block there is an error — fields go under `MODIFIED` — and a removed chapter still holds no text. No contract bump and no migration: only deltas that were refused before merge differently. | A change could not rewrite a paragraph in a file's intro, and left it to be fixed by hand after the merge. |

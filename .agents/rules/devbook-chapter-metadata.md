@@ -352,6 +352,20 @@ error. A delta may name a chapter its own change adds, by the path it lands at.
   it plays is the host's — spec-manager, Backlog — through devbook's
   `devbook.demo.address@1` contract; how it looks is the repository's demo
   template's. Omit the field when no playthrough walks the feature.
+- **rule** (optional, `domain/` `type: invariant` chapters only) — the id of
+  the code rule that enforces the invariant, one string
+  `<context>.<aggregate>.<rule>`, each segment lowercase kebab-case:
+
+  ```text
+  rule: work.task.status-lifecycle
+  ```
+
+  The id is the key the chapter, the rule in code, and its proving test share,
+  so drift between them is checkable from either end; it names code, not a
+  chapter, so it draws no edge. The check reports a malformed id, and the
+  field on any other chapter or a file-level block. Omit it while no named
+  rule enforces the invariant. The design is
+  <https://claude.ai/code/artifact/17fc2ee9-975e-4f32-93c1-289efc16b324>.
 - **number** (optional, **file-level blocks only**) — this document's number
   within its directory, as a single non-negative integer: arc42 chapter 9,
   TDR 2. A numbered filename (`09-architecture-decisions.md`,
@@ -411,7 +425,8 @@ its directory. A chapter's position is already its position in the document.
 
 Folder-specific fields (e.g. `depends-on` on feature/tech/ai chapters,
 `feature-flag` and `setting` on domain feature chapters, `key`/`default`/`scope`
-on domain switch chapters, `role` on domain actor chapters,
+on domain switch chapters, `role` on domain actor chapters, `rule` on domain
+invariant chapters,
 `version`/`alternatives` on tech chapters, `stage`, `substage`, `layer`, `feeds`, and
 `evidence` on ai chapters and never on an ai file) are
 documented in that folder's
@@ -617,6 +632,7 @@ rule rather than the suite:
 
 \`\`\`meta
 type: invariant
+rule: ordering.order.confirm-once
 tests: unit:dotnet:Ordering.Domain.Tests.OrderTests.CannotConfirmAnAlreadyConfirmedOrder
 \`\`\`
 ```
