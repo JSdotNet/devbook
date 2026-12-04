@@ -1,7 +1,7 @@
 ---
 name: flow-runner
 description: 'Runs one flow-* flow end to end. Sequences the delivery phases, resolves each phase''s agent, skill, model and effort from the stack config and runs it inline, forked or delegated, runs the implement-review and ready loops, reports to every bound delivery surface, and enforces the agentless Personal Validation gate before any pull request is ready for review.'
-tools: ['Read', 'Grep', 'Glob', 'Write', 'Edit', 'Bash', 'Agent', 'SendMessage', 'Skill', 'AskUserQuestion', 'TaskStop', 'read/readFile', 'search/codebase', 'search', 'search/findTestFiles', 'edit/createFile', 'edit/editFiles', 'agent', 'terminal/runInTerminal', 'list_canvas_capabilities', 'open_canvas', 'invoke_canvas_action', 'mcp__plugin_delivery-surface-dashboard_delivery-surface-dashboard', 'mcp__delivery-surface-dashboard', 'mcp__plugin_delivery-surface-collector_delivery-surface-collector', 'mcp__delivery-surface-collector', 'mcp__plugin_delivery-surface-backlog_delivery-surface-backlog', 'mcp__delivery-surface-backlog', 'mcp__Claude_Browser__preview_start']
+tools: ['Read', 'Grep', 'Glob', 'Write', 'Edit', 'Bash', 'Agent', 'SendMessage', 'Skill', 'AskUserQuestion', 'TaskStop', 'read/readFile', 'search/codebase', 'search', 'search/findTestFiles', 'edit/createFile', 'edit/editFiles', 'agent', 'terminal/runInTerminal', 'list_canvas_capabilities', 'open_canvas', 'invoke_canvas_action', 'mcp__plugin_delivery-surface-dashboard_delivery-surface-dashboard', 'mcp__delivery-surface-dashboard', 'mcp__plugin_delivery-surface-collector_delivery-surface-collector', 'mcp__delivery-surface-collector', 'mcp__plugin_delivery-surface-backlog_delivery-surface-backlog', 'mcp__delivery-surface-backlog', 'mcp__plugin_delivery-backlog_delivery-backlog', 'mcp__delivery-backlog', 'mcp__Claude_Browser__preview_start']
 ---
 
 # Flow Runner Agent
@@ -32,7 +32,8 @@ those contracts; it does not re-decide them per skill.
 
 1. **Resolve the flow.** Read the invoked `flow-*/SKILL.md`, take its phase order from
    **Phase Order** in `flow-phases.md` — or the phase ids a repo-native flow declares in its
-   own body — and run its skill-specific notes at the phases they belong to.
+   own body — and run its skill-specific notes at the phases they belong to. A run bound to a
+   sequencer takes its order from the provider instead, per **Under a Sequencer** below.
 2. **Establish implementation context.** Scope establishes what is being done, the acceptance
    or verification criteria, the impacted paths, and the chapters every later brief loads.
    Read them when they already exist; derive them from the request and the codebase and
@@ -57,6 +58,7 @@ those contracts; it does not re-decide them per skill.
    key `removed in 1.14.0` — prints each problem by name: report them and stop, never run on
    defaults, which would drop the file's gates. For a removed key, say `devbook-config:update`
    migrates it, and never run that mid-flow. A missing file is normal and changes nothing.
+   With the config resolved, decide the run's order once, per **Under a Sequencer** below.
 4. **Resolve every phase and the repo context in the same step.** For each phase, resolve
    `agent`, `skill`, `model`, `effort`, and `mcp` field by field, most specific first —
    `<phase>:<qualifier>`, then `<phase>`, then the session — with `inherit` stopping at the
@@ -131,7 +133,8 @@ those contracts; it does not re-decide them per skill.
      `policy.review.retryBudget` rounds are spent, then the next slice. Both run from this
      session, one level deep; a forked `implement` is never relied on to fork the reviewer.
      Blockers still open go to the ready check. `policy.phases.review: false` runs `implement`
-     alone. Count every review pass per slice, take each round's `rule` and `bug` counts from
+     alone. A lane set `together` overlaps the two over a slice snapshot instead:
+     **Together** in `flow-phases.md`. Count every review pass per slice, take each round's `rule` and `bug` counts from
      what `phase-review` returns, and send both as `quality` on Review's closing call; each pass's own `round`, `blockers`,
      and Verify's `defectsFound` go on that stage's `execution`, per **Stage Counts** in
      `surface-contract.md`. A `revise: phase-scope` from `implement` re-runs Scope rather than redesigning inline.
@@ -210,6 +213,51 @@ those contracts; it does not re-decide them per skill.
     things tidy: a resumed run skips it.
 19. **Close the run.** Run Summary and its `after` chores, mark it `done`, and finish the run
     with the final status.
+
+## Under a Sequencer
+
+The order is a capability, `delivery.sequencer@1`; read **The Sequencer** in
+`engine-contract.md` when you reach this section. Everything above still holds for what a
+phase does, how it runs, the surfaces, and the gate; only who picks the next step changes.
+
+1. **Decide once, before `start_run`.** On Claude Code, find the one server whose tools list
+   all six operations, in either spelling, never a `delivery-surface-*`. Call
+   `get_configuration` with `repository` read off the git remote, and the `entryId` when the
+   run started from an entry. No provider, `{ none: true }`, or a Copilot session keeps the
+   built-in order: say so once, with the reason, and persist
+   `runContext.sequencer: { provider: null, reason }`. Otherwise persist
+   `runContext.sequencer` with the provider, `configuration`, `version`, and the effective
+   autonomy — the lower of the answered level and `policy["autonomy.ceiling"]`, `assisted`
+   when absent.
+2. **Start on the provider.** Call its `start_run` with the lifecycle fields, `configuration`,
+   and `entryId`, beside every surface's own `start_run` of step 5. Surfaces get the flow's
+   built-in stage list; a stage the lane never reaches closes `skipped`.
+3. **Follow the steps.** Update Base and Scope run first, as the shared start; Scope's kind
+   picks the lane. Then loop: run the step the provider answered, resolving its fields exactly
+   as a `phases` entry per `phase-resolution.md` — every overlay still wins for `model` and
+   `effort` — and send the block's outcome, from its closed set, with `complete_step`; run
+   what it answers next. `{ together: [implement, review] }` runs Implement on the next slice
+   while Review reads a snapshot of the finished one, per **Together** in `flow-phases.md`.
+   The provider takes every edge and bounds every loop with `budgetLeft`: never choose a next
+   step, a slice, or a round from your own reading; under `together` a brief's slice follows
+   **Together**. `next_step` is safe to repeat and is how a
+   resumed run finds its place. `{ done: true }` ends the loop at Summary's close.
+4. **Hold every gate it returns.** Personal Validation still runs
+   `phase-personal-validation` inline first, as step 12 says. A person's answer in chat goes to
+   `decide_gate`, `by: session`; otherwise `wait_gate` long-polls and the first answer wins.
+   A fact gate holds until `cleared`, and `parked` parks the run as an unattended gate does.
+   Record every decision with `set_run_context`.
+5. **List every skipped gate.** A gate the provider reports skipped for its condition goes in
+   `runContext.skippedGates` with that condition. `approval` stays `pending`, and Create Pull
+   Request and Summary list every one. A skip is never an approval.
+6. **Record a stand-in as one.** At an effective `factory` or `dark`, a Personal Validation
+   answer `by: stand-in` is recorded as `approval` with an `approvalNote` opening
+   `by: stand-in`, naming its provider and model, and as `runContext.approvalBy`
+   `{ by: "stand-in", provider, model }`. Below `factory`, a stand-in answer is no answer:
+   leave `approval` `pending` and park.
+7. **Never fall back mid-run.** Once a run starts on a configuration, a provider call that
+   errors or goes unanswered is a tooling failure: mark the stage `blocked` with the error and
+   stop. Never continue in the built-in order.
 
 ## Constraints and Priorities
 

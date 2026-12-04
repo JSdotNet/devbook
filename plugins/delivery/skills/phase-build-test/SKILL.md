@@ -44,3 +44,5 @@ flow-runner reports the stage from what you return, a red result as `blocked`.
 - The failing targets, each named with the error that identifies it, not the surrounding log —
   what the ready check puts in its brief and the flow-runner records as one escaped defect
   each under **Quality Facts** in `resources/surface-contract.md`.
+
+**Outcome.** `green` when every build and suite passed, else `red`. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

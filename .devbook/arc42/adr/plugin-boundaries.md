@@ -1,7 +1,7 @@
 # Plugin Boundaries
 
 ```meta
-date: 2026-12-03
+date: 2026-12-04
 related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#plugin-folder", ".devbook/arc42/05-building-block-view.md#config-plugin", ".devbook/arc42/05-building-block-view.md#schedule-plugin", ".devbook/arc42/building-blocks/README.md", ".devbook/arc42/building-blocks/devbook-skills.md", ".devbook/arc42/08-crosscutting-concepts.md#plugin", ".devbook/arc42/08-crosscutting-concepts.md#layer", ".devbook/arc42/08-crosscutting-concepts.md#role", ".devbook/arc42/08-crosscutting-concepts.md#schedule", ".devbook/arc42/tdr/4-delivery-depends-on-devbook.md", ".devbook/arc42/adr/flow-engine.md", ".devbook/arc42/adr/surfaces.md"]
 c4: ["marketplace"]
 ```
@@ -142,8 +142,10 @@ A bundle subagent has the shell `devbook:c4-update` needs, and the skill starts 
 AppHost instance of its own, so two repositories never share one. No repository had selected
 it, and keeping one schedule per repository kept a whole second path alive in `init` and
 `update`. It runs right after `devbook-validate`, only where the repository has an `arc42/`
-folder and a `.csproj`. `004-c4-update-job` drops its `cron` override. If a bundle subagent
-cannot start the AppHost after all, the cell fails and says so, as the issue sweep's first
+folder and a C4 procedure under `.agents/skills/`: how a level is generated is the
+repository's recipe, per the [C4 model record](c4-model.md), so no file type stands in for a
+source. `004-c4-update-job` drops its `cron` override. If a recipe cannot start the AppHost
+after all, the cell fails and says so, as the issue sweep's first
 run proved for `Workflow`. With no schedule left per repository, `init` and `update` create no
 routine for a repository: they record its opt-in and disable a routine left for a job, and the
 catalog checker refuses a schedule that is not a bundle.
@@ -219,11 +221,12 @@ exist to remove. So the lines a bundle adds to each prompt state its own write r
 weekday rule extends the weekend one for these two jobs alone; nothing a weekend job may write
 changes.
 
-**A bundle has no pickup check.** Its changes wait on GitHub as drafts, and its report buries
-nothing, because the app now archives a session left inactive for seven days. The check had
-made every skipped run one more unarchived session, and 226 sat open on 2026-11-06. The weekday
-bundles have none either: merge review and issue sweep report to GitHub, and their routines
-never had one.
+**No run waits on the one before it.** A bundle's changes wait on GitHub as drafts, and its
+report buries nothing, because the app now archives a session left inactive for seven days. The
+pickup check that once held a report-only schedule until its last session was archived had made
+every skipped run one more unarchived session, and 226 sat open on 2026-11-06. It went with the
+last schedule that was not a bundle, together with the `result` field that chose it and the
+schedule-level `maxResolve`, which only a job uses.
 
 **A bundle finds its repositories on this machine, and that list is personal.** It reads each
 main checkout's `components.schedule` selection and deduplicates by `origin` remote, because one
@@ -456,6 +459,8 @@ belongs to a person's map.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-04 | The `c4-update` job runs where `arc42/` is adopted and `.agents/skills/` holds a `c4-containers`, `c4-components`, or `c4-code` procedure, no longer wherever a `.csproj` is tracked. | Each level is now a repository procedure, per the [C4 model record](c4-model.md), so a `.csproj` says nothing about whether a level has a source. |
+| 2026-12-04 | The pickup gate, the schedule's `result` field, and its `maxResolve` are removed, and the preamble's rule 1 always adds the run's own worktree. No migration: the fields lived in shipped catalog files, never in a repository's stamp. | Once every schedule is a bundle, none of them was reachable. |
 | 2026-12-03 | `c4-update` becomes a job of Sunday devbook review, after `devbook-validate`, skipped where there is no `arc42/` folder or no `.csproj`. `004-c4-update-job` drops its `cron` override, and no schedule is left per repository. | A bundle subagent can start an isolated AppHost, no repository had selected the schedule, and it alone kept the per-repository path alive. |
 | 2026-12-03 | `devbook-changes` is a second change lane, an L1 over `devbook` beside `devbook-openspec`: a change is whole copies of the chapters it will change under `.devbook/changes/<name>/`, kept current and landed by `git merge-file` against the commit the copies were taken from, agreed by merging its pull request, and planned as a Backlog import plan. Its `init` imports a repository's open OpenSpec changes and retires OpenSpec. | Deltas copied whole sections with no record of their source, so every edit on main had to be repeated by hand in every open change; the OpenSpec CLI added a fixed root, a recurring `specs/` folder, and a validate that checked nothing of devbook's. |
 | 2026-12-03 | A bundle's job is never a per-repository schedule: the thirteen jobs move to `delivery-schedule`'s `resources/jobs/` with no cadence, `components.schedule.enabled` is a repository's opt-in that the bundle reads, no entry or no list is no job, and the entry drops `pluginVersion` through `003-bundled-jobs`. `c4-update` is the one per-repository schedule left. | Every routine a bundle covered had been deleted, a job selectable both ways could fire twice, and a version only per-repository routines read was noise. |

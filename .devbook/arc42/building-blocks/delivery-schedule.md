@@ -258,12 +258,11 @@ and why a trigger can be created, disabled, and re-created without touching what
 | A cron expression that could fire more than hourly is rejected | `check.mjs` | untested |
 | The `requires` list names the target's own plugin | `check.mjs` | untested |
 | Every prompt begins with the preamble, stated once and not restated per schedule | prompt assembly | untested |
-| A `result: session` run does no work while an earlier run of the same schedule is unarchived and did not skip; a `result: github` run never waits | pickup gate, prompt assembly | untested |
-| Every schedule declares `result` as `session` or `github` | `check.mjs` | untested |
+| Every schedule is a bundle and carries no `maxResolve` | `check.mjs` | untested |
 | A trigger whose target plugin the repository has not enabled is reported and skipped, never scheduled | `init`, `update` | untested |
 | Schedules are matched by name, so a second sync updates rather than duplicates | `init`, `update` | untested |
 | No placeholder the contract does not name appears in a prompt | `check.mjs` | untested |
-| A schedule's `maxResolve` is the default its README catalog row and its target skill state | `check.mjs` | untested |
+| A job's `maxResolve` is the default its README catalog row and its target skill state | `check.mjs` | untested |
 
 The value objects it holds:
 
@@ -278,11 +277,11 @@ The value objects it holds:
   admissible: an [entry point](delivery-schedule-entry-points.md#entry-point), a fan-out skill
   such as a [bundle](#bundle)'s, and a read-and-report skill. A flow is not, for the reason under [Model](#model).
 - **Prompt:** what the scheduled session is given, assembled from the shared
-  [preamble](../12-glossary.md#preamble) and the schedule's own task half. It has to be
+  [preamble](../12-glossary.md#preamble) and the job's own task half. It has to be
   self-contained: the session starts with nothing but the repository, so it cannot remember
-  anything the prompt does not say. The preamble's first rule puts the run on a fresh worktree
-  of the base branch, the host's own when the worktree option is on and one it adds otherwise.
-  The checkout the routine starts from is therefore never the one it edits.
+  anything the prompt does not say. The preamble's first rule has the run add a fresh worktree
+  of the base branch, so the checkout it starts from is never the one it edits; a bundle's
+  routine keeps the host's worktree option off.
 
 ### Schedule Selection
 
@@ -348,7 +347,8 @@ each checkout that the script decides on.
 No job has a routine of its own. `c4-update` follows `devbook-validate` so that the two jobs
 that write `arc42/` run back to back. Its place changes nothing else, because every job builds
 from the base branch and no later job reads the C4 model. It runs only where the repository has
-an `arc42/` folder and a `.csproj`, the source every C4 level is generated from. The reasons,
+an `arc42/` folder and a C4 procedure under `.agents/skills/`: how a level is generated is the
+repository's recipe, per [the C4 model record](../adr/c4-model.md). The reasons,
 and what the first weekday run must prove, are in
 [the plugin boundaries record](../adr/plugin-boundaries.md).
 
@@ -391,7 +391,7 @@ queue around a busy job and the lines that ask for it, not a model's reading of 
 | A weekend bundle's job comments on, labels, and closes no issue; a weekday bundle's job makes the writes its skill makes run by hand and no more | the prompt the bundle passes, from `ownWrites` in `JOBS` | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | A repository is run once, however many checkouts carry its selection, deduplicated by `origin` | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | A job's preconditions are checked before any subagent starts | bundle skill | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
-| No pickup check holds a bundle back | prompt assembly | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
+| No job's prompt waits on an earlier run | prompt assembly | `unit:node:plugins/delivery-schedule/skills/schedule-bundle/bundle.workflow.test.mjs` |
 | The list of checkouts is never written into a repository | bundle skill, `update` | untested |
 | A routine left for a job is deleted only once a finished bundle run shows its job's cell there as a draft or done, and only after the person confirms | `update` at machine level | untested |
 

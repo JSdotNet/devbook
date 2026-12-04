@@ -157,6 +157,10 @@
         "openspec.scenarios": {
           "description": "Whether a change's scenarios must each name the test that proves them before the change is accepted. `advisory`, the default, shows a scenario with no linked test as unverified and never blocks; `linked` refuses acceptance until every scenario names one. Set in the committed config only: an overlay may not weaken what a reviewer sees.",
           "enum": ["advisory", "linked"]
+        },
+        "autonomy.ceiling": {
+          "description": "The highest autonomy level a run here may use under a delivery.sequencer@1 provider: a run takes the lower of the provider's level and this. Default `assisted`, where a person answers Personal Validation. `factory` and `dark` let a stand-in — a reviewer on another provider plus every merge check — answer it. Set in the committed config only: an overlay may not raise who answers the gate.",
+          "enum": ["manual", "assisted", "factory", "dark"]
         }
       }
     },

@@ -39,7 +39,7 @@ Plugins upgraded by the user: <plugin old → new, or none>.
 
 | Procedure | Where | State |
 | --- | --- | --- |
-| `<run / capture / diagnose / estimate / prototype>` | <path to the repository's copy> | <seeded / customized / orphaned> |
+| `<run / capture / diagnose / estimate / prototype / c4-containers / c4-components / c4-code>` | <path to the repository's copy> | <seeded / customized / orphaned> |
 
 Flows reachable: <flow-* the installed delivery ships, or none — delivery not adopted>.
 

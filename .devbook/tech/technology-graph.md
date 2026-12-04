@@ -6,8 +6,7 @@ index: root
 ```
 
 This is everything this repository builds with. Its assets are Markdown and JSON, and the
-platforms below read them; its one dependency manifest is the project file of devbook's
-code-model console. Each technology has one chapter
+platforms below read them, and it has no dependency manifest. Each technology has one chapter
 in its layer file; this file is the map.
 
 **Layers**
@@ -16,7 +15,7 @@ in its layer file; this file is the map.
 | --- | --- |
 | [shared.md](shared.md) | Cross-layer formats and protocols: Markdown, the Model Context Protocol, MCP Apps. |
 | [hosts.md](hosts.md) | What reads or runs an asset: two plugin APIs, the Claude Code CLI, the scheduler, and the two libraries a host supplies at load time. |
-| [tooling.md](tooling.md) | What the executable parts run on: Node, the .NET SDK and Roslyn, and PowerShell, retired; and the Aspire CLI a shipped procedure drives. |
+| [tooling.md](tooling.md) | What the executable parts run on: Node; PowerShell, the .NET SDK, and Roslyn, retired; and the Aspire CLI a shipped procedure drives. |
 
 Three layers is the whole stack. A fourth appears only when a technology belongs to none of these,
 and the change that adds its file registers it in this table.
@@ -59,14 +58,14 @@ graph LR
   classDef trial fill:#fff1c2,stroke:#b58a00,color:#4a3800;
   classDef retired fill:#e5e5e5,stroke:#808080,color:#404040;
   class markdown,mcp,claudeApi,copilotApi,node adopted;
-  class pwsh retired;
-  class mcpApps,claudeCli,claudeHooks,copilotSdk,scheduler,aspireCli,dotnet,roslyn trial;
+  class pwsh,dotnet,roslyn retired;
+  class mcpApps,claudeCli,claudeHooks,copilotSdk,scheduler,aspireCli trial;
 ```
 
 **How to Read It**
 
 `rating` rates a technology in this repository, on the radar ladder `candidate`, `trial`,
-`adopted`, `hold`, `retired`. The eight `trial` entries share one reason: nothing here has exercised
+`adopted`, `hold`, `retired`. The six `trial` entries share one reason: nothing here has exercised
 them yet, and each says what a first real run would test.
 
 To add a technology:

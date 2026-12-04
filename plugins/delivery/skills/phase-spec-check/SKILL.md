@@ -112,3 +112,5 @@ is the usual case. **`policy.phases.specCheck: false`** turns it off.
 
 The flow-runner reports the `Spec Check` stage from what you return, per the **Reporting
 Contract** in `resources/surface-contract.md`; a delegated runner makes no surface calls.
+
+**Outcome.** `aligned` when no row is `spec-ahead`, `conflict`, or `stale`, else `drift`. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

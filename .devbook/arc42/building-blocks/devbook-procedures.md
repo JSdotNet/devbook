@@ -6,13 +6,13 @@ c4: ["marketplace.devbook.procedure", "marketplace.devbook.goal", "marketplace.d
 code: ["plugins/devbook/assets/procedures"]
 ```
 
-This block is the procedures part of [devbook](devbook.md). It gives every repository the five
+This block is the procedures part of [devbook](devbook.md). It gives every repository the eight
 things it knows how to do and no plugin can write: `run`, `capture`, `diagnose`, `estimate`,
-and `prototype`. Each has a goal this block fixes and a body the repository owns.
+`prototype`, and one per generated C4 level, `c4-containers`, `c4-components`, and `c4-code`. Each has a goal this block fixes and a body the repository owns.
 
 **Owns**
 
-- The five seeds and the goal each carries.
+- The eight seeds and the goal each carries.
 - The starting demo template `prototype` builds on.
 
 | Concern | Owner |
@@ -27,12 +27,13 @@ and `prototype`. Each has a goal this block fixes and a body the repository owns
 related: [".devbook/arc42/building-blocks/devbook.md#interfaces", ".devbook/arc42/building-blocks/devbook.md#init", ".devbook/arc42/building-blocks/devbook.md#update"]
 ```
 
-Five seeds and one asset, each reached in a repository through the copy `init` or `update`
+Eight seeds and one asset, each reached in a repository through the copy `init` or `update`
 materialized, never from the plugin.
 
 | Interface | Kind | Reached by |
 | --- | --- | --- |
 | `run`, `capture`, `diagnose`, `estimate`, `prototype` | seeds under `assets/procedures/skills/`, each with a `goal` | Any session, either host, by name |
+| `c4-containers`, `c4-components`, `c4-code` | seeds under `assets/procedures/skills/`, each with a `goal`, offered only with `arc42/` | [`c4-update`](devbook.md#c4-update), one per level, per the [C4 model record](../adr/c4-model.md) |
 | `assets/procedures/demo-template.html` | the starting demo template | `prototype`, through the repository's copy at `.devbook/design/demo-template.html` |
 
 `init` and `update` materialize each seed into `.agents/skills/<name>.md` with a wrapper per host,
@@ -54,7 +55,7 @@ related: [".devbook/arc42/building-blocks/devbook-procedures.md#goal", ".devbook
 
 Also called: procedure skill, repository skill, seeded skill.
 
-A procedure is one of the five named things a repository knows how to do and a plugin cannot.
+A procedure is one of the eight named things a repository knows how to do and a plugin cannot.
 In a repository it is three files: the body at `.agents/skills/<name>.md`, and a wrapper per host
 at `.claude/skills/<name>/SKILL.md` and `.github/skills/<name>/SKILL.md`. Each file has one stamp
 entry under `components.devbook.materialized`.
@@ -74,7 +75,10 @@ No procedure shares a name with a command or skill a host bundles: a project ski
 the host's own of the same name. `diagnose` was `debug` until it was found to hide Claude
 Code's `/debug`; `migrations/002-debug-is-diagnose/` renames it.
 
-None is a dependency of anything; `diagnose` invokes `run` by name. `show`, which walked
+None is a dependency of anything; `diagnose` invokes `run` by name, and `c4-update` invokes the
+three `c4-*` by name and skips a level whose procedure is absent. A `c4-*` recipe may name a
+skill of another plugin, such as `app-defaults:c4-containers`; that is the repository's
+choice, never devbook's dependency. `show`, which walked
 the branch's feature for a reviewer through `run` and `capture`, was removed because no flow
 invoked it; `migrations/003-show-removed/` takes it out of a repository.
 
@@ -191,7 +195,7 @@ related: [".devbook/arc42/building-blocks/devbook.md#dependencies"]
 ```
 
 It sits in devbook's L0 foundation: nothing here is a dependency of anything, and `diagnose`
-invoking `run` is the only reach between the five.
+invoking `run` is the only reach between the eight.
 
 ### Outbound
 
@@ -211,6 +215,7 @@ invoking `run` is the only reach between the five.
 | --- | --- | --- | --- | --- |
 | [delivery](delivery.md#dependencies) | Separate Ways | Names `run` and `capture` in its verify phase, and reads `.claude/skills/run-<name>/SKILL.md` and `.agents/skills/capture.md` when the flow-runner finds them | The skill names and the path — never this block | Nothing: a repository may hand-write both, and a flow that finds one absent does without and says so. |
 | Any session, either host | Conformist | Invokes `run`, `capture`, `diagnose`, `estimate`, or `prototype` by name | The goal in the wrapper | That the goal holds whatever the body says. |
+| devbook's [c4-update](devbook.md#c4-update) | Conformist | Invokes `c4-containers`, `c4-components`, and `c4-code` by name, in that order | The goal in each wrapper | That each writes only its own level's files under `c4/generated/`, or says it skipped. |
 
 **A procedure's goal is the seam.** Every procedure's body differs per repository. The one sentence that does not is what a caller may rely on. It lives in the wrapper devbook
 keeps rewriting rather than the body the repository owns. The engine names two skill names

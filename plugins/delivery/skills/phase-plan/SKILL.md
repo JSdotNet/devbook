@@ -32,3 +32,5 @@ A design question the scope record does not answer is not settled here: return
 `phase-implement` loads for a `create` run. Return its path and a short summary, and make no
 surface calls: the flow-runner reports the stage from what you return. Its place in the
 order: `resources/flow-phases.md`.
+
+**Outcome.** `planned` with the plan written, or `revise-scope` for a design question the scope record does not answer. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

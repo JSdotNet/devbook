@@ -47,6 +47,16 @@ branch, and never on a branch someone else is working on.
 - Push a branch only after it builds and validates following conflict resolution.
 - Stop and report rather than guessing when a conflict encodes a genuine design decision.
 
+## From a Ship Event
+
+A ship flow's block: run from the fixed brief — repository, pull request number, head commit —
+per **Ship blocks** in `resources/engine-contract.md`, which owns the addressing, the round
+budget, and the outcome set. There Phase 1 checks the brief's head before anything else, the
+strategy is always `merge`, and the push in Phase 5 needs no confirmation once Phase 4 passed.
+Every point that would ask the user — a design conflict, a file deleted on one side — aborts
+the integration and ends `needs-person`; a failure that predates the integration ends
+`updated` with the failure in `output`, for `fix-pr-checks`' own event. Never merge.
+
 ## Workflow
 
 ### Phase 1 — Establish State

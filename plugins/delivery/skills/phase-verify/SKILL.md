@@ -149,3 +149,5 @@ endpoint URLs. Record which happened. Never ask the user to restart the app as t
 
 Report a failure with its evidence path and the specific error, never the page snapshot or log
 page it came from: the evidence file is the record.
+
+**Outcome.** `passed` when every scenario at the depth that ran passed, `failed` when one did not, `skipped` when the depth is `skipped`; missing required tooling is `blocked`. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

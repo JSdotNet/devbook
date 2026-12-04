@@ -20,8 +20,6 @@ workspace "jsdotnet-devbook" {
                     index-generator = component "Index Generator" "The checker that walks the corpus and builds the graph, the outline, and the registers." "Node.js"
                     chapter-review = component "Chapter Review" "Reads a chapter against its folder's rules and posts one note per objection through devbook.decision@1." "Skill"
                     tech-inventory = component "Tech Inventory" "Scripts that read package manifests and emit deterministic JSON." "Node.js"
-                    code-model = component "Code Model" "Reads a solution with Roslyn and writes the C4 code level: a class diagram per component and its image view." ".NET console"
-                    c4-generators = component "C4 Generators" "Scripts that write the container and component levels of a workspace from an AppHost's description and the .NET project graph." "Node.js"
                     scenario-tools = component "Scenario Tools" "The signature, shot helper, reporter, coverage check, and demo sync that point end-to-end specs at journeys." "Node.js"
 
                     group "devbook-code-sync" {
@@ -30,7 +28,7 @@ workspace "jsdotnet-devbook" {
                     }
 
                     group "devbook-procedures" {
-                        procedure = component "Procedure" "One of the five repository-owned skills run, capture, diagnose, estimate, and prototype." "Skill"
+                        procedure = component "Procedure" "One of the eight repository-owned skills run, capture, diagnose, estimate, prototype, c4-containers, c4-components, and c4-code." "Skill"
                         goal = component "Goal" "The one sentence a procedure must satisfy, rendered into its wrappers." "Markdown"
                         demo-template = component "Demo Template" "The starting HTML template with a managed region every demo is built on." "HTML"
                     }
@@ -125,6 +123,16 @@ workspace "jsdotnet-devbook" {
                 }
             }
 
+            group "Sequencer" {
+                delivery-backlog = container "delivery-backlog" "The order a run follows, answered from the Factory in the Backlog desktop app." "MCP server" {
+                    proxy-server = component "Proxy Server" "The stdio server that forwards the sequencer's calls to the endpoint inside the running Backlog app." "MCP server"
+                    endpoint = component "Endpoint" "The Backlog address and the delivery grant's token, resolved as the Backlog surface resolves them." "Node.js"
+                    factory-contract = component "Factory Contract" "The building blocks, required or optional, their outcomes, the lane shape, the gate kinds, and the rules a configuration meets." "Markdown, JSON Schema"
+                    default-lanes = component "Default Lanes" "The feature, bug, and spec lanes Backlog seeds a repository's configuration from." "JSON"
+                    conformance-vectors = component "Conformance Vectors" "Valid and invalid configurations Backlog's own tests must agree with." "JSON"
+                }
+            }
+
             group "Viewer" {
                 delivery-run-view = container "delivery-run-view" "A run drawn inside Claude Code from the files the surfaces write; not a surface." "Claude Code mod" {
                     register-module = component "Register Module" "Polls the run files, infers what they leave out, and draws the pane, band, rows, status line, and gate alerts." "TypeScript"
@@ -185,6 +193,7 @@ workspace "jsdotnet-devbook" {
         marketplace.delivery -> marketplace.delivery-surface-collector "Reports a run and exports" "delivery.surface.lifecycle@1, export@1"
         marketplace.delivery -> marketplace.delivery-surface-backlog "Reports a run" "delivery.surface.lifecycle@1"
         marketplace.delivery -> marketplace.delivery-surface-canvas "Renders a diagram or a document" "delivery.surface.render@1"
+        marketplace.delivery -> marketplace.delivery-backlog "Asks for the next step and holds the gates it returns" "delivery.sequencer@1"
         marketplace.delivery-run-view -> marketplace.delivery-surface-dashboard "Reads its run files" "file"
         marketplace.delivery-run-view -> backlog "Reads the run files the app writes" "file"
         marketplace.devbook-config-view -> marketplace.devbook-config "Repeats its stamp and retired-key tables" "copied tables"
@@ -200,6 +209,10 @@ workspace "jsdotnet-devbook" {
         marketplace.delivery-schedule.scheduler-resolution -> claude-code "Creates, updates, and fires a routine per selected schedule" "the live session's scheduler"
         marketplace.delivery-schedule.scheduler-resolution -> copilot "Creates, updates, and fires an automation per selected schedule" "the live session's scheduler"
         marketplace.delivery-surface-backlog.proxy-server -> backlog "Forwards each call to /mcp inside the app" "streamable HTTP, loopback"
+        marketplace.delivery-backlog.proxy-server -> backlog "Forwards each sequencer call to /mcp inside the app" "streamable HTTP, loopback"
+        backlog -> marketplace.delivery-backlog.factory-contract "Checks every configuration it saves against"
+        backlog -> marketplace.delivery-backlog.default-lanes "Seeds a repository's configuration from"
+        maintainer -> backlog "Arranges the factory configuration and answers gates through its notifications"
         marketplace.devbook-config-view.register-module -> repository "Reads .devbook/config.json of every repository on the machine" "file"
 
         # devbook
@@ -214,13 +227,12 @@ workspace "jsdotnet-devbook" {
         marketplace.devbook.reconciler -> marketplace.devbook.devbook-folder "Adopts and drops"
         marketplace.devbook.reconciler -> marketplace.devbook.scenario-tools "Materializes"
         marketplace.devbook.reconciler -> marketplace.devbook.tech-inventory "Materializes"
-        marketplace.devbook.code-model -> marketplace.devbook.c4-model "Writes the code level of, under c4/generated/"
-        marketplace.devbook.c4-generators -> marketplace.devbook.c4-model "Writes the generated includes of"
         marketplace.devbook.unit-lister -> marketplace.devbook.reference-graph "Reads the units and groups off"
         marketplace.devbook.spec-converter -> marketplace.devbook.unit-lister "Takes its unit and group scope from"
         marketplace.devbook.spec-converter -> marketplace.devbook.chapter "Writes, in its folder's shape"
         marketplace.devbook.procedure -> marketplace.devbook.goal "Carries"
         marketplace.devbook.procedure -> marketplace.devbook.demo-template "Builds a demo on"
+        marketplace.devbook.procedure -> marketplace.devbook.c4-model "Writes the generated levels of, as c4-containers, c4-components, and c4-code"
         marketplace.devbook.reconciler -> marketplace.devbook.procedure "Seeds, wraps, and stamps"
         marketplace.devbook.reconciler -> marketplace.devbook.demo-template "Seeds"
 
@@ -290,6 +302,10 @@ workspace "jsdotnet-devbook" {
         marketplace.delivery-surface-canvas.canvas-transport -> marketplace.delivery-surface-canvas.view "Pushes changes to the open page of"
 
         # Viewers
+        marketplace.delivery.flow-runner -> marketplace.delivery-backlog.proxy-server "Asks for the next step" "delivery.sequencer@1"
+        marketplace.delivery-backlog.proxy-server -> marketplace.delivery-backlog.endpoint "Resolves the app's address and token through"
+        marketplace.delivery-backlog.default-lanes -> marketplace.delivery-backlog.factory-contract "Conforms to"
+        marketplace.delivery-backlog.conformance-vectors -> marketplace.delivery-backlog.factory-contract "Exercise every rule of"
         marketplace.delivery-run-view.register-module -> marketplace.delivery-run-view.state-contract "Keeps its state in the shape of"
         marketplace.delivery-run-view.register-module -> marketplace.delivery-run-view.gate-sound "Plays on a gate alert"
         marketplace.delivery-run-view.register-module -> marketplace.delivery-surface-dashboard.run-record "Polls" "file"
@@ -318,7 +334,7 @@ workspace "jsdotnet-devbook" {
             autolayout lr
         }
 
-        component marketplace.devbook "devbook-procedures" "The five procedures, their goal, and the demo template devbook seeds." {
+        component marketplace.devbook "devbook-procedures" "The eight procedures, their goal, and the demo template devbook seeds." {
             include marketplace.devbook.procedure marketplace.devbook.goal marketplace.devbook.demo-template marketplace.devbook.reconciler marketplace.delivery.phase
             autolayout lr
         }
@@ -398,6 +414,11 @@ workspace "jsdotnet-devbook" {
             autolayout lr
         }
 
+        component marketplace.delivery-backlog "delivery-backlog" "The proxy, the endpoint it resolves, and the contract, lanes, and vectors Backlog reads." {
+            include *
+            autolayout lr
+        }
+
         component marketplace.delivery-run-view "delivery-run-view" "The register module, its state, and its sound." {
             include *
             autolayout lr
@@ -428,6 +449,16 @@ workspace "jsdotnet-devbook" {
             marketplace.delivery -> marketplace.devbook-skills "Writes the pull request description with pr-body"
             marketplace.delivery -> github "Opens the pull request and reports back"
             marketplace.delivery -> marketplace.delivery-surface-dashboard "Finishes the run"
+        }
+
+        dynamic marketplace "a-factory-run" "One flow-code run that follows the factory configuration Backlog holds for its repository." {
+            maintainer -> marketplace.delivery "Asks for a change"
+            marketplace.delivery -> marketplace.delivery-backlog "Gets the configuration and starts the run on its version"
+            marketplace.delivery-backlog -> backlog "Forwards the call"
+            marketplace.delivery -> marketplace.delivery-backlog "Completes each step and gets the next, in the lane Scope's kind picked"
+            maintainer -> backlog "Answers Personal Validation through a notification, unless the stand-in does"
+            marketplace.delivery -> marketplace.delivery-backlog "Takes the gate's answer from wait_gate"
+            marketplace.delivery -> github "Opens the pull request and reports back"
         }
     }
 }

@@ -70,9 +70,9 @@ reconcile the adopted procedures below. The protocol is in
 `scaffold arc42/`, `scaffold domain/`, `set up tech/` for `init`; `devbook update`,
 `devbook sync`, `upgrade devbook`, `run devbook migrations` for `update`
 
-### Procedures: `run`, `capture`, `diagnose`, `estimate`, `prototype`
+### Procedures: `run`, `capture`, `diagnose`, `estimate`, `prototype`, and the C4 levels
 
-The five procedures every repository has and no plugin can write. One product runs
+The eight procedures every repository has and no plugin can write. One product runs
 `aspire start`, the next `docker compose up`; one has tracing, the next has screenshots. What
 never varies is what each procedure is *for*, so devbook fixes the goal and seeds the
 procedure:
@@ -84,6 +84,7 @@ procedure:
 | `diagnose` | Name the cause of an observed issue and prove it — a log line, a trace span, a breakpoint's state — without handing the person a debugger, and leave nothing behind in the change | where the logs live, which debugger reaches the app, how a reproduction is set up |
 | `estimate` | Return story points off 1/2/3/5/8/13/21 per unit of work, sized against the repository's reference examples, naming the reference each was compared with | the reference table of finished work per value, and its calibration |
 | `prototype` | Settle a design question stated in one sentence with one throwaway standalone HTML file — a state model to drive, or structurally different variants on the repository's demo template — and answer it in one line kept out of the file; never merged, writing into no `.devbook/` folder and no source file | where the domain model, design system, Storybook, and prototypes live, what a prototype shows |
+| `c4-containers`, `c4-components`, `c4-code` | Write one generated C4 level under `.devbook/arc42/c4/generated/` — `containers.dsl`, `components.dsl`, or `code.dsl` with a Mermaid diagram per component — and report what has no mapping, description, or `domain/` alias; or skip the level and say so | the source each level reads and the generator that reads it — for .NET and Aspire, the `app-defaults` skill of the same name |
 
 A repository adopts them in `devbook:init` beside the folders, and `devbook:update` reconciles
 them in the same pass; `components.devbook.procedures.adopted` records which. Each lands as
@@ -91,7 +92,8 @@ one editable copy under `.agents/skills/<name>.md` with a managed wrapper per ho
 the goal — except `run`, whose body is Claude Code's project recipe at
 `.claude/skills/run-<name>/SKILL.md`, written by `/run-skill-generator`, with a Copilot twin at
 `.github/skills/run/SKILL.md`. Edit the copy and it is yours: its hash matches no release, so
-every later reconcile reports it and leaves it alone. With `prototype` and `design/` both
+every later reconcile reports it and leaves it alone. The three `c4-*` are offered only with
+`arc42/`, and `c4-update` invokes them. With `prototype` and `design/` both
 adopted, the starting demo template lands at `.devbook/design/demo-template.html`. The shape,
 the goal, and what lands where are
 [`assets/procedures/skill-wrappers.md`](assets/procedures/skill-wrappers.md).
@@ -126,12 +128,11 @@ check, never the writer.
 
 ### Skill: `c4-update`
 
-Regenerates the C4 container, component, and code levels of `arc42/`'s workspace from code: it
-starts its own isolated instance of the Aspire AppHost, captures `aspire describe --format
-mermaid`, stops that instance, and runs the two `devbook-c4` generators into
-`.devbook/arc42/c4/generated/`. The code level comes from `tools/devbook-c4/code-model/`, a .NET
-console that loads a solution with Roslyn and writes one Mermaid class diagram per component of
-its aggregate roots, entities, and value objects, with the `image` views that show them. It
+Regenerates the C4 container, component, and code levels of `arc42/`'s workspace by invoking
+the repository's `c4-containers`, `c4-components`, and `c4-code` procedures, each writing its
+level into `.devbook/arc42/c4/generated/`. devbook ships no generator: a level whose procedure
+is absent, or whose recipe has no source, is skipped and said so. A .NET and Aspire repository's
+recipes name the `app-defaults` skills of the same names. It
 lists what has no mapping, no description, or no `domain/` alias for a person, runs the check,
 and lands nothing: the `arc42/` flow or a schedule carries the files.
 
@@ -449,26 +450,6 @@ The inventory scripts emit deterministic JSON from repository manifests. Use the
 as the source of truth for package-derived `tech/` facts; use repository analysis
 for technologies that do not appear in package manifests.
 
-### Tooling: `devbook-c4`
-
-```bash
-node tools/devbook-c4/containers.mjs --root . --describe describe.mmd [--check]
-node tools/devbook-c4/components.mjs --root . [--check]
-```
-
-Two generators `c4-update` runs from the plugin itself; neither is materialized into a
-repository. `containers.mjs` reads the Mermaid flowchart `aspire describe --format mermaid`
-prints, and the hand-written `.devbook/arc42/c4/aspire-map.json`, which drops a resource or
-names the `<system>.<container>` identifier the rest of the workspace knows its container by
-(resources sharing one fold into it), and writes
-`containers.dsl`. `components.mjs` reads every `.csproj` with no build and each building
-block's `c4` and `code`, and writes `components.dsl`: a component per block holding a project,
-tagged with its projects' optional `<C4Tags>` — comma-separated, from the project that gives
-the description, else the first that has one — and
-a relationship per `ProjectReference` between two blocks. Each file reopens its parents with
-`!element`, so `workspace.dsl` includes it after them. `--check` writes nothing and exits `1`
-when the committed file differs. Each reports to stderr what has no mapping or description.
-
 ### Tooling: `scenarios`
 
 ```bash
@@ -566,7 +547,9 @@ context map into the C4 workspace — each context's deployment and relationship
 `arc42/08-crosscutting-concepts.md` — sets `c4` on each `context.md`, rewrites every
 reference to the map, and deletes it; the nineteenth is `039-no-derived-index`, which deletes
 what the retired `devbook-derived` materialized and still hashes to what landed, the generated
-`_meta/` folders under `.devbook/`, and the `components.derived` stamp.
+`_meta/` folders under `.devbook/`, and the `components.derived` stamp; the twentieth is
+`040-c4-procedures`, which writes a recipe naming the `app-defaults` skill and adopts the
+procedure for each C4 level the retired generators left under `c4/generated/`.
 `001-start-is-run`, `002-debug-is-diagnose`, `003-show-removed`, and
 `004-start-binding-is-run` shipped in `devbook-procedures` and moved here with it under their
 shipped ids, because a ledger id is never renamed: they rewrite the old entry, so ledger order
@@ -715,7 +698,9 @@ left in a chapter is an error the same migration deletes, open or resolved, and
 `annotations.json` is no longer written. 39 drops `domain/`'s `context-map.md` for the C4
 workspace: the `context-map` file type, the `bounded-context` chapter type, and `deployment`
 are errors naming `039-context-map-joins-c4`, which moves them, and a `context.md` names
-the element that hosts its context in `c4`.
+the element that hosts its context in `c4`. 40 changes no chapter: each generated C4 level
+is a procedure, `c4-containers`, `c4-components`, or `c4-code`, in `procedures.adopted`, and
+`040-c4-procedures` adopts one wherever its level was already generated.
 
 ## Folder structure
 

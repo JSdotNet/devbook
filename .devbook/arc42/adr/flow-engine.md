@@ -1,8 +1,8 @@
 # Flow Engine
 
 ```meta
-date: 2026-11-11
-related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/05-building-block-view.md#roles-and-services", ".devbook/arc42/05-building-block-view.md#stack-config", ".devbook/arc42/08-crosscutting-concepts.md#phase", ".devbook/arc42/08-crosscutting-concepts.md#gate", ".devbook/arc42/08-crosscutting-concepts.md#tracker", ".devbook/arc42/08-crosscutting-concepts.md#role", ".devbook/arc42/08-crosscutting-concepts.md#mcp-server", ".devbook/arc42/building-blocks/delivery-pr-lane.md#pull-request-lane", ".devbook/arc42/adr/configuration.md", ".devbook/arc42/adr/plugin-boundaries.md", ".devbook/arc42/adr/releases.md"]
+date: 2026-12-03
+related: [".devbook/arc42/09-architecture-decisions.md", ".devbook/arc42/adr/sequencer.md", ".devbook/arc42/05-building-block-view.md#roles-and-services", ".devbook/arc42/05-building-block-view.md#stack-config", ".devbook/arc42/08-crosscutting-concepts.md#phase", ".devbook/arc42/08-crosscutting-concepts.md#gate", ".devbook/arc42/08-crosscutting-concepts.md#tracker", ".devbook/arc42/08-crosscutting-concepts.md#role", ".devbook/arc42/08-crosscutting-concepts.md#mcp-server", ".devbook/arc42/building-blocks/delivery-pr-lane.md#pull-request-lane", ".devbook/arc42/adr/configuration.md", ".devbook/arc42/adr/plugin-boundaries.md", ".devbook/arc42/adr/releases.md"]
 c4: ["marketplace.delivery.flow", "marketplace.delivery.flow-runner", "marketplace.delivery.phase", "marketplace.delivery.gate"]
 c4-touches: ["marketplace.delivery.stack-config", "marketplace.delivery.pull-request-lane"]
 ```
@@ -56,7 +56,9 @@ flowchart LR
   differed, and those are now the work `implement` does for that kind. A kind changes what
   happens inside `implement` and how deep `verify` goes, never which phases run, so a `config`
   change also gets review and Build & Test, where a broken workflow file fails. Only `plan` is
-  limited to a kind, `create`. `flow-spec` keeps its own shorter tier.
+  limited to a kind, `create`. `flow-spec` keeps its own shorter tier. This holds for the
+  built-in order. Where a [sequencer](sequencer.md) answers with a factory configuration, the
+  kind picks a lane, and a lane may run other phases.
 - **`scope` merges three phases.** Scope Discovery, Specification & Architecture Intake, and
   Context Loading all answered *what exactly are we doing, and what do we need to know*. One
   phase derives the kind and the acceptance criteria, records the seams `implement` tests at,
@@ -144,8 +146,10 @@ restates none of devbook's rules — it loads the repository's own instruction f
 ```meta
 ```
 
-- A per-repository stage definition in config, and an open phase list: a stage is a prompt,
-  not a program, and a stage DSL either drops the prose or buries paragraphs in JSON.
+- An open phase list: a stage is a prompt, not a program, and a stage DSL either drops the
+  prose or buries paragraphs in JSON. A per-repository order, rejected here too until
+  2026-12-03, is now the [sequencer](sequencer.md)'s lanes, built only from the blocks this
+  engine ships and carrying no prompt text.
 - Keeping `flow-update-packages` and `flow-project` as flows: three maps and three routing
   targets for one shape.
 - Review as a qualifier of implement (`phase-implement:review`): a qualifier inherits the
@@ -174,6 +178,7 @@ restates none of devbook's rules — it loads the repository's own instruction f
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-03 | Two bullets superseded by the [sequencer](sequencer.md): a per-repository order is no longer rejected, as lanes over the closed block list that a sequencer holds outside the repository, and a kind may change which phases run by picking its lane. Both stay true of the built-in order, which a run without a sequencer or a configuration follows unchanged. | A team that plans its work in Backlog wanted to see and change the order there; the closed list and the fixed gate still bound what it may change. |
 | 2026-11-11 | Every run with a change set reaches Personal Validation with a draft pull request: the handback commits whatever `policy.commit.at` says, pushes, and opens the draft or pushes to the one a revise round already has, listing it first in the stage's `links`. `create-pr` fills it in and marks it ready for review; a decline closes it and keeps the branch. The gate now guards *ready for review*, not the pull request itself. No migration: no key changes, and `manual` keeps its meaning wherever no draft can open. | A handback read away from the machine — a phone notification — linked only to local URLs and files. A draft is reachable from anywhere and asks nobody to review, the rule the issue sweep's drafts already follow. |
 | 2026-10-28 | Verify drives the browser through the Playwright CLI (`playwright-cli`, run through the shell) instead of the `playwright` MCP server, which leaves the engine's default servers; `phase-verify` defaults to `aspire` alone, and a missing CLI blocks Verify as a missing server did. The capture procedure, the MCP templates, and `devbook-config:init` follow. No migration: a repository's MCP files are its own, and a `playwright` id it still names resolves to nothing, reported once. | The CLI records video and traces, which the MCP server never exposed, and keeps snapshots on disk instead of in the context driving the scenarios. |
 | 2026-10-13 | The engine no longer derives a branch from a change: every run works on the branch it was started on and ends in its own pull request, and the tracker names no branch and holds no pull request back. Both git workflows go with it — `single-branch`'s `change/<name>` and `proposal-first`'s per-step branches — along with the `workflow` stamp field, a proposal's `Workflow:` line, and a step's `branch:` and `PR:` lines. The tracker reads a step's state off its ticks and the close's off the archive; `apply` builds every open step unless the caller names one. What one pull request carries — a change's proposal alone, the whole change, or one step of Backlog's plan — is decided per case by whoever starts the run, never in a repository. Migration `002-no-git-workflow` in `devbook-openspec`. | A per-repository default chose for every change what only the one planning it can judge, and a single tracker binding could not serve a plan and a whole change side by side. |

@@ -72,7 +72,7 @@ whose install rewrites content the repository authored, which is devbook alone:
 | `pluginVersion` | The devbook release that last reconciled this repository. |
 | `contractVersion` | The schema contract the repository is on, for reporting. A migration runs on its id being absent from the ledger, never on a version comparison — which is why most upgrades reconcile to nothing. |
 | `adopted` | Which devbook folders this repository maintains, without the leading dot — `changes` for the change folder. A migration's `appliesTo` is read against this list, and `procedures` in it matches whenever `procedures.adopted` — or, before `027-procedures-in-devbook`, a `components.devbook-procedures` entry — names any procedure. |
-| `procedures.adopted` | Which repository-owned procedures — `run`, `capture`, `diagnose`, `estimate`, `prototype` — this repository adopted. Their files sit in `materialized` like any other copy. |
+| `procedures.adopted` | Which repository-owned procedures — `run`, `capture`, `diagnose`, `estimate`, `prototype`, `c4-containers`, `c4-components`, `c4-code` — this repository adopted. Their files sit in `materialized` like any other copy. |
 | `materialized` | Every file devbook copied in, and the one section it wrote, with the release it came from and the hash it had when it landed. |
 | `managed: false` | The repository has taken ownership of that copy. Report drift on it; never write to it. |
 

@@ -51,7 +51,7 @@ another block or a repository conforms to.
 | --- | --- | --- |
 | `flow-code`, `flow-spec` | skills, the two flows | A person routing one unit of work, `start-session-from-issue`, or a higher layer's worker or schedule entry point |
 | `phase-update-base`, `phase-scope`, `phase-plan`, `phase-implement`, `phase-review`, `phase-build-test`, `phase-verify`, `phase-spec-check`, `phase-ready`, `phase-personal-validation`, `phase-create-pr`, `phase-report-back`, `phase-summary`, `phase-drafting`, `phase-check-review` | skills, one per phase | The flow-runner, in the flow's phase order, never a person directly |
-| `push-branch`, `update-pr-branch`, `fix-pr-checks`, `pr-merge-ready` | skills, the pull-request lane | A person, on a change from a flow or not; `pr-merge-ready` uses the other three |
+| `push-branch`, `update-pr-branch`, `fix-pr-checks`, `pr-merge-ready` | skills, the pull-request lane | A person, on a change from a flow or not; `pr-merge-ready` uses the other three. At Dark, a ship event starts `fix-pr-checks`, `update-pr-branch`, or `pr-merge-ready` as a ship block |
 | `start-session-from-issue`, `sre-alerts-to-work-items` | skills, tracker entry points | A person, through the bound tracker |
 | `init` | skill | A person, or `devbook-config:init` during a fan-out |
 | `update` | skill | A person, or `devbook-config:update` during a fan-out |
@@ -59,6 +59,7 @@ another block or a repository conforms to.
 | `runner-low`, `runner-medium`, `runner-high`, `runner-xhigh`, `runner-max` | agents in `runners/`, the effort runners, listed in the Claude manifest only | The flow-runner, when a phase's configured effort overrides its skill's own default |
 | `SessionStart` | hook, `hooks/hooks.json` and `hooks.json` | Either host, when a session opens |
 | `engine-contract.md`, `surface-contract.md`, `flow-phases.md`, `capture-contract.md`, `scenario-page-check.md`, `flow-execution-model.md`, `phase-resolution.md`, `smell-baseline.md`, `tdd-rules.md`, `implement-kinds.md`, `config.schema.json` | contracts under `resources/` | A surface, a repo-native `flow-*`, a bound agent or skill, and `devbook-config`, by path or by name |
+| `delivery.sequencer@1`, with the blocks it arranges and the closed outcome set each reports | capability named in `engine-contract.md`, answered by a provider | A provider such as [delivery-backlog](delivery-backlog.md), found by the flow-runner in the live tool list |
 
 Each phase skill is described in [delivery-phases](delivery-phases.md#interfaces), and each
 lane skill in [delivery-pr-lane](delivery-pr-lane.md#interfaces). The rest are below.
@@ -447,7 +448,7 @@ devbook folder present, which is why the file could move there at all.
 | A model or an effort in the committed file is a team default, and an overlay's value wins | `check.mjs --print` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
 | An overlay never carries the `id` that located it | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
 | A flow reads its effective configuration from `check.mjs --print`, never by merging layers itself; a refused layer prints nothing | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
-| An overlay may not weaken what the committed file requires: the pull request, the QA ceiling, Personal Validation, and the scenarios policy are locked | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
+| An overlay may not weaken what the committed file requires: the pull request, the QA ceiling, Personal Validation, the scenarios policy, and the autonomy ceiling are locked | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
 
 The config owns two value objects: Policy Switch, and the Binding that follows.
 
@@ -525,12 +526,37 @@ at a time, because a forked `implement` cannot be relied on to fork the reviewer
 the commit point: a phase handing back is where the change set is committed when policy says
 so. That keeps a run's history legible without every agent knowing it is being recorded.
 
+On Claude Code it decides the order once, before the run starts: a `delivery.sequencer@1`
+provider that answers a configuration hands it each next step, and with none it follows the
+built-in order and says why. It still runs every block itself, resolves each step's fields as
+it resolves a `phases` entry, and holds every gate, so the [sequencer record](../adr/sequencer.md)
+changes who picks the next step and nothing else.
+
+```mermaid
+flowchart TD
+    cfg["stack config resolved"] --> host{"Claude Code, a provider, and a configuration?"}
+    host -->|no| builtin["built-in order, said once"]
+    host -->|yes| start["Update Base, Scope: the kind picks the lane"]
+    start --> step["run the step the provider answers"]
+    step --> done["complete_step with the block's outcome"]
+    done -->|"next step"| step
+    done -->|"a gate"| gate["hold it: decide_gate or wait_gate"]
+    gate --> step
+    done -->|"provider stops answering"| blocked["blocked, never the built-in order"]
+```
+
 | Invariant | Enforced at | Evidence |
 | --- | --- | --- |
 | One runner per run, holding the session for the run's whole length | the flow-runner | untested |
+| The order is decided once per run, and a run on a configuration never falls back to the built-in order | the flow-runner | untested |
+| Under a sequencer the provider takes every edge; the runner reports each block's outcome and never picks the next step | the flow-runner | untested |
+| A gate skipped by its condition stays listed with that condition and leaves `approval` `pending` | the flow-runner | untested |
+| A stand-in's answer at Personal Validation counts only at an effective `factory` or `dark`, and is recorded as `by: stand-in` with its provider and model | the flow-runner | untested |
 | It runs Update Base first, resolves each phase's fields most specific key first and then the session, and tracks the run against the surface | the flow-runner | untested |
 | A phase whose configured effort overrides its skill's default runs inside `runner-<effort>` on Claude Code, and on the session's effort on Copilot | the flow-runner | untested |
 | `implement` and `review` alternate per slice as two forks, each one level deep | the flow-runner | untested |
+| A lane set `together` reviews a slice from a tree written through a temporary index, so the repository's index and worktree stay untouched and a later edit never reaches the snapshot | `tools/slice-snapshot/snapshot.mjs` | `unit:node:plugins/delivery/tools/slice-snapshot/snapshot.test.mjs` |
+| Under `together`, a slice's blockers reach `implement` when the slice it is building ends, within the same round budget | the flow-runner | untested |
 | Personal Validation always runs inline with the runner | the flow-runner | untested |
 | The ready check and the gate are the runner's, never anything an agent bound to a phase can be | the flow-runner | untested |
 | The commit point is a phase handing back, when policy says so | the flow-runner | untested |
@@ -740,7 +766,9 @@ flowchart TD
   be configured away.
 - **Review runs in tandem with implement, per slice, before Build & Test.** A slice is
   implemented, reviewed, and its blockers fixed before the next one starts, so the suites run
-  once, over reviewed code.
+  once, over reviewed code. A [sequencer](../adr/sequencer.md) lane set `together` overlaps
+  the two instead: Review reads a snapshot of the finished slice while Implement builds the
+  next, and its blockers reach Implement when that slice ends.
 - **`spec-check` runs before the gate.** The approval sees the drift, and an updating skill's
   chapter edits land in the change set the person approves rather than after the review.
 - **The ready check sends missing work back rather than stopping.** It reads what review,
@@ -961,6 +989,7 @@ prose, cites each external fact itself or marks it open, and offers no retro.
 | [delivery-surface-canvas](delivery-surface-canvas.md#dependencies) | Conformist to a Published Language | Implements `.render@1` only | Same contract, one group | A caller resolves each group separately, so an unanswered group renders nowhere rather than finding a stub. |
 | [delivery-surface-collector](delivery-surface-collector.md#dependencies) | Conformist to a Published Language | Implements `.lifecycle@1` and `.export@1` | Same contract, two groups | The same. Its absent render group is a declaration, not an omission. |
 | [devbook-config](devbook-config.md#dependencies) | Conformist, read-only | Reads the engine keys, every phase entry, every binding, every gate, and the `skills/` folder on disk | The config schema and the skill naming convention | The engine keys keep their shape and the `flow-*` / `phase-*` prefixes keep their meaning. It writes the engine keys and nothing else. |
+| [delivery-backlog](delivery-backlog.md#dependencies) | Conformist to a Published Language | Answers `delivery.sequencer@1` from Backlog's Factory | `resources/engine-contract.md`, **The Sequencer** | The six operation names, the block ids, and each block's outcome set. A skipped gate is never an approval, and a stand-in answers Personal Validation only up to `policy["autonomy.ceiling"]`. |
 | A repo-native `flow-*` skill | Open Host Service | Declares its own phase ids and reads the phase contracts by name | `resources/flow-phases.md`, `resources/engine-contract.md`, `resources/surface-contract.md` | The phase vocabulary is stable, and a repo-native skill takes precedence for what it covers. |
 
 - **Every binding row is a dependency this block refused to declare, and each refusal has the

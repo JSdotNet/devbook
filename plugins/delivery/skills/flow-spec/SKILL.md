@@ -23,6 +23,10 @@ per `resources/phase-resolution.md`:
 back to `phase-drafting` while not ready → `phase-personal-validation` → `phase-create-pr` →
 `phase-report-back` → `phase-summary`
 
+This is the built-in order. On Claude Code, a `delivery.sequencer@1` provider that answers a
+configuration sets the order instead — the lane its kind picks — and a run never falls back
+mid-run: **Under a Sequencer** in `agents/flow-runner.agent.md`.
+
 - **Scope** settles the folder and the kind. For `arc42/`: chapter content, a decision record,
   a debt record, or a proposal, which is a decision record in `proposed` status. A folder the
   repository has not adopted stops the run there: adopting one is devbook's own `init` or

@@ -39,11 +39,10 @@ worktree and is refused.
 4. **Resolve the local scheduler.** None: print each enabled bundle's prompt with its cron and
    continue at step 6.
 5. **Sync.** Match on `All repos · <title>`. An enabled bundle is created or updated with its
-   body as the prompt, `{{name}}` and `{{title}}` substituted, without the preamble or the
-   pickup gate, weekend and weekday bundles alike. Its cron is local time and is not converted. Its worktree option is off: the
+   body as the prompt, `{{name}}` and `{{title}}` substituted, without the preamble,
+   weekend and weekday bundles alike. Its cron is local time and is not converted. Its worktree option is off: the
    bundle's skill assembles each job's prompt at run time per the contract's *The Prompt*, and
-   has the preamble's rule 1 take its `worktree add` branch, since no job starts in a worktree
-   of its own repository. A catalog bundle
+   the preamble's rule 1 adds each job a worktree of its own repository. A catalog bundle
    not enabled has its routine set `enabled: false`; any other `All repos` title is left alone.
 6. **Retire** the per-repository routines left for a job, and only those. Read the reports of the bundle routine's
    finished runs, from its run log or session. A job ran in a repository when a report's

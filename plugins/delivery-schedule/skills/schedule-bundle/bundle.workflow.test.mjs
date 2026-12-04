@@ -81,7 +81,6 @@ test("runs only the jobs a repository selects, and assembles each prompt without
   assert.ok(prompt.startsWith('You are the scheduled run "Title of devbook-validate" for JSdotNet/devbook, cloned at `D:/Repos/devbook`, base main, branch schedule/devbook-validate/.'));
   assert.ok(prompt.includes("Run the devbook-validate skill for JSdotNet/devbook."));
   assert.match(prompt, /\nMode: bundle\n/);
-  assert.match(prompt, /take the `worktree add` branch/);
   assert.match(prompt, /draft pull request, never ready for review/);
   assert.match(prompt, /read its own `AGENTS\.md` and `CLAUDE\.md`/);
   assert.ok(!prompt.includes("{{"), "every placeholder is substituted");
@@ -151,7 +150,7 @@ test("checks each job's precondition before any subagent starts", async () => {
   assert.equal(cell(result, "o/a", "devbook-verify").state, "done");
 });
 
-test("C4 update: skipped with no arc42/ folder or no .csproj, run as a writer after devbook validate otherwise", async () => {
+test("C4 update: skipped with no arc42/ folder or no C4 procedure, run as a writer after devbook validate otherwise", async () => {
   const facts = (extra) => ({ devbook: true, tech: true, arc42: true, c4: true, units: true, nuget: true, ...extra });
   const { result, seen } = await run({
     checkouts: ["D:/a", "D:/b", "D:/c"],
@@ -163,7 +162,7 @@ test("C4 update: skipped with no arc42/ folder or no .csproj, run as a writer af
   });
   assert.equal(cell(result, "o/a", "c4-update").state, "skipped");
   assert.equal(cell(result, "o/a", "c4-update").reason, "no `arc42/` folder");
-  assert.equal(cell(result, "o/b", "c4-update").reason, "no C4 source: no `.csproj`");
+  assert.equal(cell(result, "o/b", "c4-update").reason, "no C4 procedure adopted");
   assert.ok(!seen.starts.includes("c4-update:o/a") && !seen.starts.includes("c4-update:o/b"));
   assert.equal(cell(result, "o/c", "c4-update").state, "done");
   const mine = seen.starts.filter((l) => l.endsWith(":o/c")).map((l) => l.split(":")[0]);
@@ -392,7 +391,7 @@ test("a writer's prompt checks the cross-bundle lock before rule 1 and holds it 
   assert.match(prompt, /write it as `saturday-code-health package-update <now, ISO UTC>`/);
   assert.match(prompt, /before you return, whatever the outcome, a usage limit and a failure included, delete it when it still names `saturday-code-health package-update`/);
   assert.match(prompt, /delete the lock, then return the outcome `usage-limit`/);
-  assert.ok(prompt.indexOf("cross-bundle lock") < prompt.indexOf("In rule 1, take the `worktree add` branch"));
+  assert.ok(prompt.indexOf("cross-bundle lock") < prompt.indexOf("read its own `AGENTS.md`"));
 });
 
 test("a reader neither waits on nor takes the cross-bundle lock, and every job retries git's own lock files", async () => {

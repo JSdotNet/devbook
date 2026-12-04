@@ -1,0 +1,16 @@
+{
+  "name": "delivery-backlog",
+  "version": "1.38.1",
+  "description": "The order a delivery run follows, answered from the Factory in the Backlog desktop app. A stdio MCP server that forwards the delivery.sequencer@1 operations (get_configuration, start_run, next_step, complete_step, wait_gate, decide_gate) to the MCP endpoint inside the running app, with a token the app's broker mints for its Backlog delivery grant, and passes Backlog's answers and refusals through unchanged; with Backlog closed or holding no configuration, get_configuration answers none and the run keeps the built-in order. Ships the factory contract and its schema, the default Feature, Bug and Spec lanes Backlog seeds from, and the conformance vectors Backlog's checker must agree with. Writes nothing into a repository; Copilot keeps the built-in order.",
+  "author": {
+    "name": "Job Schepers"
+  },
+  "license": "MIT",
+  "keywords": [
+    "sequencer",
+    "factory",
+    "backlog",
+    "mcp",
+    "proxy"
+  ]
+}
