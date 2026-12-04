@@ -70,9 +70,9 @@ reconcile the adopted procedures below. The protocol is in
 `scaffold arc42/`, `scaffold domain/`, `set up tech/` for `init`; `devbook update`,
 `devbook sync`, `upgrade devbook`, `run devbook migrations` for `update`
 
-### Procedures: `run`, `capture`, `diagnose`, `estimate`, `prototype`, and the C4 levels
+### Procedures: `run`, `capture`, `diagnose`, `estimate`, `prototype`, the C4 levels, and `test-evidence`
 
-The eight procedures every repository has and no plugin can write. One product runs
+The nine procedures every repository has and no plugin can write. One product runs
 `aspire start`, the next `docker compose up`; one has tracing, the next has screenshots. What
 never varies is what each procedure is *for*, so devbook fixes the goal and seeds the
 procedure:
@@ -85,6 +85,7 @@ procedure:
 | `estimate` | Return story points off 1/2/3/5/8/13/21 per unit of work, sized against the repository's reference examples, naming the reference each was compared with | the reference table of finished work per value, and its calibration |
 | `prototype` | Settle a design question stated in one sentence with one throwaway standalone HTML file — a state model to drive, or structurally different variants on the repository's demo template — and answer it in one line kept out of the file; never merged, writing into no `.devbook/` folder and no source file | where the domain model, design system, Storybook, and prototypes live, what a prototype shows |
 | `c4-containers`, `c4-components`, `c4-code` | Write one generated C4 level under `.devbook/arc42/c4/generated/` — `containers.dsl`, `components.dsl`, or `code.dsl` with a Mermaid diagram per component — and report what has no mapping, description, or `domain/` alias; or skip the level and say so | the source each level reads and the generator that reads it — for .NET and Aspire, the `app-defaults` skill of the same name |
+| `test-evidence` | Run the tests and say per test which chapter it proves, at which level, and whether it passed, as items of the evidence manifest `tools/devbook-meta/evidence-manifest.schema.json` fixes | the runner, its result format, and how a result maps to a `tests` link — the seed runs `dotnet test` with TRX |
 
 A repository adopts them in `devbook:init` beside the folders, and `devbook:update` reconciles
 them in the same pass; `components.devbook.procedures.adopted` records which. Each lands as

@@ -1,12 +1,13 @@
 # A procedure, in the repository
 
-`assets/procedures/skills/` holds eight procedures every repository has and no plugin can write: **run**,
+`assets/procedures/skills/` holds nine procedures every repository has and no plugin can write: **run**,
 how its application is built and comes up; **capture**, how evidence is taken; **diagnose**, how a cause is found inside the running
 application; **estimate**, how work is sized against the repository's own finished work; **prototype**, how a
 design question is settled with throwaway standalone HTML and its answer kept; and
 **c4-containers**, **c4-components**, and **c4-code**, how each generated level of the C4
 model is written from the code, per `.devbook/arc42/adr/c4-model.md` in devbook's own
-repository. Each
+repository; and **test-evidence**, how the tests run and each result is tied to the chapter
+it proves, as items of the evidence manifest that record fixes. Each
 is repository-specific by nature — one product runs `aspire start`, the next `docker compose
 up`; one has tracing, the next has screenshots; a 3 in one codebase is not a 3 in the next —
 and each has one goal that never varies. So devbook fixes the goal and seeds the procedure, in the shape
@@ -87,7 +88,9 @@ so the body lives there and Claude Code's `run` is the Claude wrapper:
 
 `components.devbook.procedures.adopted` in `.devbook/config.json` names them, without
 ceremony: a repository with nothing to start drops `run` and `diagnose`; one that takes
-no evidence drops `capture`; `estimate` and `prototype` need neither. The three `c4-*`
+no evidence drops `capture`; `estimate` and `prototype` need neither. `test-evidence` is
+offered beside the rest and never adopted unasked — no migration adopts it; without it the
+trace from a chapter stops at its `tests` link. The three `c4-*`
 procedures are offered only where `arc42/` is adopted, and `devbook:c4-update` is their caller. `devbook:init` asks
 beside the folders on a first run, and `devbook:update` never re-asks what the stamp answers.
 None is a dependency of anything: a caller that names one of these skills and finds it absent

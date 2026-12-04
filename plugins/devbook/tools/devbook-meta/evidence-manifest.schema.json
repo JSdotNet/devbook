@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JSdotNet/devbook/plugins/devbook/tools/devbook-meta/evidence-manifest.schema.json",
+  "title": "Evidence manifest, version 1",
+  "description": "The one index a run's evidence is read through: every item an evidence procedure produced, each naming the claim it backs, its kind, and its outcome. The trace, the pull request, a notification, and a viewer read this file, never a runner's own format. Validated by evidence-manifest.mjs, which implements exactly these rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "branch", "commit", "ranAt", "depth", "items"],
+  "properties": {
+    "version": { "const": 1 },
+    "branch": { "type": "string", "minLength": 1 },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "ranAt": { "type": "string", "format": "date-time" },
+    "depth": { "enum": ["full", "targeted", "startup-only", "skipped"] },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "outcome"],
+      "properties": {
+        "claim": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["test", "red-run", "journey", "screenshot", "sequence", "video", "log", "proof", "perf"] },
+        "role": { "enum": ["before", "after"] },
+        "path": { "type": "string", "minLength": 1 },
+        "outcome": { "enum": ["passed", "failed", "skipped", "captured"] }
+      }
+    }
+  }
+}

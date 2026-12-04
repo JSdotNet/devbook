@@ -1,6 +1,6 @@
 ---
 name: init
-description: 'Adopt devbook in a repository that has never had it: the .devbook/ folders and openspec/changes/, a starting chapter each, the procedure skills (run, capture, diagnose, estimate, prototype, and the three C4 levels), the checker and its CI workflow, the folder rules, its AGENTS.md section, and the stamp. Refused where components.devbook exists: run devbook:update. Use when: "devbook init", setting up devbook, scaffolding a devbook folder.'
+description: 'Adopt devbook in a repository that has never had it: the .devbook/ folders and openspec/changes/, a starting chapter each, the procedure skills (run, capture, diagnose, estimate, prototype, the three C4 levels, and test-evidence), the checker and its CI workflow, the folder rules, its AGENTS.md section, and the stamp. Refused where components.devbook exists: run devbook:update. Use when: "devbook init", setting up devbook, scaffolding a devbook folder.'
 user-invocable: false
 ---
 
@@ -20,7 +20,7 @@ init would ask again what the stamp already answers.
    stamp is adopted as found, never recreated.
 2. **Resolve.** Ask adoption as one question naming all five folders and the change folder; `ai/`'s stage set is a
    follow-up, asked only when `ai/` was adopted. Then ask which procedures to adopt, offering
-   all eight, the three `c4-*` only with `arc42/`; what each needs and what lands is `assets/procedures/skill-wrappers.md`. Adopt only folders the repository will
+   all nine, the three `c4-*` only with `arc42/`; what each needs and what lands is `assets/procedures/skill-wrappers.md`. Adopt only folders the repository will
    actually maintain — an empty devbook folder is worse than an absent one, and partial
    adoption is the normal case.
 3. **Plan.** Show the diff table and write nothing. Never skip this.

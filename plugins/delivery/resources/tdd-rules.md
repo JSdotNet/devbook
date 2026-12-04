@@ -54,7 +54,9 @@ one generic fetcher, so each mock returns one shape.
 ## The loop
 
 - **Red before green.** The failing test first, then only enough code to pass it — no code for
-  a test not yet written, no speculative feature.
+  a test not yet written, no speculative feature. Keep the red run's result file under the
+  worktree — through the repository's `test-evidence` procedure when it has one — so
+  `phase-build-test` records it.
 - **One seam per cycle.** One test, one minimal implementation, then the next.
 - **No refactor step.** Refactoring is what `phase-review` asks for, and the next fix round does.
 - **Fast feedback.** Compile often and run the touched test files; the full suite runs once,
