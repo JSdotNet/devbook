@@ -152,6 +152,17 @@ component, or an element holding it, in `c4`.
 
 Any other chapter links to that section. An embed names the key, never a file.
 
+A relationship in a file under `c4/generated/` is a code reference; one in a
+hand-written file is a drawn relation, and the two must agree. A code reference
+between two different hand-written elements needs a drawn relation from its source,
+or an element holding it, to its destination, or an element holding it. A drawn
+relation between two elements the code covers — each generated, or holding a
+generated element — needs a code reference at or below it. Draw or remove the
+relation, or list the pair in `c4/relation-exceptions.json` as
+`{ "exceptions": [{ "source", "destination", "reason" }] }`; an exception that
+excuses nothing is reported. Each finding warns below `policy.testing.level` 3 and
+fails the check from 3.
+
 A chapter in `arc42/` or `domain/` names workspace elements in `c4` and
 `c4-touches`, and a building block names its code folders in `code`, as
 `devbook-chapter-metadata.md` defines them.

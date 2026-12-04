@@ -24,7 +24,11 @@ the code is that procedure's recipe.
 3. **Check:** where `workspace.dsl` does not yet `!include` a file this run wrote, say so —
    `code.dsl` inside `views`, and each image view embedded in its block's `## Structure`. Then
    run `node .devbook/_tools/devbook-meta/build.mjs --scope arc42 --check` and repair what it
-   reports per `devbook:validate`.
+   reports per `devbook:validate`. Its `C4 fitness` findings — a code reference no drawn
+   relation shows, a drawn relation the code lacks, an exception that excuses nothing — are a
+   person's call like step 2's: draw or remove the relation, or list the pair with a reason in
+   `.devbook/arc42/c4/relation-exceptions.json`, per "C4 model" in `devbook-arc42.md`. They
+   warn below `policy.testing.level` 3 and fail the check from 3.
 4. **Report** one row per level — generated, skipped and why, or failed — then the files that
    moved and every open report from step 2.
 5. **Land nothing.** Hand the files to the `arc42/` flow, unless this skill runs inside it or
