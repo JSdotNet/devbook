@@ -1,6 +1,6 @@
 {
   "name": "devbook-changes",
-  "version": "1.39.0",
+  "version": "1.40.0",
   "description": "The change lane without OpenSpec: a change to the devbook is specified ahead of the code under .devbook/changes/<name>/ as whole copies of the chapters it will change, beside change.md, solution.md, and a plan.md in Backlog's import-plan grammar whose steps point at the copies they deliver. change.mjs keeps it current with a three-way merge against the commit the copies were taken from, so an edit main makes since flows in and only a true overlap conflicts, and lands it the same way into .devbook/ in the pull request that builds the last step. Agreeing is the pull request that adds the change. init vendors change.mjs, installs the change-folder rule, and stamps components.changes; where devbook-openspec was adopted it imports every open OpenSpec change through devbook's own delta merge and retires OpenSpec. propose writes or revises a change, status reports each change and its next move, land merges it. An L1 extension over devbook.",
   "author": {
     "name": "Job Schepers"
