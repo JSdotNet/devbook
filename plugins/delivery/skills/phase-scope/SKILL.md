@@ -43,3 +43,5 @@ Loads the brief's request and origin, the repository instructions, the rule file
 ## Output
 
 Write `scope.md` into the run folder the brief names: request, kind, criteria, paths, rules, the chapter list, the journeys, seams and the rest of the spec, open questions. Return its path and a five-line summary, never file contents. The flow-runner accepts the record, asks what only the user can answer, and persists the kind. Phase order: `../../resources/flow-phases.md`.
+
+**Outcome.** `scoped` with the record written, or `escalate` when step 8 returns a question for `flow-spec`. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

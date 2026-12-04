@@ -1,0 +1,18 @@
+{
+  "name": "delivery-backlog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "mcp-server.mjs",
+  "description": "MCP server: the Backlog desktop app's Factory as the sequencer of a delivery run — forwards the delivery.sequencer@1 operations to the app's own MCP endpoint and passes its answers through.",
+  "keywords": [
+    "mcp",
+    "sequencer",
+    "backlog",
+    "factory",
+    "proxy"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

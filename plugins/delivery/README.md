@@ -178,4 +178,5 @@ skill changes who runs capture, never whether it runs.
 | `resources/mcp-vscode-template.json` | The same three as a `.vscode/mcp.json`, read by VS Code |
 | `hooks/hooks.json`, `hooks.json`, `hooks/session-start-context.md` | The session-start routing guidance: a guarded command hook for Claude Code, a prompt hook for Copilot, one text |
 | `tools/stack-config/check.mjs` | Validates a repository's stack config; `node --test` covers it |
+| `tools/slice-snapshot/snapshot.mjs` | Writes a finished slice to a tree through a temporary index, and its diff, for Review when a lane runs it together with Implement; `node --test` covers it |
 | `migrations/<nnn>-<slug>/` | A `MIGRATION.md` beside an idempotent `migrate.mjs`, one per config contract change |

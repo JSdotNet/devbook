@@ -81,3 +81,5 @@ is a new transition, so the rounds stay visible.
 
 Phase definition: **The Ready Check** in `resources/flow-phases.md`. Policy key:
 `ready.retryBudget` in `resources/engine-contract.md`.
+
+**Outcome.** `ready` when nothing is open, else `missing` — with the brief, or the open items for the gate once the budget is spent. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

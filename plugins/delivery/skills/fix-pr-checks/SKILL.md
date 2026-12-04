@@ -37,6 +37,15 @@ binary. The slot and its unbound default are in `resources/engine-contract.md`.
   and reported as flaky.
 - Validate a fix locally before pushing it whenever local validation is possible.
 
+## From a Ship Event
+
+A ship flow's block: run from the fixed brief — repository, pull request number, head commit —
+per **Ship blocks** in `resources/engine-contract.md`, which owns the addressing, the round
+budget, and the outcome set. There diagnose-only is off; a secret or credential route in the
+Phase 2 table ends `needs-person`; a merge conflict or a stale base ends `waiting` instead of
+running `update-pr-branch`; and Phase 5 pushes once and ends with `complete_step`, never
+watching the checks. Never merge.
+
 ## Workflow
 
 ### Phase 1 — Collect Failures

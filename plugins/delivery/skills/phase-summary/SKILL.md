@@ -18,7 +18,9 @@ Both flows, inline, last — after Create Pull Request and Report Back, or where
 concludes without them.
 
 1. **Summarize the delivered outcome**: the change, the pull request if one opened, the
-   Personal Validation decision, and what Report Back reached or why it was skipped. With the
+   Personal Validation decision — who answered it, a stand-in named as one — and what Report
+   Back reached or why it was skipped. Name the order followed: the sequencer's configuration
+   and version, or the built-in order and why, and every gate skipped, with its condition. With the
    `show-me` skill available, write it per that skill, opening with its orientation card.
 2. **Run the `phase-summary.after` chores** in order. Each contributes to the summary and
    captures what this run learned. A chore may fail without failing the run unless it
@@ -32,3 +34,5 @@ concludes without them.
 
 Describe what the run did, never what it cost: token, context, and timing figures are the
 surface's own telemetry. Its place in the order: `resources/flow-phases.md`.
+
+**Outcome.** `summarized` once `finish_run` is called. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.

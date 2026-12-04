@@ -57,6 +57,7 @@ Backlog's map for this repository, per the [chapter schema record](../adr/chapte
 | [delivery-surface-canvas](delivery-surface-canvas.md) | Surface | Mermaid and Markdown rendered live beside the files they came from |
 | [delivery-surface-collector](delivery-surface-collector.md) | Surface | A run recorded to disk rather than watched, for unattended sessions |
 | [delivery-surface-backlog](delivery-surface-backlog.md) | Surface | A run shown in the Backlog desktop app, where its work item already lives |
+| [delivery-backlog](delivery-backlog.md) | Sequencer | The order a run follows, answered from the Factory in the Backlog desktop app |
 | [delivery-run-view](delivery-run-view.md) | Viewer | A run drawn inside Claude Code from the files the surfaces write; not a surface |
 | [devbook-config-view](devbook-config-view.md) | Viewer | This machine's repositories, stamps against the newest and phase maps, drawn inside Claude Code; writes nothing |
 

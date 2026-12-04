@@ -54,7 +54,8 @@
     "phases.review": true,
     "phases.specCheck": true,
     "phases.reportBack": true,
-    "openspec.scenarios": "advisory"
+    "openspec.scenarios": "advisory",
+    "autonomy.ceiling": "assisted"
   },
   "gates": [
     {

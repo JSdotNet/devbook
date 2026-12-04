@@ -1,0 +1,33 @@
+{
+  "manifest_version": "0.3",
+  "name": "delivery-backlog",
+  "version": "0.1.0",
+  "description": "The Backlog desktop app's Factory as the sequencer of a delivery run: forwards the delivery.sequencer@1 operations to the app's MCP endpoint with a token the app's broker mints for its Backlog delivery grant and passes Backlog's answers through unchanged. Needs the app open with its MCP server on and its factory flag on.",
+  "author": {
+    "name": "Job Schepers",
+    "url": "https://github.com/JSdotNet"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "mcp-server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/mcp-server.mjs"]
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "tools": [
+    { "name": "get_configuration", "description": "The repository's factory configuration from Backlog, or none when Backlog is closed or holds none." },
+    { "name": "start_run", "description": "Forwarded to Backlog: start a run on a configuration and pin its version." },
+    { "name": "next_step", "description": "Forwarded to Backlog: the run's current step, a gate, or done." },
+    { "name": "complete_step", "description": "Forwarded to Backlog: record a step's outcome and get the next step." },
+    { "name": "wait_gate", "description": "Forwarded to Backlog: wait until a gate is decided or its fact clears." },
+    { "name": "decide_gate", "description": "Forwarded to Backlog: record an answer the person gave in chat." }
+  ]
+}

@@ -37,8 +37,9 @@ need is not.
 update-base → scope → plan (`create` only) → implement ⇄ review, per slice → build-test →
 verify → spec-check → ready → personal-validation → create-pr → report-back → summary
 
-A kind changes what happens inside `implement` and how deep `verify` goes, never which phases
-run. A `config` change still gets review and Build & Test, because a broken workflow file or
+In the built-in order a kind changes what happens inside `implement` and how deep `verify`
+goes, never which phases run; under a sequencer the kind picks a lane, per **The Sequencer** in
+`engine-contract.md`. A `config` change still gets review and Build & Test, because a broken workflow file or
 script fails there.
 
 **`flow-spec`** runs its own, shorter tier:
@@ -49,6 +50,9 @@ report-back → summary
 It drafts and checks in place of implementing, building, verifying, and checking the spec:
 there is nothing runnable, and the chapter it writes is the specification.
 
+- **This is the built-in order.** A run bound to a `delivery.sequencer@1` provider asks it for
+  each next step instead, from the blocks and outcomes in **The Sequencer**
+  (`engine-contract.md`); everything below about what a phase does still holds.
 - **Two loops, both bounded.** `implement` and `review` alternate per slice within
   `policy.review.retryBudget`, and the ready check sends the run back to `implement` — or
   `drafting` — within `policy.ready.retryBudget`. Nothing else moves a run backwards except a
@@ -125,6 +129,30 @@ slice's diff against the merge base, citing every finding. It never edits. The f
 alternates the two per slice — implement, review, implement with the blockers as its brief —
 until the slice is clean or `policy.review.retryBudget` is spent; blockers still open then go
 to the ready check. `policy.phases.review: false` turns review off.
+
+**Together.** When a sequencer answers `{ together: [implement, review] }` — a lane whose
+`phase-implement` step sets `withReview: "together"`, on Claude Code only — the two overlap.
+The built-in order always takes turns. The provider still decides which blocks run and spends
+each step's `budgetLeft`; the runner decides only what each brief holds, by this rule.
+
+1. **Snapshot every slice Implement finishes**, a fix included, with
+   `tools/slice-snapshot/snapshot.mjs`: a tree written from a temporary index, since nothing is
+   committed, and its diff written to the run folder, limited to the slice's paths. A first
+   round diffs from the merge base; a fix round from the snapshot taken just before the fix
+   began, so it holds the fix alone. The repository's index and worktree stay as they were.
+2. **Pair the two.** Review reads the oldest snapshot not yet reviewed. Implement takes the fix
+   brief for a slice whose blockers Review returned while Review's step has `budgetLeft`, or
+   else the next slice of `implement.md`. Blockers past the budget go to the ready check.
+   Fork Review in the background and Implement in the foreground, both from the runner, one
+   level deep. Both stages are `in_progress` at once, each with its own `round`.
+3. **Blockers wait for the end of a slice.** Review's result is collected only once Implement
+   returns, so blockers reach Implement in its next brief, never mid-slice.
+4. **Report both** with `complete_step`, Implement's outcome first, per **The Sequencer** in
+   `engine-contract.md`. With nothing left for Implement, Review runs alone and only its
+   outcome is sent.
+
+Review reads the snapshot, never the worktree that Implement is still changing, and still
+never edits.
 
 ## Phase: Drafting and Check & Review
 
@@ -222,7 +250,11 @@ this one — `{ "at": "build-test", "when": "after", "purpose": "risk" }` is the
 shape — and that is the whole of what configuration may change here.
 
 - **Do not delegate to an agent and do not auto-approve.** Wait for the user's explicit
-  decision.
+  decision. The two exceptions are a sequencer's, in `engine-contract.md`: a configuration
+  may limit this gate to the default branch, so a run into another branch skips it — recorded
+  with its condition, `approval` left `pending`, **never an approval** — and at an effective
+  autonomy of `factory` or `dark` a stand-in may answer it, recorded as a stand-in. A skip
+  still commits and opens the draft.
 - **Commit the change set before handing back.** One commit per handback, on the run's working
   branch, with a message derived from the run's scope record. With `policy.commit.at: gate`
   this is the flow's only commit point — no earlier phase commits. Stage what the run changed;

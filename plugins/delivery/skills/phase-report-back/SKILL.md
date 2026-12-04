@@ -86,3 +86,5 @@ then the report.
 Report as the `Report Back` stage via the **Reporting Contract** in
 `resources/surface-contract.md`, listing each target and its result in the output. A sub-agent
 never calls surface tools itself.
+
+**Outcome.** `reported` when every target was reached, `skipped` when the phase is off or has no target. The set is closed — **Blocks** in `../../resources/engine-contract.md`; any other ending is `blocked`.
