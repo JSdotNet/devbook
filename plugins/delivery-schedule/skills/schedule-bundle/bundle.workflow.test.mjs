@@ -150,7 +150,7 @@ test("checks each job's precondition before any subagent starts", async () => {
   assert.equal(cell(result, "o/a", "devbook-verify").state, "done");
 });
 
-test("C4 update: skipped with no arc42/ folder or no .csproj, run as a writer after devbook validate otherwise", async () => {
+test("C4 update: skipped with no arc42/ folder or no C4 procedure, run as a writer after devbook validate otherwise", async () => {
   const facts = (extra) => ({ devbook: true, tech: true, arc42: true, c4: true, units: true, nuget: true, ...extra });
   const { result, seen } = await run({
     checkouts: ["D:/a", "D:/b", "D:/c"],
@@ -162,7 +162,7 @@ test("C4 update: skipped with no arc42/ folder or no .csproj, run as a writer af
   });
   assert.equal(cell(result, "o/a", "c4-update").state, "skipped");
   assert.equal(cell(result, "o/a", "c4-update").reason, "no `arc42/` folder");
-  assert.equal(cell(result, "o/b", "c4-update").reason, "no C4 source: no `.csproj`");
+  assert.equal(cell(result, "o/b", "c4-update").reason, "no C4 procedure adopted");
   assert.ok(!seen.starts.includes("c4-update:o/a") && !seen.starts.includes("c4-update:o/b"));
   assert.equal(cell(result, "o/c", "c4-update").state, "done");
   const mine = seen.starts.filter((l) => l.endsWith(":o/c")).map((l) => l.split(":")[0]);

@@ -98,9 +98,9 @@ A script that reads the code writes its part of the model under
 in `c4/`. Never edit a file there: the next run replaces it, so change the code or
 the hand-written workspace instead. A generated file adds its elements to a
 hand-written system or container with `!element <identifier> { … }`, so include it
-after the element it reopens. `devbook:c4-update` writes the container and component
-levels; what a person writes for it to read, the AppHost mapping
-`c4/aspire-map.json`, sits beside `generated/`, never in it.
+after the element it reopens. `devbook:c4-update` writes each level through the
+repository's `c4-containers`, `c4-components`, and `c4-code` procedures; what a person
+writes for one to read, such as an AppHost mapping, sits beside `generated/`, never in it.
 
 It holds the elements, their relationships, and the views:
 
@@ -126,7 +126,7 @@ contexts' elements opens its description with the DDD pattern —
 `"ACL: reads the order total"` — one of `ACL`, `Customer/Supplier`, `Conformist`,
 `Partnership`, `Shared Kernel`, or `OHS + Published Language`, and the element carries
 the subdomain class as a tag: `Core`, `Supporting`, or `Generic`. A generated
-component takes it from its project's `<C4Tags>` property. A published
+component takes it from its source, through `c4-components`. A published
 language used across contexts and a strategic rule that constrains how they
 collaborate are sections of `08-crosscutting-concepts.md`. There is no context map
 beside the workspace.

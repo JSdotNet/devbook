@@ -95,11 +95,11 @@ record work this skill did not do.
 7. **Let each adopted component initialize itself.** For every component chosen in step 2,
    invoke that component's own `init` and let it materialize its payload and write its
    own stamp, in the order the report's reconcile list gives — `devbook:init` for the
-   devbook folders and the repository's `run`, `capture`, `diagnose`, `estimate`, and
-   `prototype` skills, `devbook-openspec:init`
+   devbook folders and the repository's `run`, `capture`, `diagnose`, `estimate`,
+   `prototype`, and `c4-*` skills, `devbook-openspec:init`
    for the change lane, `delivery:init` for the engine's stamp, `delivery-schedule:init` for
    its schedules. Answer devbook's procedures question from the engine keys just written: flow-code's
-   `phase-verify.app` of `null` drops `run` and `diagnose`; `policy.qa.depth` of `skipped` drops `capture`; no engine key answers `estimate` or `prototype`, so ask them. Do not copy a component's files
+   `phase-verify.app` of `null` drops `run` and `diagnose`; `policy.qa.depth` of `skipped` drops `capture`; no engine key answers `estimate`, `prototype`, or the three `c4-*`, so ask them, the `c4-*` only with `arc42/` adopted. Do not copy a component's files
    by hand: a copy made here lands unstamped, and the next reconcile cannot tell it from a file someone deliberately customized.
 
 8. **Verify.** Re-run the report and run `devbook-config:doctor`. An init that ends on a

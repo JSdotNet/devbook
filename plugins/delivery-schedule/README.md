@@ -33,7 +33,7 @@ hand it one. Every one of them is also runnable by hand.
 
 | Skill | Does | Lands as |
 |---|---|---|
-| `schedule-c4-update` | Runs `devbook:c4-update` and lands what moved in the generated C4 model; the only run that refreshes and compares level 2, since it can start the AppHost | A draft pull request |
+| `schedule-c4-update` | Runs `devbook:c4-update`, which invokes the repository's `c4-containers`, `c4-components`, and `c4-code` procedures, and lands what moved in the generated C4 model; the only run that refreshes and compares the generated levels | A draft pull request |
 | `schedule-devbook-validate` | Runs `devbook:validate` over every adopted folder, fixes what it reports | A pull request, and a report naming what `devbook-config:doctor` finds needs a person |
 | `schedule-devbook-update` | Runs `devbook-config:update` with the safe answer at every question, so outstanding migrations run and stale copies are refreshed; never touches the scheduler | A draft pull request, or a report naming the person's step that is left |
 | `schedule-devbook-verify` | Runs `devbook:verify-change` over every sync unit, with no direction, and opens an issue per unit with a `code-ahead` or `conflict` row nothing already covers; writes no chapter and plans no capture | One `devbook-drift` issue per such unit, and a report with the whole table; run by a bundle with `bundle` set, the table alone, in the bundle report |
@@ -82,7 +82,7 @@ A job is the work a bundle runs in each repository that opted in to it: one file
 | `issue-sweep` | `schedule-issue-sweep`, every open issue, `maxResolve 10`, high confidence only | `delivery-schedule`, `delivery` | Draft pull requests, closed issues, and a brief |
 | `change-report` | `schedule-whats-new`, 7-day window | `delivery-schedule`, `delivery` | A report |
 | `devbook-validate` | `schedule-devbook-validate`, every adopted folder | `delivery-schedule`, `devbook` | A draft pull request when something was fixed |
-| `c4-update` | `schedule-c4-update`, every C4 level the repository has a source for | `delivery-schedule`, `devbook` | A draft pull request when the generated model moved |
+| `c4-update` | `schedule-c4-update`, every C4 level whose procedure the repository adopted | `delivery-schedule`, `devbook` | A draft pull request when the generated model moved |
 | `devbook-verify` | `schedule-devbook-verify`, every sync unit | `delivery-schedule`, `devbook` | Its drift table, in the bundle report |
 | `devbook-update` | `schedule-devbook-update`, every adopted component bar the scheduler | `delivery-schedule`, `devbook-config`, `devbook` | A draft pull request when something moved |
 | `security-review` | `schedule-security-review`, all four layers | `delivery-schedule`, `delivery` | Its ranked findings, in the bundle report |
@@ -139,7 +139,7 @@ The routine runs `schedule-bundle`. Its workflow script, `skills/schedule-bundle
 reads each checkout once, runs a repository once however many checkouts share its `origin`,
 runs a job only where the repository names it in `components.schedule.enabled` — none where
 that list is absent — skips a job whose precondition is missing — `tech-update` where there is
-no `tech/` folder, `c4-update` where there is no `arc42/` folder or no `.csproj`,
+no `tech/` folder, `c4-update` where there is no `arc42/` folder or no C4 procedure,
 `package-update` where there is no .NET package manifest —
 and runs one subagent per repository and job from its job file's prompt,
 with `Mode: bundle` added. The issue sweep and the weekly retro run in the bundle's own session

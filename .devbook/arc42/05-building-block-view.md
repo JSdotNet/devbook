@@ -195,7 +195,7 @@ flowchart TB
     subgraph repo["A consuming repository"]
         ar[".agents/rules/ - the rule bodies"]
         cw[".claude/rules/ and .github/instructions/ - one wrapper each"]
-        sk[".agents/skills/ - the procedure bodies: capture, diagnose, estimate, prototype - run is a .claude/skills/run-* recipe"]
+        sk[".agents/skills/ - the procedure bodies: capture, diagnose, estimate, prototype, c4-containers, c4-components, c4-code - run is a .claude/skills/run-* recipe"]
         sw[".claude/skills/ and .github/skills/ - one wrapper each, carrying the goal"]
         folders[".devbook/arc42 domain tech design ai"]
         wf[".github/workflows/ - the check"]

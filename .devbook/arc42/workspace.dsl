@@ -20,8 +20,6 @@ workspace "jsdotnet-devbook" {
                     index-generator = component "Index Generator" "The checker that walks the corpus and builds the graph, the outline, and the registers." "Node.js"
                     chapter-review = component "Chapter Review" "Reads a chapter against its folder's rules and posts one note per objection through devbook.decision@1." "Skill"
                     tech-inventory = component "Tech Inventory" "Scripts that read package manifests and emit deterministic JSON." "Node.js"
-                    code-model = component "Code Model" "Reads a solution with Roslyn and writes the C4 code level: a class diagram per component and its image view." ".NET console"
-                    c4-generators = component "C4 Generators" "Scripts that write the container and component levels of a workspace from an AppHost's description and the .NET project graph." "Node.js"
                     scenario-tools = component "Scenario Tools" "The signature, shot helper, reporter, coverage check, and demo sync that point end-to-end specs at journeys." "Node.js"
 
                     group "devbook-code-sync" {
@@ -30,7 +28,7 @@ workspace "jsdotnet-devbook" {
                     }
 
                     group "devbook-procedures" {
-                        procedure = component "Procedure" "One of the five repository-owned skills run, capture, diagnose, estimate, and prototype." "Skill"
+                        procedure = component "Procedure" "One of the eight repository-owned skills run, capture, diagnose, estimate, prototype, c4-containers, c4-components, and c4-code." "Skill"
                         goal = component "Goal" "The one sentence a procedure must satisfy, rendered into its wrappers." "Markdown"
                         demo-template = component "Demo Template" "The starting HTML template with a managed region every demo is built on." "HTML"
                     }
@@ -229,13 +227,12 @@ workspace "jsdotnet-devbook" {
         marketplace.devbook.reconciler -> marketplace.devbook.devbook-folder "Adopts and drops"
         marketplace.devbook.reconciler -> marketplace.devbook.scenario-tools "Materializes"
         marketplace.devbook.reconciler -> marketplace.devbook.tech-inventory "Materializes"
-        marketplace.devbook.code-model -> marketplace.devbook.c4-model "Writes the code level of, under c4/generated/"
-        marketplace.devbook.c4-generators -> marketplace.devbook.c4-model "Writes the generated includes of"
         marketplace.devbook.unit-lister -> marketplace.devbook.reference-graph "Reads the units and groups off"
         marketplace.devbook.spec-converter -> marketplace.devbook.unit-lister "Takes its unit and group scope from"
         marketplace.devbook.spec-converter -> marketplace.devbook.chapter "Writes, in its folder's shape"
         marketplace.devbook.procedure -> marketplace.devbook.goal "Carries"
         marketplace.devbook.procedure -> marketplace.devbook.demo-template "Builds a demo on"
+        marketplace.devbook.procedure -> marketplace.devbook.c4-model "Writes the generated levels of, as c4-containers, c4-components, and c4-code"
         marketplace.devbook.reconciler -> marketplace.devbook.procedure "Seeds, wraps, and stamps"
         marketplace.devbook.reconciler -> marketplace.devbook.demo-template "Seeds"
 
@@ -337,7 +334,7 @@ workspace "jsdotnet-devbook" {
             autolayout lr
         }
 
-        component marketplace.devbook "devbook-procedures" "The five procedures, their goal, and the demo template devbook seeds." {
+        component marketplace.devbook "devbook-procedures" "The eight procedures, their goal, and the demo template devbook seeds." {
             include marketplace.devbook.procedure marketplace.devbook.goal marketplace.devbook.demo-template marketplace.devbook.reconciler marketplace.delivery.phase
             autolayout lr
         }

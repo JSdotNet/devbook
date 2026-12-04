@@ -5,8 +5,7 @@ rating: adopted
 ```
 
 A plugin's executable parts run on Node. A consuming repository already has it, and nothing here
-installs it. devbook's code-model console alone runs on the .NET SDK, which only a
-.NET repository needs. The Aspire CLI is the one tool a shipped procedure drives in a consuming
+installs it. The Aspire CLI is the one tool a shipped procedure drives in a consuming
 repository.
 
 ## Node
@@ -34,9 +33,7 @@ A plugin's executable parts run on it:
 - this repository's own `tools/check-assets.mjs`
 
 All of that is ESM against `node:` built-ins with no third-party dependency, which is why
-`npm install` is not a step anywhere in this repository. The code-model console is not on this
-list: it is .NET, under [the .NET SDK](#net-sdk), and the one executable here with a package
-dependency.
+`npm install` is not a step anywhere in this repository.
 
 The flat claim used to get three things wrong. They are the seams where the constraint is
 negotiated rather than held:
@@ -97,37 +94,35 @@ and left the marketplace with that plugin, per
 ## .NET SDK
 
 ```meta
-rating: trial
+rating: retired
 type: runtime
 version: "10.0"
-date: 2026-11-26
-related: [".devbook/arc42/building-blocks/devbook.md#code-model", ".devbook/arc42/adr/c4-model.md"]
+date: 2026-12-04
+related: [".devbook/arc42/adr/c4-model.md"]
 ```
 
-devbook's code-model console, `plugins/devbook/tools/devbook-c4/code-model/`, targets `net10.0`
-and rolls forward to a later runtime. `devbook:c4-update` runs it with `dotnet run` in a
-repository whose code is .NET, which already has the SDK. Here, `repo-checks.yml` installs SDK 10
-for its test, which skips without one. Reading C# types needs the compiler itself, so this
-console is not Node.
-
-It stays `trial` until a consuming repository's solution has been drawn by it.
+Nothing here runs on it any more. devbook's code-model console, which drew the C4 code level
+from a .NET solution, left with the other C4 generators for the `app-defaults` repository, per
+[the C4 model record](../arc42/adr/c4-model.md): each level is now a repository procedure, and
+`repo-checks.yml` no longer installs the SDK. Kept for history.
 
 ## Roslyn
 
 ```meta
-rating: trial
+rating: retired
 type: package
 version: "5.0.0"
-date: 2026-11-26
+date: 2026-12-04
 depends-on: [".devbook/tech/tooling.md#net-sdk"]
 alternatives: ["a syntax-only parse of the .cs files", "Microsoft.CodeAnalysis.Workspaces.MSBuild 4.14.0"]
-related: [".devbook/arc42/building-blocks/devbook.md#code-model"]
+related: [".devbook/arc42/adr/c4-model.md"]
 ```
 
 `Microsoft.CodeAnalysis.CSharp.Workspaces` and `Microsoft.CodeAnalysis.Workspaces.MSBuild`, with
 `Microsoft.Build.Locator` 1.9.1, load a solution the way a build sees it, so a marker interface
 or base class in another project resolves. 4.14.0 was passed over because it pulls in a
-`Microsoft.Build.Tasks.Core` with a high-severity advisory.
+`Microsoft.Build.Tasks.Core` with a high-severity advisory. It left with the code-model
+console, under [the .NET SDK](#net-sdk). Kept for history.
 
 ## Aspire CLI
 

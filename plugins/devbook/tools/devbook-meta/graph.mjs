@@ -317,7 +317,12 @@ export { DEVBOOK_FOLDER_NAMES, DEVBOOK_ROOT, CHANGES_ROOT };
 // element in `c4`. A `context-map` file, a `bounded-context` chapter, and a
 // `deployment` field are errors naming `039-context-map-joins-c4`, which moves
 // them, and the pairing check between the map and `context.md` is gone.
-export const CONTRACT_VERSION = 39;
+//
+// 40 changes no chapter: devbook ships no C4 generator, and each generated
+// level is a repository procedure — `c4-containers`, `c4-components`,
+// `c4-code` — in `procedures.adopted`. `040-c4-procedures` writes the recipe
+// and adopts the procedure for every level a repository already generated.
+export const CONTRACT_VERSION = 40;
 
 // The oldest contract a reconcile still carries forward. A migration lives
 // for the major version it ships in: a major release raises this to the
