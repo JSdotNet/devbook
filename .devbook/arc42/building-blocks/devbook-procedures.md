@@ -6,13 +6,15 @@ c4: ["marketplace.devbook.procedure", "marketplace.devbook.goal", "marketplace.d
 code: ["plugins/devbook/assets/procedures"]
 ```
 
-This block is the procedures part of [devbook](devbook.md). It gives every repository the eight
+This block is the procedures part of [devbook](devbook.md). It gives every repository the nine
 things it knows how to do and no plugin can write: `run`, `capture`, `diagnose`, `estimate`,
-`prototype`, and one per generated C4 level, `c4-containers`, `c4-components`, and `c4-code`. Each has a goal this block fixes and a body the repository owns.
+`prototype`, one per generated C4 level, `c4-containers`, `c4-components`, and `c4-code`, and
+`test-evidence`, which runs the tests and ties each result to the chapter it proves. Each has a goal this block fixes and a body the repository owns.
 
 **Owns**
 
-- The eight seeds and the goal each carries.
+- The nine seeds and the goal each carries.
+- The evidence manifest, version 1, that `test-evidence` returns items of: its schema and validator in `tools/devbook-meta/`.
 - The starting demo template `prototype` builds on.
 
 | Concern | Owner |
@@ -27,13 +29,15 @@ things it knows how to do and no plugin can write: `run`, `capture`, `diagnose`,
 related: [".devbook/arc42/building-blocks/devbook.md#interfaces", ".devbook/arc42/building-blocks/devbook.md#init", ".devbook/arc42/building-blocks/devbook.md#update"]
 ```
 
-Eight seeds and one asset, each reached in a repository through the copy `init` or `update`
+Nine seeds and one asset, each reached in a repository through the copy `init` or `update`
 materialized, never from the plugin.
 
 | Interface | Kind | Reached by |
 | --- | --- | --- |
 | `run`, `capture`, `diagnose`, `estimate`, `prototype` | seeds under `assets/procedures/skills/`, each with a `goal` | Any session, either host, by name |
 | `c4-containers`, `c4-components`, `c4-code` | seeds under `assets/procedures/skills/`, each with a `goal`, offered only with `arc42/` | [`c4-update`](devbook.md#c4-update), one per level, per the [C4 model record](../adr/c4-model.md) |
+| `test-evidence` | seed under `assets/procedures/skills/`, with a `goal`; adopted only when asked | [delivery](delivery.md)'s Build & Test phase, which also records each new test's failing run as a `red-run` item, per the [C4 model and test evidence record](../adr/c4-model.md) |
+| `tools/devbook-meta/evidence-manifest.schema.json` | the evidence manifest, version 1, with `evidence-manifest.mjs` validating it | Every evidence procedure and the readers of its output |
 | `assets/procedures/demo-template.html` | the starting demo template | `prototype`, through the repository's copy at `.devbook/design/demo-template.html` |
 
 `init` and `update` materialize each seed into `.agents/skills/<name>.md` with a wrapper per host,
@@ -55,7 +59,7 @@ related: [".devbook/arc42/building-blocks/devbook-procedures.md#goal", ".devbook
 
 Also called: procedure skill, repository skill, seeded skill.
 
-A procedure is one of the eight named things a repository knows how to do and a plugin cannot.
+A procedure is one of the nine named things a repository knows how to do and a plugin cannot.
 In a repository it is three files: the body at `.agents/skills/<name>.md`, and a wrapper per host
 at `.claude/skills/<name>/SKILL.md` and `.github/skills/<name>/SKILL.md`. Each file has one stamp
 entry under `components.devbook.materialized`.
@@ -195,7 +199,7 @@ related: [".devbook/arc42/building-blocks/devbook.md#dependencies"]
 ```
 
 It sits in devbook's L0 foundation: nothing here is a dependency of anything, and `diagnose`
-invoking `run` is the only reach between the eight.
+invoking `run` is the only reach between the nine.
 
 ### Outbound
 
@@ -215,6 +219,7 @@ invoking `run` is the only reach between the eight.
 | --- | --- | --- | --- | --- |
 | [delivery](delivery.md#dependencies) | Separate Ways | Names `run` and `capture` in its verify phase, and reads `.claude/skills/run-<name>/SKILL.md` and `.agents/skills/capture.md` when the flow-runner finds them | The skill names and the path — never this block | Nothing: a repository may hand-write both, and a flow that finds one absent does without and says so. |
 | Any session, either host | Conformist | Invokes `run`, `capture`, `diagnose`, `estimate`, or `prototype` by name | The goal in the wrapper | That the goal holds whatever the body says. |
+| [delivery](delivery.md#dependencies)'s Build & Test | Separate Ways | Runs the suites through `test-evidence` when the repository has it, and returns its items with the `red-run` ones | The skill name and the manifest shape | Nothing: without the procedure the suites run as before, and the trace stops at the `tests` link. |
 | devbook's [c4-update](devbook.md#c4-update) | Conformist | Invokes `c4-containers`, `c4-components`, and `c4-code` by name, in that order | The goal in each wrapper | That each writes only its own level's files under `c4/generated/`, or says it skipped. |
 
 **A procedure's goal is the seam.** Every procedure's body differs per repository. The one sentence that does not is what a caller may rely on. It lives in the wrapper devbook

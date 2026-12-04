@@ -61,7 +61,7 @@ Backlog's map for this repository, per the [chapter schema record](../adr/chapte
 | [delivery-run-view](delivery-run-view.md) | Viewer | A run drawn inside Claude Code from the files the surfaces write; not a surface |
 | [devbook-config-view](devbook-config-view.md) | Viewer | This machine's repositories, stamps against the newest and phase maps, drawn inside Claude Code; writes nothing |
 
-The eight procedures are `run`, `capture`, `diagnose`, `estimate`, `prototype`, and `c4-containers`, `c4-components`, and `c4-code`. devbook fixes
+The nine procedures are `run`, `capture`, `diagnose`, `estimate`, `prototype`, `c4-containers`, `c4-components`, `c4-code`, and `test-evidence`. devbook fixes
 each one's goal and the repository owns its body.
 
 The five skills in that guidance:

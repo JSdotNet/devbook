@@ -23,9 +23,9 @@ told when the two have drifted apart.
 
 - [devbook-code-sync](devbook-code-sync.md): the two directions between a chapter and the code
   that implements it
-- [devbook-procedures](devbook-procedures.md): the eight procedures every repository has and no
-  plugin can write, `run`, `capture`, `diagnose`, `estimate`, `prototype`, and the three
-  `c4-*` levels, each with a goal
+- [devbook-procedures](devbook-procedures.md): the nine procedures every repository has and no
+  plugin can write, `run`, `capture`, `diagnose`, `estimate`, `prototype`, the three
+  `c4-*` levels, and `test-evidence`, each with a goal
   this block fixes and a body the repository owns
 
 This file is the convention's white box around them: the chapter, the folder, the check, and
