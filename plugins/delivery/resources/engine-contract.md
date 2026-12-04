@@ -165,7 +165,7 @@ same way:
 An overlay's `phases` is partial: it names only the flows and phases it changes. Completeness
 is checked on the committed file alone.
 
-Seven things an overlay may not say, and the checker refuses each by name:
+Eight things an overlay may not say, and the checker refuses each by name:
 
 | Refused | Because |
 | --- | --- |
@@ -173,6 +173,7 @@ Seven things an overlay may not say, and the checker refuses each by name:
 | `components` | A stamp is repo-scope and committed; an overlay is neither. |
 | `policy.pr.required` | What the repository produces, not how one machine runs it. |
 | `policy.qa.ceiling` | The ceiling is the repository's limit. `qa.depth` is your choice inside it. |
+| `policy.testing.level` | Which test-evidence findings fail a check is the repository's; a lower level in an overlay would pass what the committed file refuses. |
 | `policy.gate.personalValidation` | The mandatory gate. Already `const` in the schema, and named here so the refusal states the invariant rather than a type error. |
 | `policy.openspec.scenarios` | What acceptance of a change requires is the repository's; `advisory` in an overlay would unlock a gate the committed file keeps shut. |
 | `policy.autonomy.ceiling` | Who may answer Personal Validation. Raising it takes a person out of the gate, which only a reviewed pull request may do. |
@@ -388,6 +389,7 @@ key means the engine's own choice rather than undefined.
 | --- | --- | --- |
 | `qa.depth` | `full`, `targeted`, `startup-only`, `skipped` | change-kind selection in `phase-verify` |
 | `qa.ceiling` | same set | `full` |
+| `testing.level` | integer 1–4: `foundation`, `traceable`, `reviewable`, `guarded` | `1` — which test-evidence findings fail a check; below the level they warn, and from `2` the devbook check fails on a rule chapter with no `tests` link or one at the wrong level |
 | `review.retryBudget` | integer ≥ 0 | `1` — rounds of review blockers back to `phase-implement`, per slice |
 | `ready.retryBudget` | integer ≥ 0 | `2` — rounds the ready check sends back to `phase-implement`, or `phase-drafting` |
 | `gate.reviseBudget` | integer ≥ 0 | `3` |

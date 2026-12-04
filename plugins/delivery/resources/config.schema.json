@@ -117,6 +117,12 @@
       "properties": {
         "qa.depth": { "enum": ["full", "targeted", "startup-only", "skipped"] },
         "qa.ceiling": { "enum": ["full", "targeted", "startup-only", "skipped"] },
+        "testing.level": {
+          "description": "How far the repository has adopted its test strategy: 1 foundation, 2 traceable, 3 reviewable, 4 guarded. Decides which test-evidence findings fail a check; below its level a finding warns. From 2, the devbook check fails on a rule chapter that names no test in `tests` or names it at the wrong level. Default 1. Set in the committed config only: an overlay may not lower what blocks.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
         "review.retryBudget": {
           "description": "How many times one slice's review blockers go back to phase-implement before the open ones go to Personal Validation, marked open. Default 1.",
           "type": "integer",
