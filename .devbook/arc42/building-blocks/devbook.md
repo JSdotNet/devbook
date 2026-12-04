@@ -168,7 +168,9 @@ related: [".devbook/arc42/building-blocks/devbook-procedures.md#procedure", ".de
   `c4-containers`, `c4-components`, and `c4-code`, in that order, each writing its level under
   `.devbook/arc42/c4/generated/`. It lists each resource with no mapping, module or domain type
   in no block, element with no description, and domain type no `domain/` chapter aliases, then
-  runs the check.
+  runs the check, which also holds the drawn relations against the generated code references
+  both ways: a finding warns below `policy.testing.level` 3 and fails from 3, and
+  `c4/relation-exceptions.json` lists the pairs a person accepts, each with a reason.
 - **Never:** generates a level itself, generates one whose procedure is absent, lands the
   files, or invents a mapping, a description, or an alias. devbook ships no generator, per the
   [C4 model record](../adr/c4-model.md).
