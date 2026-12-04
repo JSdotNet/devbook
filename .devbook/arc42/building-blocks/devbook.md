@@ -359,6 +359,7 @@ A chapter is not a file. One file holds many, and the file itself is a chapter t
 | A chapter's kind lives in `type` and never in the heading text | parse | untested |
 | Every `related` and `depends-on` entry resolves to an existing chapter or file | graph build | untested |
 | Every `tests` entry parses as `<level>:<runner>:<selector>` | parse | `unit:node:plugins/devbook/tools/devbook-meta/tests-field.test.mjs` |
+| A rule chapter names a test at its level of proof — a requirement `seam`, `integration`, or `e2e`, and the derived `e2e` with a `Proved by:` case; an invariant `unit`; a design requirement `e2e` — or is reported, warning below `policy["testing.level"]` 2 and failing from 2 | graph build | `unit:node:plugins/devbook/tools/devbook-meta/proof-level.test.mjs`, `unit:node:plugins/devbook/tools/devbook-meta/scenario-page.test.mjs` |
 | An `ext.*` key is carried through untouched, unvalidated, and produces no edge | graph build | untested |
 | A folder-specific field describes a chapter, so the file-level block carries none of them | parse | `unit:node:plugins/devbook/tools/devbook-meta/field-scope.test.mjs` |
 | `domain/`'s `depends-on`, `feature-flag`, and `setting` sit on a `feature` or `sub-feature`; `key`, `default`, and `scope` sit on the switch chapters they describe; `aliases` sits on any chapter, and on a `requirement` or `invariant` holds the codes the rule is cited by | parse | `unit:node:plugins/devbook/tools/devbook-meta/field-scope.test.mjs` |
