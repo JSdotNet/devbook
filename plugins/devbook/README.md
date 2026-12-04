@@ -700,7 +700,9 @@ workspace: the `context-map` file type, the `bounded-context` chapter type, and 
 are errors naming `039-context-map-joins-c4`, which moves them, and a `context.md` names
 the element that hosts its context in `c4`. 40 changes no chapter: each generated C4 level
 is a procedure, `c4-containers`, `c4-components`, or `c4-code`, in `procedures.adopted`, and
-`040-c4-procedures` adopts one wherever its level was already generated.
+`040-c4-procedures` adopts one wherever its level was already generated. 41 lets a
+`type: invariant` chapter name the code rule that enforces it in `rule`, one id
+`<context>.<aggregate>.<rule>`; an added field that owes nothing.
 
 ## Folder structure
 

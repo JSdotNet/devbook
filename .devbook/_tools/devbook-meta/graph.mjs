@@ -25,6 +25,7 @@ import {
     isUnitRoot,
     parseFeed,
     RATING_FIELD,
+    RULE_FIELD,
     DEVBOOK_FOLDER_NAMES,
     DEVBOOK_ROOT,
     CHANGES_ROOT,
@@ -322,7 +323,13 @@ export { DEVBOOK_FOLDER_NAMES, DEVBOOK_ROOT, CHANGES_ROOT };
 // level is a repository procedure — `c4-containers`, `c4-components`,
 // `c4-code` — in `procedures.adopted`. `040-c4-procedures` writes the recipe
 // and adopts the procedure for every level a repository already generated.
-export const CONTRACT_VERSION = 40;
+//
+// 41 lets a `type: invariant` chapter name the code rule that enforces it in
+// `rule`, one id `<context>.<aggregate>.<rule>`, carried on the node. The
+// field is reported on any other chapter and on a file-level block. An added
+// field with a safe default: a corpus written under 40 validates unchanged and
+// no migration is owed.
+export const CONTRACT_VERSION = 41;
 
 // The oldest contract a reconcile still carries forward. A migration lives
 // for the major version it ships in: a major release raises this to the
@@ -445,6 +452,8 @@ const ATTRIBUTE_FIELDS = [
     "category",
     // What a debt record costs while it stands, on its top-level block.
     "severity",
+    // The code rule an invariant names, by id: no chapter, so no edge.
+    RULE_FIELD,
 ];
 
 // Non-reference fields whose authored form may be a scalar or a bracket list,
