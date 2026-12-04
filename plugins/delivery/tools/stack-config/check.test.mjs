@@ -185,6 +185,17 @@ test('autonomy.ceiling takes the four levels, and absent is valid', () => {
     assert.match(errors[0], /not one of manual, assisted, factory, dark/);
 });
 
+test('testing.level takes an integer from 1 to 4, and absent is valid', () => {
+    for (const level of [1, 2, 3, 4]) {
+        assert.deepEqual(check({ policy: { 'testing.level': level } }), [], String(level));
+    }
+    assert.deepEqual(check({ policy: {} }), []);
+    assert.match(check({ policy: { 'testing.level': 0 } })[0], /must be at least 1/);
+    assert.match(check({ policy: { 'testing.level': 5 } })[0], /must be at most 4/);
+    assert.equal(check({ policy: { 'testing.level': 2.5 } }).length, 1);
+    assert.equal(check({ policy: { 'testing.level': 'traceable' } }).length, 1);
+});
+
 test('personalValidation may only say required', () => {
     assert.deepEqual(check({ policy: { 'gate.personalValidation': 'required' } }), []);
     assert.equal(check({ policy: { 'gate.personalValidation': 'optional' } }).length, 1);
@@ -589,8 +600,8 @@ test('the overlay never carries an id — the id is what found it', () => {
 });
 
 test('the overlay may not touch what the repository produces', () => {
-    const values = { 'pr.required': false, 'autonomy.ceiling': 'dark' };
-    for (const key of ['pr.required', 'qa.ceiling', 'gate.personalValidation', 'openspec.scenarios', 'autonomy.ceiling']) {
+    const values = { 'pr.required': false, 'autonomy.ceiling': 'dark', 'testing.level': 1 };
+    for (const key of ['pr.required', 'qa.ceiling', 'testing.level', 'gate.personalValidation', 'openspec.scenarios', 'autonomy.ceiling']) {
         const errors = checkLocalOverlay({ policy: { [key]: values[key] ?? 'full' } });
         assert.equal(errors.length, 1, key);
         assert.match(errors[0], /locked/);

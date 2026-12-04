@@ -54,6 +54,7 @@ const LOCKED = [
     'policy.gate.personalValidation',
     'policy.pr.required',
     'policy.qa.ceiling',
+    'policy.testing.level',
     'policy.openspec.scenarios',
     'policy.autonomy.ceiling',
 ];
@@ -115,6 +116,9 @@ function validate(value, schema, root, path, errors) {
     }
     if (schema.minimum !== undefined && typeof value === 'number' && value < schema.minimum) {
         errors.push(`${path}: must be at least ${schema.minimum}`);
+    }
+    if (schema.maximum !== undefined && typeof value === 'number' && value > schema.maximum) {
+        errors.push(`${path}: must be at most ${schema.maximum}`);
     }
     if (schema.minLength !== undefined && typeof value === 'string' && value.length < schema.minLength) {
         errors.push(`${path}: must not be empty`);

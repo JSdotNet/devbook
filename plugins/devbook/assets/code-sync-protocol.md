@@ -196,8 +196,8 @@ as fact. Record it as an open question in the chapter, or leave it out.
 ### Tests are first-class evidence, not a cross-check
 
 Every level counts, read at the level the chapter's type calls for: `unit` tests
-for what a type guarantees, an `### Invariant:`; `e2e` tests — `integration` for a
-policy no user triggers — for what the product promises, a `### Requirement:`. A
+for what a type guarantees, an `### Invariant:`; `seam`, `integration`, or `e2e`
+tests for what the product promises, a `### Requirement:`. A
 pass that reads only unit tests leaves every requirement unproven.
 
 A capture pass that reads only production code will systematically under-record
@@ -250,11 +250,10 @@ Two rules on top of the ones there:
   asserts nothing.
 
 A rule chapter sorts its own entries by the file it sits in: the `unit` tests
-land on the `### Invariant:` chapters in the invariants subpage, the `e2e` ones — or
-`integration`, for a policy no user triggers — on the `### Requirement:`
-chapters in `requirements.md`. A pass that puts them on the wrong half is
-reported as a coverage warning, which usually means the rule itself is filed on
-the wrong side.
+land on the `### Invariant:` chapters in the invariants subpage, the `seam`,
+`integration`, and `e2e` ones on the `### Requirement:` chapters in
+`requirements.md`. A pass that puts them on the wrong half is reported at the
+level of proof, which usually means the rule itself is filed on the wrong side.
 
 Entries go in with the drafted content, in the plan and nowhere else — a capture
 pass writes no chapter file, and that includes this field.

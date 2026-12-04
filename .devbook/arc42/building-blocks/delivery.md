@@ -448,7 +448,7 @@ devbook folder present, which is why the file could move there at all.
 | A model or an effort in the committed file is a team default, and an overlay's value wins | `check.mjs --print` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
 | An overlay never carries the `id` that located it | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
 | A flow reads its effective configuration from `check.mjs --print`, never by merging layers itself; a refused layer prints nothing | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
-| An overlay may not weaken what the committed file requires: the pull request, the QA ceiling, Personal Validation, the scenarios policy, and the autonomy ceiling are locked | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
+| An overlay may not weaken what the committed file requires: the pull request, the QA ceiling, the testing level, Personal Validation, the scenarios policy, and the autonomy ceiling are locked | `check.mjs` | `unit:node:plugins/delivery/tools/stack-config/check.test.mjs` |
 
 The config owns two value objects: Policy Switch, and the Binding that follows.
 

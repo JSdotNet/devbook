@@ -424,9 +424,17 @@ nothing could say which rule a chapter meant, or show that a test would fail wit
 gone. Contract 41 adds `rule`, one id `<context>.<aggregate>.<rule>` that the chapter, the
 rule in code, and its proving test share, per the
 [Proven Domain Rules](https://claude.ai/code/artifact/17fc2ee9-975e-4f32-93c1-289efc16b324)
-design. It is an invariant's alone, because a requirement is proved end to end and has no
+design. It is an invariant's alone, because a requirement is proved through the product's surface and has no
 single rule to name. It names code, not a chapter, so it draws no edge. It is optional and
 owes no migration.
+
+**A requirement is proved at its seam.** Contract 42 adds `seam` to the test levels and lets a
+requirement be proved `seam`, `integration`, or `e2e`, so the expectation follows the test
+pyramid rather than asking an end-to-end test per scenario; a requirement with a `Proved by:`
+case still owes its journey's `e2e` entry, and an invariant stays `unit`. The graph build
+checks the level once the derived entries are in, and also reports a rule chapter that names
+no test. How hard is `policy["testing.level"]`'s choice, per [C4 Model](c4-model.md): a
+warning below 2, an error from 2. Existing `e2e` links stay valid, so it owes no migration.
 
 **A journey is a chapter of `scenarios.md`, not a page of its own.** Contract 30 wrote each
 end-to-end journey as a file typed `scenario`, named after it, beside the chapter it showed. A
@@ -733,6 +741,7 @@ left.
 
 | Date | Change | Why |
 | --- | --- | --- |
+| 2026-12-04 | Contract 42: the `tests` levels are `unit`, `seam`, `integration`, and `e2e`. A requirement expects `seam`, `integration`, or `e2e`, and its journey's derived `e2e` when a case has `Proved by:`; an invariant `unit`; a design requirement `e2e`. The graph build reports a rule chapter with no `tests` or none at its level, as a warning below `policy["testing.level"]` 2 and an error from 2. No migration: existing links stay valid and the default level only warns. | A requirement proved only end to end contradicted the test pyramid, and a rule that names no proof went unreported. |
 | 2026-12-04 | A `type: invariant` chapter may carry `rule`, the id of the code rule that enforces it, `<context>.<aggregate>.<rule>` with each segment kebab-case. The check reports a malformed id, the field on any other `domain/` chapter or a file-level block as an error, and outside `domain/` as unrecognized; the graph carries it on the node and draws no edge. Contract 41, no migration: an added field with a safe default. | The [Proven Domain Rules](https://claude.ai/code/artifact/17fc2ee9-975e-4f32-93c1-289efc16b324) design names each rule in code; the id is the key the chapter, the rule, and its proving test share, so drift among the three is checkable from either end. |
 | 2026-11-26 | Contract 39 drops `domain/context-map.md`, the `bounded-context` chapter type, and `deployment` with its pairing check. A context lives in the C4 element that hosts it — a container when it ships on its own, a component of its host when it runs as a module — and `context.md` names it in `c4`. A relationship between contexts opens its description with the DDD pattern, the subdomain class is a tag on the element, and published languages and strategic rules are sections of chapter 8. `domain/` has no root document. `039-context-map-joins-c4` moves an existing map. | The map drew the boundaries the workspace already draws, and kept `deployment` equal to `context.md` by a check of its own. |
 | 2026-11-26 | The folders rank `arc42`, `design`, `tech`, `domain`, `ai`, and on overlap the earlier keeps the text. `domain/` keeps business rules and terms, and `ai/` how AI is used, whatever the rank. A bounded context sits inside one building block and names it in `c4`; `context-map.md` is dropped for the C4 workspace. An architecture choice is a decision record with no version; a package choice is a `tech/` chapter linking to it. Decided, not yet built: the rule edits and the context map's migration follow. | Reversing the priority means moving text between folders in every adopting repository. |

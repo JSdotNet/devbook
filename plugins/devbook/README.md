@@ -702,7 +702,11 @@ the element that hosts its context in `c4`. 40 changes no chapter: each generate
 is a procedure, `c4-containers`, `c4-components`, or `c4-code`, in `procedures.adopted`, and
 `040-c4-procedures` adopts one wherever its level was already generated. 41 lets a
 `type: invariant` chapter name the code rule that enforces it in `rule`, one id
-`<context>.<aggregate>.<rule>`; an added field that owes nothing.
+`<context>.<aggregate>.<rule>`; an added field that owes nothing. 42 adds the `seam` test
+level and holds each rule chapter to its level of proof — a requirement `seam`,
+`integration`, or `e2e`, and its journey's `e2e` when a case has `Proved by:`; an invariant
+`unit` — reporting a missing or wrong-level `tests` link as a warning below
+`policy["testing.level"]` 2 and an error from 2; an added level and a default that owe nothing.
 
 ## Folder structure
 

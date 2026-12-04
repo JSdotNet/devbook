@@ -342,12 +342,13 @@ const CHANGE_NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // runner verbatim.
 //
 // The level vocabulary is deliberately tiny and about *reach*, not about which
-// tool ran it: a unit test pins a rule inside one unit, an integration test
-// crosses a process or a store, an end-to-end test drives the product the way a
-// user does. That is the distinction a reader of a chapter wants ("is this
-// covered end to end?") and the one a runner cannot supply, since the same
-// runner routinely hosts all three.
-const TEST_LEVELS = ["unit", "integration", "e2e"];
+// tool ran it: a unit test pins a rule inside one unit, a seam test drives a use
+// case or a component through its public surface with its ports faked, an
+// integration test crosses a process or a store, an end-to-end test drives the
+// product the way a user does. That is the distinction a reader of a chapter
+// wants ("is this covered end to end?") and the one a runner cannot supply,
+// since the same runner routinely hosts all four. Ordered by reach.
+const TEST_LEVELS = ["unit", "seam", "integration", "e2e"];
 
 // How each known runner turns a selector into an argv.
 //
@@ -403,9 +404,12 @@ const DEVBOOK_PATH_PREFIX = /^(?:\.devbook\/|\.)(?:domain|arc42|tech|design|ai)\
 
 // What proves a behaviour chapter, by the file it sits in. The level of proof
 // follows the kind of promise: a requirement is made to someone outside the
-// model, so what proves it is the product driven the way that someone drives
-// it; an invariant is what the type guarantees, so a test that has to start
-// the product to reach it is asserting something else.
+// model, so what proves it reaches the product through a surface that someone
+// uses — a use case at its seam, a policy across real infrastructure, or the
+// product driven end to end; an invariant is what the type guarantees, so a
+// test that has to start the product to reach it is asserting something else.
+// A requirement case with `Proved by:` names a journey, so the requirement also
+// owes that journey's `e2e` link, which the graph build derives.
 //
 // This is the one place the schema reads `tests` against the chapter's `type`.
 // Everywhere else the field is a record of what asserts a chapter and carries
@@ -419,9 +423,9 @@ const DEVBOOK_PATH_PREFIX = /^(?:\.devbook\/|\.)(?:domain|arc42|tech|design|ai)\
 const BEHAVIOUR_TEST_LEVELS = {
     domain: {
         requirement: {
-            levels: ["e2e", "integration"],
+            levels: ["seam", "integration", "e2e"],
             reason:
-                "a requirement is proved `e2e` — it promises something to someone outside the model, so what proves it is the product driven the way that someone drives it — or `integration` where it is a policy no user triggers",
+                "a requirement is proved `seam`, `integration`, or `e2e` — it promises something to someone outside the model, so what proves it reaches the product through a surface that someone uses, never one type on its own",
         },
         invariant: {
             levels: ["unit"],
@@ -1568,21 +1572,58 @@ export function behaviourIssues(type, meta, scenarios = 0, folder = "domain") {
         });
     }
 
-    // Absence still carries no claim: a chapter with no `tests` is one nobody
-    // has linked, which is the schema's standing rule for the field and is not
-    // narrowed here. Only a chapter that *does* claim coverage is held to the
-    // level its file implies.
-    const levels = toList(meta?.tests)
-        .map((entry) => parseTestReference(entry)?.level)
-        .filter((level) => TEST_LEVELS.includes(level));
+    // What its `tests` reach is `proofIssues`', read by the graph build once a
+    // `Proved by:` case's derived `e2e` entry is in place.
+    return issues;
+}
+
+// `policy["testing.level"]` in `.devbook/config.json`: 1 `foundation`,
+// 2 `traceable`, 3 `reviewable`, 4 `guarded`. From `traceable` on, a rule chapter
+// that names no proof, or names it at the wrong level, fails the check.
+export const DEFAULT_TESTING_LEVEL = 1;
+const TRACEABLE = 2;
+
+/**
+ * Proof findings for one behaviour chapter — a `requirement` or an `invariant`
+ * in `.domain`, a `requirement` in `.design` — from its `tests` as the graph
+ * build holds them, derived entries included. Every other type returns nothing.
+ *
+ * Three findings: no `tests` link at all; links that reach no level the file
+ * implies; and a requirement with a `Proved by:` case but no `e2e` link, which
+ * is the journey that case names. Each is a warning below `traceable` and an
+ * error from it, so a repository adopts the rule in steps and a repository that
+ * sets nothing is never refused. A malformed entry is `testIssues`' to report
+ * and is read as no level.
+ *
+ * Messages are sentence fragments beginning with a verb, so the caller can
+ * prefix its own subject.
+ */
+export function proofIssues(folder, type, tests, { provedBy = false, testingLevel = DEFAULT_TESTING_LEVEL } = {}) {
+    const expected = BEHAVIOUR_TEST_LEVELS[folder]?.[type];
+    if (!expected) return [];
+    const severity = testingLevel >= TRACEABLE ? "error" : "warning";
+    const entries = toList(tests);
+    if (!entries.length && !provedBy) {
+        return [{
+            severity,
+            message: `is a \`${type}\` chapter that names no test in \`tests\` — ${expected.reason}, and a rule that names no proof is one nobody can show still holds.`,
+        }];
+    }
+    const issues = [];
+    const levels = entries.map((entry) => parseTestReference(entry)?.level).filter((level) => TEST_LEVELS.includes(level));
     if (levels.length && !levels.some((level) => expected.levels.includes(level))) {
         const found = [...new Set(levels)].map((level) => `\`${level}\``).join(", ");
         issues.push({
-            severity: "warning",
+            severity,
             message: `is a \`${type}\` chapter whose \`tests\` reach only ${found}, where ${expected.reason}. Either the link is at the wrong level, or the rule is in the wrong file.`,
         });
     }
-
+    if (provedBy && !levels.includes("e2e")) {
+        issues.push({
+            severity,
+            message: `is a \`${type}\` chapter that has a \`Proved by:\` case but no \`e2e\` entry in \`tests\` — the journey the case names is its proof, and its entry is derived from the spec that implements the journey, so write that spec.`,
+        });
+    }
     return issues;
 }
 

@@ -24,6 +24,8 @@ import {
     changePathParts,
     isUnitRoot,
     parseFeed,
+    proofIssues,
+    DEFAULT_TESTING_LEVEL,
     RATING_FIELD,
     RULE_FIELD,
     DEVBOOK_FOLDER_NAMES,
@@ -329,7 +331,16 @@ export { DEVBOOK_FOLDER_NAMES, DEVBOOK_ROOT, CHANGES_ROOT };
 // field is reported on any other chapter and on a file-level block. An added
 // field with a safe default: a corpus written under 40 validates unchanged and
 // no migration is owed.
-export const CONTRACT_VERSION = 41;
+//
+// 42 adds the `seam` test level and holds each rule chapter to its level of
+// proof once the derived `e2e` entries are in: a requirement `seam`,
+// `integration`, or `e2e`, and its journey's `e2e` when a case has `Proved by:`;
+// an invariant `unit`; a design requirement `e2e`. A rule chapter with no
+// `tests` is now reported too. Each finding warns below
+// `policy["testing.level"]` 2 in `.devbook/config.json` and fails from 2. An
+// added level and a default of 1: a corpus written under 41 still passes, and
+// no migration is owed.
+export const CONTRACT_VERSION = 42;
 
 // The oldest contract a reconcile still carries forward. A migration lives
 // for the major version it ships in: a major release raises this to the
@@ -367,6 +378,22 @@ const GENERATOR_FILE = fileURLToPath(new URL("./build.mjs", import.meta.url));
  * only honest answer is the conventional location: an absolute path would break
  * determinism, and a `../..` climb out of the repository is not repo-relative.
  */
+/**
+ * The repository's `policy["testing.level"]`, read from the committed
+ * `.devbook/config.json`. No overlay may set it, so the committed file is the
+ * effective value. An absent file, key, or unreadable file is the default; the
+ * value's shape is the stack config check's to refuse.
+ */
+async function testingLevelOf(repoRoot) {
+    try {
+        const config = JSON.parse(await readFile(path.join(repoRoot, DEVBOOK_ROOT, "config.json"), "utf8"));
+        const level = config?.policy?.["testing.level"];
+        return Number.isInteger(level) ? level : DEFAULT_TESTING_LEVEL;
+    } catch {
+        return DEFAULT_TESTING_LEVEL;
+    }
+}
+
 export function generatorPath(repoRoot) {
     const relative = path.relative(path.resolve(repoRoot), GENERATOR_FILE);
     if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) return GENERATOR;
@@ -812,6 +839,19 @@ export async function buildGraph(repoRoot, folders = null) {
         const node = nodes.get(id);
         if (!node) continue;
         node.tests = [...new Set([...(node.tests ?? []), ...entries])];
+    }
+    // With every derived entry in place, each rule chapter is held to the
+    // level of proof its file implies; `policy["testing.level"]` decides
+    // whether a gap warns or fails.
+    const provedBy = new Set(
+        scenarios.register.flatMap((journey) => journey.parts.flatMap((part) => part.provedBy.map((c) => c.requirement)))
+    );
+    const testingLevel = await testingLevelOf(repoRoot);
+    for (const node of nodes.values()) {
+        if (node.level === 1) continue;
+        for (const issue of proofIssues(node.folder, node.kind, node.tests, { provedBy: provedBy.has(node.id), testingLevel })) {
+            problems.push({ severity: issue.severity, path: node.path, message: `${node.id} ${issue.message}` });
+        }
     }
     // Its `demo` walkthroughs are derived the same way, beside the `tests`:
     // every walkthrough a demo under domain/ links to the part a `Proved by:`

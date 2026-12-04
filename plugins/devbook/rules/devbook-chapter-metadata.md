@@ -524,11 +524,12 @@ belongs to the runner.
 | Level | Reach |
 |---|---|
 | `unit` | Pins a rule inside one unit, in memory. |
+| `seam` | Drives a use case or a component through its public surface, its ports faked, in process. |
 | `integration` | Crosses a real boundary: a store, a queue, an HTTP surface, another service. |
 | `e2e` | Drives the product the way a user does. |
 
 The level is authored rather than inferred from the runner, because one runner
-routinely hosts all three — `dotnet` runs unit tests and API integration tests
+routinely hosts all four — `dotnet` runs unit tests and API integration tests
 alike — and "is this covered end to end?" is the question a reader of the
 chapter actually has.
 
@@ -538,15 +539,15 @@ should reach is already decided:
 
 | Type | Level | Why |
 |---|---|---|
-| `requirement` | `e2e`, or `integration` for a policy no user triggers | It promises something to someone outside the model, so what proves it is the product driven the way that someone drives it. |
+| `requirement` | `seam`, `integration`, or `e2e`; with a `Proved by:` case, also its journey's `e2e` | It promises something to someone outside the model, so what proves it reaches the product through a surface that someone uses. A `Proved by:` case names the journey that proves it, and the `e2e` entry is derived from that journey's spec. |
 | `invariant` | `unit` | It is what the type guarantees no matter who calls it, and a test that has to start the product to reach it is asserting something else. |
 
-A chapter of either type whose `tests` reach no entry at the expected level is
-reported as a **coverage warning** — the link may be at the wrong level, or the
-rule may be in the wrong file. It is never an error: refusing the document would
-teach people to leave `tests` off and write the rule back into prose, which is
-what these files exist to replace. Every other type carries no expectation at
-all, and a chapter with no `tests` carries none either — see the Rules below.
+A chapter of either type with no `tests` link, or whose `tests` reach no entry
+at the expected level, is reported — the link may be missing or at the wrong
+level, or the rule may be in the wrong file. How hard is the repository's
+choice: `policy["testing.level"]` in `.devbook/config.json`, 1 to 4, makes each
+a warning below 2 and an error from 2. The default is 1, so a repository that
+has not chosen is only warned. Every other type carries no expectation at all.
 
 **runner** and **selector** — which tool runs it, and how that tool addresses
 it:
@@ -582,8 +583,8 @@ command to `TEST_RUNNERS` in `.devbook/_tools/devbook-meta/metadata.mjs`.
   none: a fully-qualified name, a whole spec file, or a shorter unambiguous
   title.
 - A chapter with no `tests` is not a chapter that is untested; it is one that has
-  not been linked. The absence deliberately carries no claim, and `tests` is not
-  a coverage metric.
+  not been linked. Outside the two typed levels the absence carries no claim,
+  and `tests` is never a coverage metric.
 - A file-level `tests` field covers the document as a whole — the suite for a
   bounded context, the acceptance suite for a feature. Chapter entries are
   the per-chapter detail. Neither implies the other, and neither has to contain
@@ -595,11 +596,11 @@ command to `TEST_RUNNERS` in `.devbook/_tools/devbook-meta/metadata.mjs`.
   test asserts nothing, and linking it makes a chapter look covered when it is
   not.
 
-The absence rule holds for the two typed levels too: a `requirement` with no
-`tests` is reported for the level by nothing, because it has claimed no
-coverage. What it *is* reported for is having no `#### Scenario:` — a promise
-with no case that exercises it is one nobody can tell has been broken — and that
-is a coverage warning on the same footing. A requirement that no longer holds
+The two typed levels are the exception: a `requirement` or an `invariant` with
+no `tests` is reported as naming no proof, at the severity the testing level
+sets. A `requirement` is also reported for having no `#### Scenario:` — a promise
+with no case that exercises it is one nobody can tell has been broken — always
+as a warning. A requirement that no longer holds
 is removed by a change's `REMOVED` delta, not kept with a warning on it. An
 `invariant` carries no scenario and is never reported for lacking one.
 
